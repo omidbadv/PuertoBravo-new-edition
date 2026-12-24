@@ -1577,6 +1577,10 @@ class Mundo:
             from . import ciudades
             self.vida = ciudades.cargar_vida(self.id)
             self._gente_ciudad_pendiente = []
+            if self.vida is None and self._datos is not None:
+                aviso = f"Ciudad {self.id}: no se pudo cargar su población y sus misiones."
+                if aviso not in self._datos["errores_mods"]:
+                    self._datos["errores_mods"].append(aviso)
             if self.vida and self._datos is not None:
                 nuevas = ciudades.adaptar_misiones(self.vida, self.id, set(self.lugares_todos))
                 existentes = {m.get("id") for m in self._datos.get("misiones", []) if isinstance(m, dict)}
