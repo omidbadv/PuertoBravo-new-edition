@@ -141,5 +141,5 @@ def test_los_peatones_reciben_perfiles_de_la_ciudad():
     peatón = Persona("civil", 0, 0, perfiles[0])
     assert peatón.nombre == perfiles[0]["nombre"]
     assert peatón.perfil_ciudad["id"] == perfiles[0]["id"]
-    assert peatón.oficio == perfiles[0]["oficio"]
-    assert peatón.edad == perfiles[0]["edad"]
+    assert peatón.oficio_ciudad == perfiles[0]["oficio"]
+    assert peatón.edad_ciudad == perfiles[0]["edad"]
