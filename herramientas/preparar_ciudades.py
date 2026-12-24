@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Prepara las 100 ciudades del paquete maestro como datos nativos, nunca como mods."""
+"""Prepara las 100 ciudades y 67 distritos del paquete maestro como datos nativos."""
 
 import argparse
 import json
@@ -91,7 +91,7 @@ def preparar(paquete, destino):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Convierte las ciudades del paquete maestro al formato nativo.")
+    parser = argparse.ArgumentParser(description="Convierte ciudades y distritos del paquete maestro al formato nativo.")
     parser.add_argument("--paquete", required=True, help="Ruta del ZIP puerto_bravo_paquete_maestro_completo.zip")
     parser.add_argument("--destino", default=str(RAIZ / "data" / "datos" / "ciudades"),
                         help="Carpeta de salida (por defecto data/datos/ciudades)")
