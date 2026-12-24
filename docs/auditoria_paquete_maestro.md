@@ -113,3 +113,18 @@ La auditoría sigue siendo el diagnóstico de referencia. En la rama de trabajo 
 - Diseño técnico actualizado para reflejar el grafo de viajes real del motor.
 
 El conversor ya cubre las 100 ciudades y los 67 distritos regionales. Las 79 provincias turcas y los 200 minijuegos siguen pendientes de integración. Se generó además un paquete de datos `PuertoBravo_ciudades_nativas.zip` de 1,9 MB con los 167 mapas, 167 fichas de vida y el índice. Se verificaron el CRC del ZIP, los 167 ids de mapa, los 2.780 ids de lugar, los 56.700 ids de NPC, los 10.670 ids de misión y todas las referencias de misión a lugares. El ZIP no está comprometido en GitHub: debe extraerse dentro de `data/datos/ciudades` en la copia local del proyecto. Tampoco se han ejecutado las pruebas ni los instaladores. La rama `main` no se ha modificado y no se ha publicado ninguna versión.
+
+
+## Geometría urbana diferenciada en la conversión nativa
+
+El paquete fuente sigue teniendo un único patrón geométrico repetido en sus 100 ciudades. Para corregirlo sin inventar una cartografía que el motor no puede representar, el adaptador \`juego/ciudades.py\` genera una planta ficticia y reproducible para cada id \`ciudad_001\` a \`ciudad_100\`:
+
+- Diez familias urbanas: compacta, costera ancha, valle lineal, portuaria, metropolitana, ribereña, industrial, montañosa, histórica y periférica.
+- Cada ciudad recibe una semilla propia, orientación, posible espejo, escala, sesgo y deformación suave de las coordenadas de sus puntos de interés.
+- La cuadrícula del motor pasa a variar entre 3 y 7 manzanas por eje (270 a 630 metros); por ello cambian también el número de avenidas y calles.
+- Los barrios se vuelven a distribuir sobre la nueva cuadrícula. Se recalculan el eje y el tramo de la vía del tren según la estación ya transformada, y el orden de las paradas del tranvía según su posición.
+- La transformación es determinista: volver a ejecutar \`herramientas/preparar_ciudades.py\` con el mismo paquete produce la misma geometría.
+
+Se generó \`PuertoBravo_ciudades_nativas_geografia_v2.zip\` con los 167 mapas y sus fichas de vida. La comprobación de salida dio 100 huellas geométricas distintas para las 100 ciudades principales, ningún punto fuera de su mapa, separación mínima entre puntos de interés de 19,92 metros y asignación única de cada manzana a un barrio. El índice mantiene 167 localidades, 2.780 lugares, 56.700 perfiles de NPC y 10.670 misiones; no se modificaron los 67 distritos regionales.
+
+**Límite importante:** estas son plantas urbanas ficticias generadas para adaptarse al motor actual. \`Mundo\` sigue usando una cuadrícula ortogonal con manzanas de 90 metros; no se han creado calles curvas, costas navegables, ríos, pendientes ni cartografía real. Las familias nombran el carácter del trazado, no una simulación física de ese relieve.
