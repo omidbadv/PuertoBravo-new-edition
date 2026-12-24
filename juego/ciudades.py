@@ -197,6 +197,8 @@ def cargar_mapas():
         indice = mundo._leer_json(ruta_indice)
     except (OSError, ValueError):
         return [], []
+    if not isinstance(indice, dict):
+        return [], ["Índice de ciudades: el contenido no es un objeto JSON."]
     mapas, errores = [], []
     entradas = _lista(indice.get("ciudades"))
     vistos = set()
@@ -205,7 +207,8 @@ def cargar_mapas():
             continue
         ident = _nombre(entrada.get("id"))
         archivo = _nombre(entrada.get("mapa"))
-        if not ident or not archivo or os.path.isabs(archivo) or ".." in archivo.replace("\\", "/").split("/"):
+        ruta_relativa = archivo.replace("\\", "/")
+        if not ident or not ruta_relativa.startswith("mapas/") or os.path.isabs(archivo) or os.path.splitdrive(archivo)[0] or ".." in ruta_relativa.split("/"):
             errores.append(f"Índice de ciudades: ruta o id no válido ({ident or archivo}).")
             continue
         ruta = os.path.join(carpeta, archivo)
@@ -230,13 +233,17 @@ def cargar_vida(ident):
         indice = mundo._leer_json(os.path.join(carpeta, "indice.json"))
     except (OSError, ValueError):
         return None
+    if not isinstance(indice, dict):
+        return None
     entrada = next((x for x in _lista(indice.get("ciudades")) if isinstance(x, dict) and x.get("id") == ident), None)
     if not entrada:
         return None
     archivo = _nombre(entrada.get("vida"))
-    if not archivo or os.path.isabs(archivo) or ".." in archivo.replace("\\", "/").split("/"):
+    ruta_relativa = archivo.replace("\\", "/")
+    if not ruta_relativa.startswith("vida/") or os.path.isabs(archivo) or os.path.splitdrive(archivo)[0] or ".." in ruta_relativa.split("/"):
         return None
     try:
-        return mundo._leer_json(os.path.join(carpeta, archivo))
+        datos = mundo._leer_json(os.path.join(carpeta, archivo))
+        return datos if isinstance(datos, dict) and datos.get("id") == ident else None
     except (OSError, ValueError):
         return None
