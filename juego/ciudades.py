@@ -30,26 +30,36 @@ def _nombre_via(nombre, ciudad):
     return f"{nombre} de {ciudad}"
 
 
-def _vias(mapa, ciudad, cantidad):
+def _vias(mapa, ciudad, ciudad_fa, cantidad):
     originales = []
     for entrada in _lista(mapa.get("calles")):
         if isinstance(entrada, dict):
             nombre = _nombre(entrada.get("nombre"))
+            nombre_fa = _nombre(entrada.get("nombre_fa"), nombre)
         else:
             nombre = _nombre(entrada)
-        if nombre and nombre not in originales:
-            originales.append(nombre)
-    avenidas = [n for n in originales if _normalizar(n).startswith(("avenida", "bulevar"))]
-    calles = [n for n in originales if n not in avenidas]
+            nombre_fa = nombre
+        if nombre and nombre not in [x[0] for x in originales]:
+            originales.append((nombre, nombre_fa))
+    avenidas = [x for x in originales if _normalizar(x[0]).startswith(("avenida", "bulevar"))]
+    calles = [x for x in originales if x not in avenidas]
     while len(avenidas) < cantidad:
-        avenidas.append(f"Avenida de {ciudad}, tramo {len(avenidas) + 1}")
+        n = len(avenidas) + 1
+        avenidas.append((f"Avenida de {ciudad}, tramo {n}", f"بلوار {ciudad_fa}، مسیر {n}"))
     while len(calles) < cantidad:
-        calles.append(f"Calle de {ciudad}, tramo {len(calles) + 1}")
-    return ([_nombre_via(n, ciudad) for n in avenidas[:cantidad]],
-            [_nombre_via(n, ciudad) for n in calles[:cantidad]])
+        n = len(calles) + 1
+        calles.append((f"Calle de {ciudad}, tramo {n}", f"خیابان {ciudad_fa}، مسیر {n}"))
+    avenidas = avenidas[:cantidad]
+    calles = calles[:cantidad]
+    return (
+        [_nombre_via(es, ciudad) for es, _ in avenidas],
+        [_nombre_via(es, ciudad) for es, _ in calles],
+        [_nombre_via(fa, ciudad_fa) for _, fa in avenidas],
+        [_nombre_via(fa, ciudad_fa) for _, fa in calles],
+    )
 
 
-def _rangos_barrios(barrios, nx, ny, ciudad):
+def _rangos_barrios(barrios, nx, ny, ciudad, ciudad_fa):
     """Reparte los cuatro barrios sobre una cuadrícula completa de bloques."""
     if len(barrios) != 4 or nx < 2 or ny < 2:
         raise ValueError("La localidad necesita cuatro barrios y una cuadrícula de al menos 2 por 2.")
@@ -64,6 +74,7 @@ def _rangos_barrios(barrios, nx, ny, ciudad):
     usados = set()
     for n, barrio in enumerate(barrios):
         nombre = _nombre(barrio.get("nombre"), f"Barrio {n + 1}")
+        nombre_fa = _nombre(barrio.get("nombre_fa"), nombre)
         clave = next((k for k in rangos if k in _normalizar(nombre)), None)
         if clave is None or clave in usados:
             clave = ("centro", "norte", "puerto", "sur")[n]
@@ -72,10 +83,12 @@ def _rangos_barrios(barrios, nx, ny, ciudad):
         salida.append({
             "id": _nombre(barrio.get("id"), f"barrio_{n + 1}"),
             "nombre": nombre,
+            "nombre_fa": nombre_fa,
             "i": [i0, i1],
             "j": [j0, j1],
             "vehiculos": [],
             "descripcion": _nombre(barrio.get("descripcion"), f"Zona de {nombre} en {ciudad}."),
+            "descripcion_fa": _nombre(barrio.get("descripcion_fa"), f"محله {nombre_fa} در {ciudad_fa}."),
         })
     return salida
 
@@ -111,6 +124,7 @@ def adaptar_ciudad(datos):
     info = datos["info"]
     ident = _nombre(info.get("id"))
     nombre = _nombre(info.get("nombre"))
+    nombre_fa = _nombre(info.get("nombre_fa"), nombre)
     mapas = _lista(datos.get("mapas"))
     if not ident or not nombre or len(mapas) != 1 or not isinstance(mapas[0], dict):
         raise ValueError("La ciudad necesita id, nombre y exactamente un mapa.")
@@ -121,8 +135,8 @@ def adaptar_ciudad(datos):
     nx, ny = round(ancho / paso), round(alto / paso)
     if nx < 2 or ny < 2 or abs(nx * paso - ancho) > 1 or abs(ny * paso - alto) > 1:
         raise ValueError("El tamaño del mapa no coincide con la cuadrícula del motor.")
-    avenidas, calles = _vias(original, nombre, nx + 1)
-    barrios = _rangos_barrios(_lista(original.get("barrios")), nx, ny, nombre)
+    avenidas, calles, avenidas_fa, calles_fa = _vias(original, nombre, nombre_fa, nx + 1)
+    barrios = _rangos_barrios(_lista(original.get("barrios")), nx, ny, nombre, nombre_fa)
     mapa_id = _nombre(original.get("id"), ident)
     if mapa_id != ident:
         raise ValueError(f"El id del mapa {mapa_id} no coincide con la ciudad {ident}.")
@@ -144,6 +158,8 @@ def adaptar_ciudad(datos):
         lugar.pop("mapa", None)
         tipo_origen = _nombre(lugar.get("tipo"))
         lugar["tipo_paquete"] = tipo_origen
+        lugar["nombre_fa"] = _nombre(lugar.get("nombre_fa"), lugar.get("nombre", lugar_id))
+        lugar["desc_fa"] = _nombre(lugar.get("desc_fa"), lugar.get("descripcion_fa"), lugar["nombre_fa"])
         lugar["tipo"] = _TIPOS.get(tipo_origen, tipo_origen)
         lugar["bloque"] = [bx, by]
         lugar["xy"] = [ox, oy]
@@ -165,10 +181,13 @@ def adaptar_ciudad(datos):
         "id": ident,
         "tipo": "ciudad",
         "nombre": nombre,
+        "nombre_fa": _nombre(original.get("nombre_fa"), nombre_fa),
         "trafico": 4,
         "peatones": 5,
         "avenidas": avenidas,
+        "avenidas_fa": avenidas_fa,
         "calles": calles,
+        "calles_fa": calles_fa,
         "barrios": barrios,
         "bloques": {},
         "lugares": lugares,
@@ -185,6 +204,55 @@ def adaptar_ciudad(datos):
     }
     tipos = sorted({l.get("tipo_paquete") for l in lugares if l.get("tipo_paquete") in _TIPOS})
     return {"mapa": mapa, "vida": vida, "tipos_origen": tipos}
+
+
+def _localizar_mapa(mapa):
+    from . import i18n
+
+    idioma = i18n.actual()
+    if idioma == "es":
+        return mapa
+    if idioma == "fa":
+        mapa["nombre"] = mapa.get("nombre_fa") or mapa["nombre"]
+        mapa["avenidas"] = mapa.get("avenidas_fa") or mapa["avenidas"]
+        mapa["calles"] = mapa.get("calles_fa") or mapa["calles"]
+        for barrio in mapa.get("barrios", []):
+            barrio["nombre"] = barrio.get("nombre_fa") or barrio["nombre"]
+            barrio["descripcion"] = barrio.get("descripcion_fa") or barrio.get("descripcion", "")
+        for lugar in mapa.get("lugares", []):
+            lugar["nombre"] = lugar.get("nombre_fa") or lugar["nombre"]
+            lugar["desc"] = lugar.get("desc_fa") or lugar.get("desc", "")
+        return mapa
+    mapa["nombre"] = i18n.en_idioma(mapa["nombre"], idioma)
+    mapa["avenidas"] = [i18n.en_idioma(x, idioma) for x in mapa["avenidas"]]
+    mapa["calles"] = [i18n.en_idioma(x, idioma) for x in mapa["calles"]]
+    return mapa
+
+
+def _localizar_vida(datos):
+    from . import i18n
+
+    idioma = i18n.actual()
+    if idioma == "es":
+        return datos
+    if idioma == "fa":
+        for persona in _lista(datos.get("gente_ciudad")):
+            persona["nombre"] = persona.get("nombre_fa") or persona["nombre"]
+            persona["oficio"] = persona.get("oficio_fa") or persona.get("oficio", "")
+            persona["caracter"] = persona.get("caracter_fa") or persona.get("caracter", "")
+        for mision in _lista(datos.get("misiones")):
+            mision["titulo"] = mision.get("titulo_fa") or mision["titulo"]
+            for paso in _lista(mision.get("pasos")):
+                paso["texto"] = paso.get("texto_fa") or paso.get("texto", "")
+        return datos
+    for persona in _lista(datos.get("gente_ciudad")):
+        persona["nombre"] = i18n.en_idioma(persona["nombre"], idioma)
+        persona["oficio"] = i18n.en_idioma(persona.get("oficio", ""), idioma)
+    for mision in _lista(datos.get("misiones")):
+        mision["titulo"] = i18n.en_idioma(mision["titulo"], idioma)
+        for paso in _lista(mision.get("pasos")):
+            paso["texto"] = i18n.en_idioma(paso.get("texto", ""), idioma)
+    return datos
 
 
 def cargar_mapas():
@@ -220,7 +288,7 @@ def cargar_mapas():
             if not isinstance(mapa, dict) or mapa.get("id") != ident or ident in vistos:
                 raise ValueError("identificador de mapa ausente, repetido o distinto del índice")
             vistos.add(ident)
-            mapas.append(mapa)
+            mapas.append(_localizar_mapa(mapa))
         except (OSError, ValueError, TypeError) as e:
             errores.append(f"Ciudad {ident}: {e}")
     return mapas, errores
@@ -246,6 +314,6 @@ def cargar_vida(ident):
         return None
     try:
         datos = mundo._leer_json(os.path.join(carpeta, archivo))
-        return datos if isinstance(datos, dict) and datos.get("id") == ident else None
+        return _localizar_vida(datos) if isinstance(datos, dict) and datos.get("id") == ident else None
     except (OSError, ValueError):
         return None
