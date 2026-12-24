@@ -15,19 +15,19 @@ La integración debe conservar el carácter de audiojuego: navegación, orientac
 - `herramientas/preparar_ciudades.py`: conversor del ZIP original. Escribe en `data/datos/ciudades`; nunca copia ciudades a `data/mods`.
 - `pruebas/test_ciudades.py`: conversión, coordenadas, referencias, construcción de `Mundo` y activación diferida.
 
-La ciudad original Puerto Bravo conserva su identificador y sigue siendo el inicio de serie. El motor necesita conocer los mapas ligeros para resolver los viajes entre localidades; por eso se cargan sus geometrías y puntos de interés, pero no sus 50.000 registros de población ni las 10.000 misiones a la vez.
+La ciudad original Puerto Bravo conserva su identificador y sigue siendo el inicio de serie. El motor necesita conocer los mapas ligeros para resolver los viajes entre localidades; por eso se cargan sus geometrías y puntos de interés, pero no los más de 56.000 perfiles de población ni las más de 10.000 misiones de todas las localidades a la vez.
 
 ## Carga ligera: nada de cargar el mundo entero al arrancar
 
 1. Al iniciar, leer el índice y las geometrías ligeras de los mapas. El grafo de viajes del motor trabaja con `app.mapas`, así que estas fichas pequeñas se registran desde el principio.
-2. No generar los aparcamientos de las 100 localidades al arrancar. Se generan al activar una localidad y se liberan al activar otra.
-3. Al activar una ciudad del paquete, leer únicamente su archivo `vida/<id>.json`, con sus 500 perfiles de peatones y sus 100 misiones. Al salir, retirar esa referencia.
+2. No generar los aparcamientos de las 167 localidades al arrancar. Se generan al activar una localidad y se liberan al activar otra.
+3. Al activar una ciudad del paquete, leer únicamente su archivo `vida/<id>.json`, con los perfiles y misiones de esa localidad. Las 100 ciudades principales tienen 500 perfiles y 100 misiones cada una; los 67 distritos regionales tienen 100 perfiles y 10 misiones cada uno. Al salir, retirar esa referencia.
 4. Los peatones reciben perfiles de esa localidad y se recorren sin repetir hasta agotar su lista. El perfil queda unido al peatón temporal y se libera al cambiar de ciudad.
 5. Las misiones se convierten al formato del motor, se limitan a su mapa y se añaden solo mientras esa localidad está activa. Los encargos del paquete son objetivos sencillos de tipo «ir»; no se presentan como cadenas de misiones complejas.
 6. Los archivos de vida no se abren al construir el catálogo ni al iniciar el menú. Si falta uno, el mapa sigue siendo jugable y no se cargan datos de otras ciudades.
 7. Las transiciones siguen usando `Partida.cambiar_mapa`, el GPS y los viajes del motor. No se altera el formato de guardado.
 
-La geometría ligera de las 100 ciudades permanece registrada para que el motor pueda encontrar estaciones y aeropuertos de destino. Los aparcamientos se generan solo en la localidad activa y se liberan al salir. La población y las misiones sí se cargan por demanda. Es una adaptación deliberada al grafo global que ya utiliza el juego.
+La geometría ligera de las 167 localidades permanece registrada para que el motor pueda encontrar estaciones y aeropuertos de destino. Los aparcamientos se generan solo en la localidad activa y se liberan al salir. La población y las misiones sí se cargan por demanda. Es una adaptación deliberada al grafo global que ya utiliza el juego.
 
 ## Identidad de lugares: prohibidos los nombres de relleno
 
@@ -64,11 +64,11 @@ Cada actividad deberá tener entrada accesible, instrucciones por voz, confirmac
 - Conservación de la partida y compatibilidad con los viajes existentes.
 - Pruebas de arquitectura, importaciones y esquemas, además de las pruebas específicas.
 
-## Material de entrada pendiente
+## Paquete auditado y límites actuales
 
 El archivo fuente localizado es `puerto_bravo_paquete_maestro_completo.zip`. La auditoría encontró 100 ciudades, 25 distritos de Bozkırkent, 42 de Kızılboğaz, 79 provincias turcas y un paquete de 200 minijuegos. Las 100 ciudades traen una geometría repetida y los distritos de las dos regiones turcas comparten identificadores; esos problemas están documentados en `docs/auditoria_paquete_maestro.md`.
 
-El conversor prepara 100 ciudades y 67 distritos (25 de Bozkirkent y 42 de Kızılboğaz), conserva los textos persas, activa los perfiles de peatones y adapta las misiones de tipo «ir». Los 12 nombres de vías de cada ciudad se conservan: 5 avenidas y 5 calles alimentan la cuadrícula actual, y los 2 nombres restantes quedan como metadatos porque el motor no tiene 7 calles horizontales para un mapa de 360 metros. Los distritos regionales reciben prefijos propios para evitar colisiones de ids; su cuadrícula de 340 metros se normaliza al formato de 4×4 bloques del motor y se les asigna un único barrio que cubre todo el distrito, ya que el paquete no proporciona barrios internos. Aún no se incorporan las 79 provincias turcas ni el paquete de minijuegos. Las estaciones de metro se conservan identificadas como tales en `tipo_paquete`, pero se convierten temporalmente en puntos descriptivos: el motor todavía no tiene una red de metro propia. No se debe presentar esa mecánica como implementada.
+El conversor prepara 100 ciudades y 67 distritos (25 de Bozkirkent y 42 de Kızılboğaz), conserva los textos persas, activa los perfiles de peatones y adapta las misiones de tipo «ir». Los 12 nombres de vías de cada una de las 100 ciudades principales se conservan: 5 avenidas y 5 calles alimentan la cuadrícula actual, y los 2 nombres restantes quedan como metadatos porque el motor no tiene 7 calles horizontales para un mapa de 360 metros. Los distritos regionales reciben prefijos propios para evitar colisiones de ids; su cuadrícula de 340 metros se normaliza al formato de 4×4 bloques del motor y se les asigna un único barrio que cubre todo el distrito, ya que el paquete no proporciona barrios internos. Aún no se incorporan las 79 provincias turcas ni el paquete de minijuegos. Las estaciones de metro se conservan identificadas como tales en `tipo_paquete`, pero se convierten temporalmente en puntos descriptivos: el motor todavía no tiene una red de metro propia. No se debe presentar esa mecánica como implementada.
 
 ## Criterio de entrega
 
