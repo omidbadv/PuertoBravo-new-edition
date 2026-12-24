@@ -1364,7 +1364,9 @@ def _casino(p, l):
     from . import menus_extra as mx
     _menu_lugar(p, l, [Opcion(tr("Las tragaperras"), lambda: _tragaperras(p, l), ayuda=tr("Las máquinas del casino, cada una con su forma de jugar: tres rodillos, cinco rodillos por líneas, la rueda de la fortuna, el Gran Bote o las que cuentan una historia.")),
                        Opcion(tr("Mesa de blackjack"), lambda: _blackjack(p), ayuda=tr("Apuestas 20, 100 o 500 euros y juegas contra la banca a acercarte a 21 sin pasarte.")),
-                       Opcion(tr("Ruleta"), lambda: mx.ruleta(p), ayuda=tr("Apuestas al rojo o al negro, a par o impar, a una docena o a un solo número. Con el cero pierdes."))]
+                       Opcion(tr("Ruleta"), lambda: mx.ruleta(p), ayuda=tr("Apuestas al rojo o al negro, a par o impar, a una docena o a un solo número. Con el cero pierdes.")),
+                       Opcion(tr("Salón de minijuegos"), lambda: p.sis.minijuegos_extra.abrir_menu(),
+                              ayuda=tr("Abre el catálogo de 200 minijuegos accesibles por sonido, con teclado y mando. El lector de pantalla anuncia cada categoría y cada acción."))]
                + bingo.opciones_lugar(p, l))
 
 
