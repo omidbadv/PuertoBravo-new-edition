@@ -48,7 +48,28 @@ AJ = Ajustes("deportes", {
                          tr("El intercambio se alarga; busca un hueco."), tr("El volante cae cerca de la línea lateral.")],
     "frases_acierto_colectivo": [tr("¡Buena jugada! Sumas {puntos} al marcador."), tr("¡Punto para ti! Añades {puntos} al marcador.")],
     "frases_fallo_colectivo": [tr("La jugada no sale; el rival recupera la iniciativa."), tr("Se te escapa por poco. Toca defender.")],
-    "frases_final_colectivo": [tr("Final de {deporte}: {a} a {b}. {como}")],
+    "jugadas_futbol_sala": [tr("Recibes en una pista pequeña y un rival te encierra junto a la banda."), tr("Un compañero se desmarca a tu espalda."),
+                             tr("La defensa deja un hueco frente al área."), tr("El portero sale a tapar el primer palo.")],
+    "jugadas_rugby": [tr("Tu equipo está cerca de la línea de ensayo."), tr("Un defensor sale a por ti y el apoyo llega por la derecha."),
+                      tr("Hay espacio para patear a palos."), tr("El rival se ha cerrado y puedes cambiar el sentido del ataque.")],
+    "jugadas_beisbol": [tr("El lanzador se prepara y el público guarda silencio."), tr("La bola viene rápida por el centro."),
+                        tr("Hay un corredor en primera base."), tr("El lanzamiento viene alto y puedes esperar o batear.")],
+    "jugadas_hockey": [tr("El disco queda junto a la banda."), tr("Un compañero entra libre por el centro."),
+                       tr("El portero tapa el primer palo."), tr("El rival inicia una salida rápida.")],
+    "jugadas_tenis_mesa": [tr("La pelota bota corta cerca de la red."), tr("El rival manda un golpe rápido hacia tu revés."),
+                           tr("La pelota llega alta y ofrece ocasión de remate."), tr("El intercambio va de lado a lado de la mesa.")],
+    "jugadas_squash": [tr("La pelota vuelve de la pared frontal hacia tu derecha."), tr("Tu rival se queda cerca de la línea de saque."),
+                       tr("La pelota rebota muy cerca del suelo."), tr("Tienes tiempo para recuperar el centro de la pista.")],
+    "jugadas_padel": [tr("La pareja rival sube a la red."), tr("La pelota rebota en el cristal del fondo."),
+                      tr("Tu compañero cubre el centro y te deja la banda."), tr("La bola queda alta junto a la red.")],
+    "jugadas_esgrima": [tr("Tu rival avanza con la punta en línea."), tr("Hay distancia para una finta y un cambio de ritmo."),
+                        tr("El rival amaga un ataque al pecho."), tr("Tu parada puede abrir una respuesta inmediata.")],
+    "jugadas_tiro_arco": [tr("La diana está a diez metros y el viento llega de frente."),
+                          tr("La diana está a dieciocho metros; la brisa empuja desde la izquierda."),
+                          tr("La siguiente ronda es más lejana y el silencio ayuda a concentrarte."),
+                          tr("El juez anuncia el último disparo de la tanda.")],
+    "frases_acierto_sin_puntos": [tr("Buena decisión: conservas la posesión y preparas la siguiente jugada."),
+                                 tr("La acción sale bien. Ganas espacio para continuar.")],
     "frases_entreno": [tr("Entrenas {deporte} con enfoque en {enfoque}. Tu nivel pasa de {antes} a {despues} sobre 100.")],
     "frases_liga_ganada": [tr("¡Campeonato ganado en {deporte}! La liga te entrega {premio} para celebrarlo.")],
     "frases_liga_fin": [tr("Termina la liga de {deporte}: has jugado {j} partidos y sumado {p} puntos. La próxima temporada habrá otra oportunidad.")],
@@ -504,7 +525,10 @@ class Deportes(Subsistema):
                 if acierta:
                     marcador[0] += puntos
                     p.son("estadio_gol", cat="interfaz", vol=0.55)
-                    p.app.decir(AJ.frase("frases_acierto_colectivo", puntos=puntos), True)
+                    if puntos:
+                        p.app.decir(AJ.frase("frases_acierto_colectivo", puntos=puntos), True)
+                    else:
+                        p.app.decir(AJ.frase("frases_acierto_sin_puntos"), True)
                 else:
                     p.son("silbato_arbitro", cat="interfaz", vol=0.45)
                     p.app.decir(AJ.frase("frases_fallo_colectivo"), True)

@@ -146,3 +146,12 @@ def test_liga_colectiva_guarda_la_jornada(robot):
     pref = dp._prefijo_liga("rugby")
     assert p.j.stats[pref + "jugados"] == 1
     assert p.j.stats[pref + "ultimo"] == p.dia
+
+
+def test_las_jugadas_de_las_nuevas_disciplinas_se_cargan_desde_datos(robot):
+    robot.nueva_partida()
+    for deporte in (
+        "futbol_sala", "rugby", "beisbol", "hockey", "tenis_mesa",
+        "squash", "padel", "esgrima", "tiro_arco",
+    ):
+        assert DP.AJ.lista("jugadas_" + deporte)
