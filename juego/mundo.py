@@ -604,11 +604,13 @@ def cargar_datos(con_mods=True, traducir=True):
     from . import ciudades
     mapas_ciudad, errores_ciudad = ciudades.cargar_mapas()
     ids_mapas = {c.get("id") for c in d["mapas"] if isinstance(c, dict)}
+    mapas_ciudad_agregados = []
     for mapa_ciudad in mapas_ciudad:
         if mapa_ciudad.get("id") in ids_mapas:
             d["errores_mods"].append(f"Ciudad {mapa_ciudad.get('id')}: el identificador ya pertenece a otra localidad.")
             continue
         d["mapas"].append(mapa_ciudad)
+        mapas_ciudad_agregados.append(mapa_ciudad)
         ids_mapas.add(mapa_ciudad.get("id"))
     d["errores_mods"].extend(errores_ciudad)
     solo_ciudades = d.setdefault("solo_sin_conexion", {})
@@ -616,7 +618,7 @@ def cargar_datos(con_mods=True, traducir=True):
         solo_ciudades = {}
         d["solo_sin_conexion"] = solo_ciudades
     mapas_solo = solo_ciudades.setdefault("mapas", [])
-    mapas_solo.extend(m["id"] for m in mapas_ciudad if m.get("solo_sin_conexion") and m["id"] not in mapas_solo)
+    mapas_solo.extend(m["id"] for m in mapas_ciudad_agregados if m.get("solo_sin_conexion") and m["id"] not in mapas_solo)
     # Los lugares marcados «solo_sin_conexion» (los negocios nuevos de la 1.8.6, issue 135): fuera de la huella del mundo,
     # que no cambia para los servidores de la 1.8.5, y de lo que se manda al servidor
     _fuera += [str(l["id"]) for c in d["mapas"] if isinstance(c, dict) for l in c.get("lugares", [])
