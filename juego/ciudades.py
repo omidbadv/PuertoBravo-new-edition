@@ -223,6 +223,7 @@ def _localizar_mapa(mapa):
         mapa["nombre"] = mapa.get("nombre_fa") or mapa["nombre"]
         mapa["avenidas"] = mapa.get("avenidas_fa") or mapa["avenidas"]
         mapa["calles"] = mapa.get("calles_fa") or mapa["calles"]
+        mapa["calles_extra"] = mapa.get("calles_extra_fa") or mapa.get("calles_extra", [])
         for barrio in mapa.get("barrios", []):
             barrio["nombre"] = barrio.get("nombre_fa") or barrio["nombre"]
             barrio["descripcion"] = barrio.get("descripcion_fa") or barrio.get("descripcion", "")
