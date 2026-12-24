@@ -177,6 +177,7 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         self.lugares = {l.id: l for m in self.mapas.values() for l in m.lugares.values()}
         M.Lugar.cambiado = self.barrio_cambiado                 # los lugares que nombran a la banda del barrio preguntan si sigue mandando
         self.mundo = inicio_personaje.mundo_inicio(self, personaje) or app.mundo
+        self.mundo.activar()
         __import__("juego.epocas", fromlist=["x"]).situar(self)      # las bandas y los datos con ámbito de donde estás (epocas.py, ambito.py)
         self.pesca = None
         self.interior = None
@@ -957,7 +958,10 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
         self.reflejos.clear()
         self.mez.mapa_acustico = None
         antes_mapa = self.mundo.id
+        mundo_anterior = self.mundo
         self.mundo = self.mapas[mapa_id]
+        mundo_anterior.desactivar()
+        self.mundo.activar()
         j.mapa = mapa_id
         if busqueda:
             self.pol_al_llegar(busqueda)
