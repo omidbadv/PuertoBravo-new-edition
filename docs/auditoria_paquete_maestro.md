@@ -123,6 +123,7 @@ El paquete fuente sigue teniendo un único patrón geométrico repetido en sus 1
 - Cada ciudad recibe una semilla propia, orientación, posible espejo, escala, sesgo y deformación suave de las coordenadas de sus puntos de interés.
 - La cuadrícula del motor pasa a variar entre 3 y 7 manzanas por eje (270 a 630 metros); por ello cambian también el número de avenidas y calles.
 - Los barrios se vuelven a distribuir sobre la nueva cuadrícula. Se recalculan el eje y el tramo de la vía del tren según la estación ya transformada, y el orden de las paradas del tranvía según su posición.
+- También se generan superficies nativas en manzanas concretas: plazas, zonas verdes, franjas de arena y muelles. El motor las usa en sus descripciones espaciales y reglas de tránsito; las zonas costeras son superficies de juego, no un mar físico simulado.
 - La transformación es determinista: volver a ejecutar \`herramientas/preparar_ciudades.py\` con el mismo paquete produce la misma geometría.
 
 Se generó \`PuertoBravo_ciudades_nativas_geografia_v2.zip\` con los 167 mapas y sus fichas de vida. La comprobación de salida dio 100 huellas geométricas distintas para las 100 ciudades principales, ningún punto fuera de su mapa, separación mínima entre puntos de interés de 19,92 metros y asignación única de cada manzana a un barrio. El índice mantiene 167 localidades, 2.780 lugares, 56.700 perfiles de NPC y 10.670 misiones; no se modificaron los 67 distritos regionales.
