@@ -1134,6 +1134,8 @@ def crear_mapas(datos):
             mapas[m.id] = m
         except (KeyError, ValueError, TypeError, IndexError) as e:
             datos["errores_mods"].append(tr('mapa {get}: {e}').format(get=(c.get('id', '?')), e=(e)))
+    for mapa in mapas.values():
+        mapa._mapas = mapas
     tipos_lugar.aplicar(mapas, datos)                          # los tipos de lugar que declaran los mods (issue 174)
     cajas = {c.get("id"): c.get("busqueda", 2) for c in datos.get("cajas_locales", []) if isinstance(c, dict)}
     for aviso in policia_mapa.avisos(mapas.values(), cajas):      # una localidad sin policía con un banco (issue 177)
@@ -1541,9 +1543,13 @@ class Mundo:
     # --------------------------------------------------------------- aparcados
     def activar(self):
         """Prepara los aparcamientos de una localidad que se dejó ligera al arrancar."""
+        for mapa in getattr(self, "_mapas", {}).values():
+            if mapa is not self:
+                mapa.desactivar()
         if self.aparcados_diferidos:
             self.aparcados = self._generar_aparcados()
             self.aparcados_diferidos = False
+        return self
 
     def desactivar(self):
         """Libera los aparcamientos de una localidad ampliada al salir de ella."""
