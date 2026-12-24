@@ -1552,8 +1552,8 @@ class Mundo:
         return (int((t + getattr(self, "desfase_luces", 0.0)) // 14) + i + j) % 2 == 0
 
     # --------------------------------------------------------------- aparcados
-    def nombre_persona(self):
-        """Un nombre de peatón de la ciudad activa, sin repetir hasta recorrer su lista."""
+    def persona_ciudad(self):
+        """Un perfil de peatón de la ciudad activa, sin repetir hasta recorrer su lista."""
         if not self.vida:
             return None
         if not self._gente_ciudad_pendiente:
@@ -1561,7 +1561,7 @@ class Mundo:
                 p for p in self.vida.get("gente_ciudad", []) if isinstance(p, dict) and p.get("nombre")
             ]
             random.shuffle(self._gente_ciudad_pendiente)
-        return self._gente_ciudad_pendiente.pop().get("nombre") if self._gente_ciudad_pendiente else None
+        return self._gente_ciudad_pendiente.pop() if self._gente_ciudad_pendiente else None
 
     def activar(self):
         """Prepara los aparcamientos de una localidad que se dejó ligera al arrancar."""
