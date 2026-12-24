@@ -184,3 +184,63 @@ def test_distritos_regionales_reciben_ids_unicos_y_referencias_actualizadas():
     assert vida["misiones"][0]["pasos"][0]["lugar"] == "kizilbogaz_distrito_01_metro"
     misiones = ciudades.adaptar_misiones(vida, mapa["id"], {x["id"] for x in mapa["lugares"]})
     assert misiones[0]["mapas"] == ["kizilbogaz_distrito_01"]
+
+
+def _ciudad_de_paquete(ident):
+    datos = ciudad_de_prueba()
+    anterior = datos["info"]["id"]
+    datos["info"]["id"] = ident
+    datos["info"]["nombre"] = f"Ciudad {ident}"
+    mapa = datos["mapas"][0]
+    mapa["id"] = ident
+    mapa["nombre"] = f"Ciudad {ident}"
+    for lugar in datos["lugares"]:
+        lugar["id"] = lugar["id"].replace(anterior, ident)
+        lugar["mapa"] = ident
+    for persona in datos["gente_ciudad"]:
+        persona["id"] = persona["id"].replace(anterior, ident)
+    for mision in datos["misiones"]:
+        mision["id"] = mision["id"].replace(anterior, ident)
+        for paso in mision["pasos"]:
+            paso["lugar"] = paso["lugar"].replace(anterior, ident)
+    return datos
+
+
+def test_cada_ciudad_del_paquete_tiene_un_perfil_geografico_reproducible():
+    perfiles = [ciudades._perfil_geografia(f"ciudad_{n:03}") for n in range(1, 101)]
+    firmas = {
+        (
+            p["perfil"], p["bloques_x"], p["bloques_y"], p["rotacion"], p["espejo"],
+            p["fase"], p["escala_x"], p["escala_y"], p["sesgo_x"], p["sesgo_y"],
+            p["onda_x"], p["onda_y"],
+        )
+        for p in perfiles
+    }
+    assert len(perfiles) == 100
+    assert len(firmas) == 100
+    assert all(3 <= p["bloques_x"] <= 7 and 3 <= p["bloques_y"] <= 7 for p in perfiles)
+
+
+def test_dos_ciudades_con_el_mismo_mapa_original_generan_plantas_distintas():
+    primera = ciudades.adaptar_ciudad(_ciudad_de_paquete("ciudad_001"))["mapa"]
+    segunda = ciudades.adaptar_ciudad(_ciudad_de_paquete("ciudad_002"))["mapa"]
+
+    assert primera["geografia_paquete"] != segunda["geografia_paquete"]
+    assert (len(primera["avenidas"]), len(primera["calles"])) != (
+        len(segunda["avenidas"]), len(segunda["calles"])
+    )
+
+    def coordenadas(mapa):
+        return {
+            lugar["id"]: (
+                lugar["bloque"][0] * mundo.B + mundo.ACERA + lugar["xy"][0],
+                lugar["bloque"][1] * mundo.B + mundo.ACERA + lugar["xy"][1],
+            )
+            for lugar in mapa["lugares"]
+        }
+
+    assert coordenadas(primera) != coordenadas(segunda)
+    for mapa in (primera, segunda):
+        assert mapa["tren_eje"] in ("H", "V")
+        limite = len(mapa["calles"]) if mapa["tren_eje"] == "H" else len(mapa["avenidas"])
+        assert 0 <= mapa["tren_n"] < limite
