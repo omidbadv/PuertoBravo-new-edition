@@ -255,6 +255,27 @@ def _localizar_vida(datos):
     return datos
 
 
+def adaptar_misiones(vida, mapa_id, ids_lugares):
+    """Prepara los encargos sencillos del paquete para el sistema de misiones del juego."""
+    salida = []
+    for origen in _lista((vida or {}).get("misiones")):
+        if not isinstance(origen, dict) or not origen.get("id") or not origen.get("titulo"):
+            continue
+        pasos = [dict(p) for p in _lista(origen.get("pasos")) if isinstance(p, dict)]
+        paso_inicio = next((p for p in pasos if p.get("tipo") == "ir" and p.get("lugar") in ids_lugares), None)
+        if paso_inicio is None:
+            continue
+        if any(p.get("lugar") and p["lugar"] not in ids_lugares for p in pasos):
+            continue
+        mision = dict(origen)
+        mision["pasos"] = pasos
+        mision["lugar"] = paso_inicio["lugar"]
+        mision["mapas"] = [mapa_id]
+        mision.setdefault("resumen", mision["titulo"])
+        salida.append(mision)
+    return salida
+
+
 def cargar_mapas():
     """Carga el índice y los mapas ligeros; no abre los archivos de población y misiones."""
     from . import mundo, rutas
