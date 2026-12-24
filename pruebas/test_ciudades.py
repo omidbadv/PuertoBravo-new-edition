@@ -52,6 +52,7 @@ def test_adapta_la_geometria_al_formato_de_mundo():
     assert mapa["tipo"] == "ciudad"
     assert len(mapa["avenidas"]) == 5
     assert len(mapa["calles"]) == 5
+    assert len(mapa["calles_extra"]) == 2
     assert all(isinstance(n, str) for n in mapa["avenidas"] + mapa["calles"])
     assert len({n.casefold() for n in mapa["avenidas"] + mapa["calles"]}) == 10
     assert all("i" in b and "j" in b for b in mapa["barrios"])
