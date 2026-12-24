@@ -64,7 +64,7 @@ AJ = Ajustes("deportes", {
                      tr("{n} galopa por el camino del coto y tú te agarras riendo.")],
     "frases_caballo_descuidado": [tr("{n} está desatendido: ha perdido forma. Llévale a pasear."),],
     "frases_caballo_impago": [tr("No te llega para la cuadra de {n}: lo cuidan unos días a cuenta, pero se resiente."),],
-}, cero=("liga_premio", "forma_caballo_baja", "cuadra_dia"))
+}, cero=("liga_premio", "forma_caballo_baja", "cuadra_dia", "colectivas_animo", "colectivas_horas", "colectivas_rival_pct", "colectivas_practica"))
 
 _AZAR = random.Random()                                         # sus tiradas no tocan el azar del resto del juego
 FUTBOL = ("club_deportivo_pb", "sl_gimnasio")
