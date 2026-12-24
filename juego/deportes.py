@@ -524,7 +524,7 @@ class Deportes(Subsistema):
                 acierta = azar.random() * 100 < prob
                 if acierta:
                     marcador[0] += puntos
-                    p.son("estadio_gol", cat="interfaz", vol=0.55)
+                    p.son("estadio_gol" if puntos else "menu_ok", cat="interfaz", vol=0.55)
                     if puntos:
                         p.app.decir(AJ.frase("frases_acierto_colectivo", puntos=puntos), True)
                     else:
