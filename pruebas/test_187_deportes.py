@@ -155,3 +155,53 @@ def test_las_jugadas_de_las_nuevas_disciplinas_se_cargan_desde_datos(robot):
         "squash", "padel", "esgrima", "tiro_arco",
     ):
         assert DP.AJ.lista("jugadas_" + deporte)
+
+
+
+def test_pase_de_baloncesto_prepara_una_ocasion_sin_regalar_puntos(robot):
+    p = robot.nueva_partida()
+    dp = p.sis.deportes
+
+    class AzarSeguro:
+        def random(self):
+            return 0.0
+
+        def randint(self, minimo, maximo):
+            return minimo
+
+    marcador = [0, 0]
+    dp._jugada_colectiva("baloncesto", ["Un pase de prueba."], marcador, AzarSeguro())
+    menu = robot.app.pila[-1]
+    menu.opciones[1].accion()  # Pasar al compañero: acción de preparación.
+    assert marcador == [0, 0]
+
+
+def test_entrenamiento_guarda_especializacion_por_disciplina_y_enfoque(robot):
+    p = robot.nueva_partida()
+    dp = p.sis.deportes
+    p.j.dinero = 1000
+    antes = dp.habilidad_enfoque("baloncesto", "tecnica")
+    dp.entrenar("baloncesto", "tecnica")
+    assert dp.habilidad_enfoque("baloncesto", "tecnica") > antes
+    assert dp.habilidad_enfoque("baloncesto", "resistencia") == 0
+
+
+def test_partido_guarda_historial_marcador_y_modalidad(robot):
+    p = robot.nueva_partida()
+    dp = p.sis.deportes
+    dp.partido_colectivo("tiro_arco", azar=random.Random(23))
+    _elegir_todo(robot)
+    historial = p.j.stats["historial_deporte_tiro_arco"]
+    assert len(historial) == 1
+    assert historial[0]["modo"] == "precision"
+    assert len(historial[0]["marcador"]) == 2
+    assert p.j.stats["partidos_tiro_arco"] == 1
+
+
+def test_beisbol_usa_bases_y_outs_en_su_estado_de_partido(robot):
+    p = robot.nueva_partida()
+    dp = p.sis.deportes
+    estado = {"bases": [1, 3], "outs": 0, "entradas": 1}
+    carreras = DP._avanzar_bases_beisbol(estado, 1, bateador=True)
+    assert carreras == 1
+    assert estado["bases"] == [1, 2]

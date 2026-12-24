@@ -230,6 +230,47 @@ COLECTIVOS = {
     },
 }
 
+# Cada modalidad tiene reglas de puntuación y resolución distintas. El menú sigue siendo común,
+# pero una preparación no equivale a una canasta y un lanzamiento a diana no es un punto de raqueta.
+MODOS_COLECTIVOS = {
+    "baloncesto": "ataque", "balonmano": "ataque", "futbol_sala": "ataque",
+    "rugby": "ataque", "hockey": "ataque",
+    "voleibol": "rally", "badminton": "rally", "tenis_mesa": "rally",
+    "squash": "rally", "padel": "rally",
+    "esgrima": "duelo", "tiro_arco": "precision", "beisbol": "beisbol",
+}
+ACCIONES_PREPARACION = frozenset((
+    "pase", "pared", "penetrar", "regate", "finta", "avance", "conducir", "presion",
+))
+ACCIONES_INTENSAS = frozenset((
+    "triple", "rematar", "remate", "tiro", "lanzar", "ensayo", "patada",
+    "potencia", "ataque", "rapido", "respuesta", "volea",
+))
+
+
+def _limitar(valor, minimo, maximo):
+    return max(minimo, min(maximo, valor))
+
+
+def _avanzar_bases_beisbol(estado, pasos, bateador=True):
+    """Avanza corredores y devuelve las carreras que llegan a home."""
+    bases = estado.get("bases", [])
+    nuevas = []
+    carreras = 0
+    for base in bases:
+        destino = int(base) + int(pasos)
+        if destino >= 4:
+            carreras += 1
+        else:
+            nuevas.append(destino)
+    if bateador:
+        if int(pasos) >= 4:
+            carreras += 1
+        else:
+            nuevas.append(int(pasos))
+    estado["bases"] = sorted(set(nuevas))
+    return carreras
+
 
 def _cfg(p, k, serie):
     try:
@@ -357,10 +398,24 @@ class Deportes(Subsistema):
         except (TypeError, ValueError):
             return 0
 
-    def _subir_habilidad(self, deporte, cantidad):
+    def habilidad_enfoque(self, deporte, enfoque):
+        """Nivel específico de técnica, resistencia o táctica (compatible con partidas antiguas)."""
+        if enfoque not in ("tecnica", "resistencia", "tactica"):
+            return 0
+        clave = "habilidad_deporte_" + deporte + "_" + enfoque
+        try:
+            return _limitar(int(self.p.j.stats.get(clave, 0) or 0), 0, 100)
+        except (TypeError, ValueError):
+            return 0
+
+    def _subir_habilidad(self, deporte, cantidad, enfoque=None):
         antes = self.habilidad(deporte)
         despues = min(100, antes + max(0, int(cantidad)))
         self.p.j.stats["habilidad_deporte_" + deporte] = despues
+        if enfoque in ("tecnica", "resistencia", "tactica"):
+            clave = "habilidad_deporte_" + deporte + "_" + enfoque
+            actual = self.habilidad_enfoque(deporte, enfoque)
+            self.p.j.stats[clave] = min(100, actual + max(0, int(cantidad)))
         return antes, despues
 
     def entrenar(self, deporte, enfoque="tecnica"):
@@ -374,7 +429,7 @@ class Deportes(Subsistema):
             return tr("Ya tienes el nivel máximo en {deporte}.").format(deporte=COLECTIVOS[deporte]["nombre"])
         if not self.p.pagar(AJ.entero("entreno_precio")):
             return ""
-        _, despues = self._subir_habilidad(deporte, AJ.entero("entreno_" + enfoque))
+        _, despues = self._subir_habilidad(deporte, AJ.entero("entreno_" + enfoque), enfoque=enfoque)
         self.p.j.stats["entrenamientos_deportivos"] = int(self.p.j.stats.get("entrenamientos_deportivos", 0)) + 1
         self._ganar(2, AJ.entero("entreno_horas"))
         self.p.son("aplausos", cat="interfaz", vol=0.35)
@@ -386,8 +441,10 @@ class Deportes(Subsistema):
         p = self.p
         ops = [
             Opcion(datos["texto"], lambda deporte=deporte: self.menu_entrenamiento_enfoque(deporte),
-                   ayuda=tr("Nivel actual: {n} de 100. Puedes entrenar técnica, resistencia o táctica.")
-                   .format(n=self.habilidad(deporte)))
+                   ayuda=tr("Nivel general: {n}/100; técnica {t}, resistencia {r} y táctica {a}. Puedes especializarte en una.")
+                   .format(n=self.habilidad(deporte), t=self.habilidad_enfoque(deporte, "tecnica"),
+                           r=self.habilidad_enfoque(deporte, "resistencia"),
+                           a=self.habilidad_enfoque(deporte, "tactica")))
             for deporte, datos in COLECTIVOS.items()
         ]
         p.app.abrir(Menu(p.app, tr("Elige qué deporte quieres entrenar"), ops))
@@ -499,64 +556,207 @@ class Deportes(Subsistema):
         p.app.abrir(m)
 
     def partido_colectivo(self, deporte, liga=False, azar=_AZAR):
-        """Juega un partido por turnos en una disciplina colectiva o individual."""
+        """Inicia un partido con energía, ventaja, racha y marcador propios de cada modalidad."""
         if not self.activo() or deporte not in COLECTIVOS:
             return
         datos = COLECTIVOS[deporte]
         jugadas = list(AJ.lista(datos["jugadas"]))
         azar.shuffle(jugadas)
         jugadas = jugadas[:max(1, AJ.entero("colectivas_jugadas"))]
-        self._jugada_colectiva(deporte, jugadas, [0, 0], azar, liga)
+        estado = {
+            "fatiga": 0.0, "ventaja": 0.0, "racha": 0, "aciertos": 0, "fallos": 0,
+            "ronda": 0, "bases": [], "outs": 0, "entradas": 1,
+        }
+        self._jugada_colectiva(deporte, jugadas, [0, 0], azar, liga, estado)
 
-    def _jugada_colectiva(self, deporte, jugadas, marcador, azar, liga=False):
+    def _jugada_colectiva(self, deporte, jugadas, marcador, azar, liga=False, estado=None):
         p = self.p
         datos = COLECTIVOS[deporte]
+        modo = MODOS_COLECTIVOS.get(deporte, "rally")
+        if estado is None:
+            estado = {"fatiga": 0.0, "ventaja": 0.0, "racha": 0, "aciertos": 0, "fallos": 0,
+                      "ronda": 0, "bases": [], "outs": 0, "entradas": 1}
         if not jugadas:
-            return self._fin_partido_colectivo(deporte, marcador, liga)
+            return self._fin_partido_colectivo(deporte, marcador, liga, estado)
+
         partidos = int(p.j.stats.get("partidos_" + deporte, 0))
         practica = min(15.0, partidos * float(AJ("colectivas_practica")))
-        base = 47.0 + (self.forma() - 50.0) * 0.55 + practica + self.habilidad(deporte) * 0.25
+        general = self.habilidad(deporte)
+        base = 47.0 + (self.forma() - 50.0) * 0.55 + practica + general * 0.20
+        tecnica = self.habilidad_enfoque(deporte, "tecnica")
+        tactica = self.habilidad_enfoque(deporte, "tactica")
+        resistencia = self.habilidad_enfoque(deporte, "resistencia")
 
-        def elegir(ajuste, puntos):
+        opciones = []
+        m = None
+
+        def elegir(accion_id, puntos, prob, coste, preparacion):
             def accion():
                 p.app.cerrar(m)
-                prob = max(5.0, min(95.0, base + ajuste))
                 acierta = azar.random() * 100 < prob
+                estado["ronda"] += 1
+                estado["fatiga"] = min(85.0, float(estado["fatiga"]) + coste)
                 if acierta:
-                    marcador[0] += puntos
-                    p.son("estadio_gol" if puntos else "menu_ok", cat="interfaz", vol=0.55)
-                    if puntos:
-                        p.app.decir(AJ.frase("frases_acierto_colectivo", puntos=puntos), True)
-                    else:
-                        p.app.decir(AJ.frase("frases_acierto_sin_puntos"), True)
+                    estado["aciertos"] += 1
+                    estado["racha"] = min(5, int(estado.get("racha", 0)) + 1)
                 else:
-                    p.son("silbato_arbitro", cat="interfaz", vol=0.45)
-                    p.app.decir(AJ.frase("frases_fallo_colectivo"), True)
-                if azar.random() * 100 < AJ.entero("colectivas_rival_pct"):
-                    marcador[1] += datos["puntos_rival"]
-                self._jugada_colectiva(deporte, jugadas[1:], marcador, azar, liga)
+                    estado["fallos"] += 1
+                    estado["racha"] = 0
+
+                if modo in ("rally", "duelo"):
+                    if acierta:
+                        marcador[0] += max(1, puntos) if modo == "rally" else 1
+                        frase = AJ.frase("frases_acierto_colectivo", puntos=max(1, puntos))
+                        p.son("menu_ok", cat="interfaz", vol=0.5)
+                    else:
+                        marcador[1] += 1
+                        frase = AJ.frase("frases_fallo_colectivo")
+                        p.son("silbato_arbitro", cat="interfaz", vol=0.45)
+                    p.app.decir(frase, True)
+
+                elif modo == "precision":
+                    puntos_tiro = puntos if acierta else max(0, puntos - azar.randint(3, 6))
+                    marcador[0] += puntos_tiro
+                    rival = max(0, int(datos["puntos_rival"]) + azar.randint(-2, 1))
+                    marcador[1] += rival
+                    frase = tr("La flecha suma {tuyo} puntos; el rival consigue {rival}.")
+                    p.app.decir(frase.format(tuyo=puntos_tiro, rival=rival), True)
+                    p.son("menu_ok" if acierta else "silbato_arbitro", cat="interfaz", vol=0.45)
+
+                elif modo == "beisbol":
+                    carreras_antes = marcador[0]
+                    if acierta:
+                        if accion_id == "toque":
+                            carreras = _avanzar_bases_beisbol(estado, 1, bateador=False)
+                            estado["outs"] += 1
+                        else:
+                            avance = 1 if accion_id == "contacto" else (4 if azar.random() < 0.12 else 2)
+                            carreras = _avanzar_bases_beisbol(estado, avance, bateador=True)
+                        marcador[0] += carreras
+                    else:
+                        carreras = 0
+                        estado["outs"] += 1
+                    if estado["outs"] >= 3:
+                        estado["outs"] = 0
+                        estado["bases"] = []
+                        estado["entradas"] += 1
+                    prob_rival = _limitar(float(AJ.entero("colectivas_rival_pct")) * 0.30, 0, 35)
+                    if azar.random() * 100 < prob_rival:
+                        marcador[1] += 1
+                    nuevas = marcador[0] - carreras_antes
+                    if nuevas:
+                        frase = tr("¡Carrera! Tu equipo suma {n}.")
+                        p.app.decir(frase.format(n=nuevas), True)
+                    elif acierta:
+                        p.app.decir(tr("Buen contacto. Corredores en base: {n}. Outs: {o}.")
+                                    .format(n=len(estado["bases"]), o=estado["outs"]), True)
+                    else:
+                        p.app.decir(tr("Strike o batazo fuera. Outs: {o}.").format(o=estado["outs"]), True)
+                    p.son("menu_ok" if acierta else "silbato_arbitro", cat="interfaz", vol=0.45)
+
+                else:  # ataque: primero se construye la jugada; después se busca la anotación.
+                    if acierta and preparacion:
+                        estado["ventaja"] = min(20.0, float(estado["ventaja"]) + 8.0 + tactica * 0.05)
+                        frase = AJ.frase("frases_acierto_sin_puntos")
+                        p.son("menu_ok", cat="interfaz", vol=0.5)
+                        p.app.decir(frase, True)
+                    elif acierta:
+                        marcador[0] += max(0, puntos)
+                        estado["ventaja"] = 0.0
+                        frase = (AJ.frase("frases_acierto_colectivo", puntos=puntos) if puntos
+                                 else AJ.frase("frases_acierto_sin_puntos"))
+                        p.son("estadio_gol" if puntos else "menu_ok", cat="interfaz", vol=0.55)
+                        p.app.decir(frase, True)
+                    else:
+                        estado["ventaja"] = 0.0
+                        frase = AJ.frase("frases_fallo_colectivo")
+                        prob_contra = _limitar(float(AJ.entero("colectivas_rival_pct")) +
+                                               (10 if not preparacion else 0) - tactica * 0.08, 0, 85)
+                        if azar.random() * 100 < prob_contra:
+                            marcador[1] += datos["puntos_rival"]
+                            frase += " " + tr("El rival aprovecha la pérdida y suma {p} puntos.").format(
+                                p=datos["puntos_rival"])
+                        p.son("silbato_arbitro", cat="interfaz", vol=0.45)
+                        p.app.decir(frase, True)
+
+                if acierta:
+                    estado["racha"] = min(5, int(estado["racha"]))
+                    estado["impulso"] = _limitar(float(estado.get("impulso", 0)) + (3 if preparacion else 4), -8, 12)
+                else:
+                    estado["impulso"] = _limitar(float(estado.get("impulso", 0)) - 4, -8, 12)
+                self._jugada_colectiva(deporte, jugadas[1:], marcador, azar, liga, estado)
             return accion
 
-        opciones = [Opcion(texto, elegir(ajuste, puntos), ayuda=ayuda)
-                    for texto, _, ajuste, puntos, ayuda in datos["acciones"]]
-        m = Menu(p.app, jugadas[0], opciones, escapable=False)
+        for texto, accion_id, ajuste, puntos, ayuda in datos["acciones"]:
+            preparacion = modo == "ataque" and accion_id in ACCIONES_PREPARACION
+            enfoque = tactica if preparacion else tecnica
+            ventaja = float(estado["ventaja"]) if modo == "ataque" and not preparacion else 0.0
+            fatiga_efectiva = max(0.0, float(estado["fatiga"]) - resistencia * 0.18)
+            penalizacion_fatiga = fatiga_efectiva * 0.28
+            impulso = float(estado.get("impulso", 0))
+            prob = _limitar(base + ajuste + enfoque * 0.10 + ventaja + impulso - penalizacion_fatiga, 5.0, 95.0)
+            if accion_id in ACCIONES_INTENSAS:
+                coste = 12
+            elif preparacion:
+                coste = 4
+            elif accion_id in ("bloquear", "presion", "respuesta", "globo", "viento"):
+                coste = 6
+            else:
+                coste = 8
+            coste = max(2, int(round(coste * (1.0 - resistencia / 250.0))))
+            esfuerzo = tr("alto") if coste >= 10 else tr("medio") if coste >= 6 else tr("bajo")
+            ayuda_completa = ayuda + " " + tr("Probabilidad aproximada: {p} por ciento. Esfuerzo: {e}.").format(
+                p=int(round(prob)), e=esfuerzo)
+            opciones.append(Opcion(texto, elegir(accion_id, puntos, prob, coste, preparacion), ayuda=ayuda_completa))
+
+        energia = max(0, int(round(100.0 - float(estado["fatiga"]))))
+        titulo = tr("{jugada} Marcador: {a} a {b}. Energía: {e} por ciento.").format(
+            jugada=jugadas[0], a=marcador[0], b=marcador[1], e=energia)
+        if modo == "ataque" and estado["ventaja"]:
+            titulo += " " + tr("Has preparado una ocasión.")
+        if modo == "beisbol":
+            titulo += " " + tr("Corredores en base: {n}. Outs: {o}.").format(
+                n=len(estado["bases"]), o=estado["outs"])
+        m = Menu(p.app, titulo, opciones, escapable=False)
         p.app.abrir(m)
 
-    def _fin_partido_colectivo(self, deporte, marcador, liga=False):
+    def _fin_partido_colectivo(self, deporte, marcador, liga=False, estado=None):
         p = self.p
         a, b = marcador
-        como = tr("Ganas.") if a > b else tr("Empatas.") if a == b else tr("Pierdes.")
+        modo = MODOS_COLECTIVOS.get(deporte, "rally")
+        resultado = "gana" if a > b else "empata" if a == b else "pierde"
+        como = tr("Ganas.") if resultado == "gana" else tr("Empatas.") if resultado == "empata" else tr("Pierdes.")
         clave = "partidos_" + deporte
         p.j.stats[clave] = int(p.j.stats.get(clave, 0)) + 1
-        if a > b:
-            victorias = "victorias_" + deporte
-            p.j.stats[victorias] = int(p.j.stats.get(victorias, 0)) + 1
-        self._subir_habilidad(deporte, AJ.entero("colectivas_partido_mejora"))
+        clave_resultado = {"gana": "victorias_", "empata": "empates_", "pierde": "derrotas_"}[resultado] + deporte
+        p.j.stats[clave_resultado] = int(p.j.stats.get(clave_resultado, 0)) + 1
+        p.j.stats["puntos_favor_" + deporte] = int(p.j.stats.get("puntos_favor_" + deporte, 0)) + a
+        p.j.stats["puntos_contra_" + deporte] = int(p.j.stats.get("puntos_contra_" + deporte, 0)) + b
+        historial = p.j.stats.get("historial_deporte_" + deporte, [])
+        if not isinstance(historial, list):
+            historial = []
+        historial.append({"dia": int(p.dia), "marcador": [a, b], "resultado": resultado, "modo": modo})
+        p.j.stats["historial_deporte_" + deporte] = historial[-10:]
+        estado = estado or {}
+        rondas = max(1, int(estado.get("ronda", 0)))
+        aciertos = int(estado.get("aciertos", 0))
+        proporcion = aciertos / rondas
+        mejora = max(1, min(4, AJ.entero("colectivas_partido_mejora") +
+                             int(proporcion >= 0.75) - int(proporcion < 0.25)))
+        self._subir_habilidad(deporte, mejora)
         animo = AJ.entero("colectivas_animo") if a >= b else AJ.entero("colectivas_animo") // 3
         self._ganar(animo, AJ.entero("colectivas_horas"))
         p.son("silbato_arbitro", cat="interfaz", vol=0.5)
-        p.app.decir(AJ.frase("frases_final_colectivo", deporte=COLECTIVOS[deporte]["nombre"],
-                             a=a, b=b, como=como), True)
+        if modo == "beisbol":
+            titulo_final = tr("Final de béisbol: {a} carreras a {b}. {como}")
+        elif modo == "precision":
+            titulo_final = tr("Puntuación final de tiro con arco: {a} a {b}. {como}")
+        else:
+            titulo_final = tr("Final de {deporte}: {a} a {b}. {como}")
+        p.app.decir(titulo_final.format(deporte=COLECTIVOS[deporte]["nombre"], a=a, b=b, como=como), True)
+        if estado.get("fatiga"):
+            p.app.decir(tr("Terminas con {e} por ciento de energía.").format(
+                e=max(0, int(round(100 - estado["fatiga"])))))
         if liga:
             pref = self._prefijo_liga(deporte)
             if self.liga_colectiva_activa(deporte) and int(p.j.stats.get(pref + "ultimo", -1)) != p.dia:
