@@ -13,12 +13,13 @@ os.environ["PUERTOBRAVO_IDIOMA"] = "es"
 RAIZ = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ))
 
-from juego.ciudades import adaptar_ciudad  # noqa: E402
+from juego.ciudades import adaptar_ciudad, adaptar_distrito  # noqa: E402
 
 
-PATRON = re.compile(r"(?:^|/)data/mods/ciudad_\d{3}\.json$", re.IGNORECASE)
-
-
+PATRON = re.compile(
+    r"(?:^|/)data/mods/(?:ciudad_\d{3}|bozkirkent_distrito_\d{2}|kizilbogaz_distrito_\d{2})\.json$",
+    re.IGNORECASE,
+)
 def escribir_json(ruta, datos, compacto=False):
     ruta.parent.mkdir(parents=True, exist_ok=True)
     temporal = ruta.with_suffix(ruta.suffix + ".tmp")
