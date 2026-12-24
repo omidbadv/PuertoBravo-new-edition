@@ -15250,6 +15250,12 @@
       "colectivas_mejora_fallo": 1,
       "colectivas_acierto_alto": 0.75,
       "colectivas_acierto_bajo": 0.25,
+      "colectivas_arco_viento_frontal": -8,
+      "colectivas_arco_viento_lateral": -6,
+      "colectivas_arco_distancia": -10,
+      "colectivas_arco_presion_final": -4,
+      "colectivas_arco_compensar_frontal": 8,
+      "colectivas_arco_compensar_lateral": 6,
       "jugadas_baloncesto": [
         "Recibes el balón en la frontal; un defensor te cierra el paso.",
         "Tu compañero te encuentra libre en la esquina.",

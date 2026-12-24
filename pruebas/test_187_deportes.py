@@ -212,7 +212,7 @@ def test_beisbol_usa_bases_y_outs_en_su_estado_de_partido(robot):
 def test_voley_y_esgrima_distinguen_preparacion_de_punto(robot):
     robot.nueva_partida()
     assert DP.MODOS_COLECTIVOS["voleibol"] == "ataque"
-    assert DP.MODOS_COLECTIVOS["esgrima"] == "ataque"
+    assert DP.MODOS_COLECTIVOS["esgrima"] == "duelo"
     assert {"saque", "colocar", "finta"} <= DP.ACCIONES_PREPARACION
 
 
@@ -260,3 +260,42 @@ def test_la_progresion_y_el_historial_anteriores_se_migran_al_estado_deportes(ro
     assert p.j.deportes.habilidades["squash"]["tecnica"] == 13
     resumen = dp.resumen_deporte("squash")
     assert "día 9" in resumen
+
+
+
+def test_la_finta_de_esgrima_crea_iniciativa_sin_sumar_toque(robot):
+    p = robot.nueva_partida()
+    dp = p.sis.deportes
+
+    class AzarSeguro:
+        def random(self):
+            return 0.0
+
+        def randint(self, minimo, maximo):
+            return minimo
+
+    marcador = [0, 0]
+    estado = {"fatiga": 0, "ventaja": 0, "racha": 0, "impulso": 0, "ronda": 0,
+              "aciertos": 0, "fallos": 0, "bases": [], "outs": 0, "entradas": 1}
+    dp._jugada_colectiva("esgrima", ["Primer asalto", "Segundo asalto"], marcador, AzarSeguro(), estado=estado)
+    menu = robot.app.pila[-1]
+    menu.opciones[1].accion()
+    assert marcador == [0, 0]
+    assert estado["ventaja"] > 0
+
+
+def test_el_viento_y_la_distancia_modifican_el_tiro_con_arco(robot):
+    p = robot.nueva_partida()
+    dp = p.sis.deportes
+    class AzarSeguro:
+        def random(self):
+            return 0.0
+        def randint(self, minimo, maximo):
+            return minimo
+    estado = {"fatiga": 0, "ventaja": 0, "racha": 0, "impulso": 0, "ronda": 0,
+              "aciertos": 0, "fallos": 0, "bases": [], "outs": 0, "entradas": 1}
+    dp._jugada_colectiva("tiro_arco", ["Diana cercana"], [0, 0], AzarSeguro(), estado=estado)
+    menu = robot.app.pila[-1]
+    ayuda_precision = menu.opciones[0].ayuda
+    ayuda_viento = menu.opciones[2].ayuda
+    assert ayuda_precision != ayuda_viento

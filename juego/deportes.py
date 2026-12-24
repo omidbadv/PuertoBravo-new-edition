@@ -47,6 +47,12 @@ AJ = Ajustes("deportes", {
     "colectivas_mejora_min": 1, "colectivas_mejora_max": 4,
     "colectivas_mejora_acierto": 1, "colectivas_mejora_fallo": 1,
     "colectivas_acierto_alto": 0.75, "colectivas_acierto_bajo": 0.25,
+    "colectivas_arco_viento_frontal": -8,
+    "colectivas_arco_viento_lateral": -6,
+    "colectivas_arco_distancia": -10,
+    "colectivas_arco_presion_final": -4,
+    "colectivas_arco_compensar_frontal": 8,
+    "colectivas_arco_compensar_lateral": 6,
     "colectivas_inscripcion": 30, "colectivas_premio": 300, "colectivas_partidos_min": 3,
     "colectivas_partido_mejora": 2, "entreno_precio": 25, "entreno_horas": 1,
     "entreno_tecnica": 5, "entreno_resistencia": 4, "entreno_tactica": 3,
@@ -144,8 +150,14 @@ AJ = Ajustes("deportes", {
         "colectivas_mejora_acierto",
         "colectivas_mejora_fallo",
         "colectivas_acierto_alto",
-        "colectivas_acierto_bajo"),
-    negativos=("colectivas_impulso_min", "colectivas_precision_rival_min"))
+        "colectivas_acierto_bajo",
+        "colectivas_arco_viento_frontal",
+        "colectivas_arco_viento_lateral",
+        "colectivas_arco_distancia",
+        "colectivas_arco_presion_final",
+        "colectivas_arco_compensar_frontal",
+        "colectivas_arco_compensar_lateral"),
+    negativos=("colectivas_impulso_min", "colectivas_precision_rival_min", "colectivas_arco_viento_frontal", "colectivas_arco_viento_lateral", "colectivas_arco_distancia", "colectivas_arco_presion_final", "colectivas_arco_compensar_frontal", "colectivas_arco_compensar_lateral"))
 
 _AZAR = random.Random()                                         # sus tiradas no tocan el azar del resto del juego
 FUTBOL = ("club_deportivo_pb", "sl_gimnasio")
@@ -287,7 +299,7 @@ COLECTIVOS = {
 MODOS_COLECTIVOS = {
     "baloncesto": "ataque", "balonmano": "ataque", "futbol_sala": "ataque",
     "rugby": "ataque", "hockey": "ataque",
-    "voleibol": "ataque", "esgrima": "ataque",
+    "voleibol": "ataque", "esgrima": "duelo",
     "badminton": "rally", "tenis_mesa": "rally", "squash": "rally", "padel": "rally",
     "tiro_arco": "precision", "beisbol": "beisbol",
 }
@@ -626,7 +638,9 @@ class Deportes(Subsistema):
             return
         datos = COLECTIVOS[deporte]
         jugadas = list(AJ.lista(datos["jugadas"]))
-        azar.shuffle(jugadas)
+        # Las escenas de tiro con arco siguen el orden de distancia y viento del recorrido.
+        if deporte != "tiro_arco":
+            azar.shuffle(jugadas)
         jugadas = jugadas[:max(1, AJ.entero("colectivas_jugadas"))]
         estado = {
             "fatiga": 0.0, "ventaja": 0.0, "racha": 0, "aciertos": 0, "fallos": 0,
@@ -668,9 +682,9 @@ class Deportes(Subsistema):
                     estado["fallos"] += 1
                     estado["racha"] = 0
 
-                if modo in ("rally", "duelo"):
+                if modo == "rally":
                     if acierta:
-                        marcador[0] += max(1, puntos) if modo == "rally" else 1
+                        marcador[0] += max(1, puntos)
                         frase = AJ.frase("frases_acierto_colectivo", puntos=max(1, puntos))
                         p.son("menu_ok", cat="interfaz", vol=0.5)
                     else:
@@ -678,6 +692,24 @@ class Deportes(Subsistema):
                         frase = AJ.frase("frases_fallo_colectivo")
                         p.son("silbato_arbitro", cat="interfaz", vol=0.45)
                     p.app.decir(frase, True)
+
+                elif modo == "duelo":
+                    if acierta and preparacion:
+                        estado["ventaja"] = min(float(AJ("colectivas_ventaja_max")),
+                                                 float(estado["ventaja"]) + float(AJ("colectivas_ventaja_base")) +
+                                                 tactica * float(AJ("colectivas_ventaja_tactica")))
+                        p.son("menu_ok", cat="interfaz", vol=0.5)
+                        p.app.decir(tr("Amago convincente: ganas la iniciativa sin sumar todavía un toque."), True)
+                    elif acierta:
+                        marcador[0] += 1
+                        estado["ventaja"] = 0.0
+                        p.son("menu_ok", cat="interfaz", vol=0.5)
+                        p.app.decir(tr("¡Toque válido! Sumas un punto en el asalto."), True)
+                    else:
+                        marcador[1] += 1
+                        estado["ventaja"] = 0.0
+                        p.son("silbato_arbitro", cat="interfaz", vol=0.45)
+                        p.app.decir(tr("Tu rival encuentra el hueco y suma un toque."), True)
 
                 elif modo == "precision":
                     fallo_min, fallo_max = sorted((AJ.entero("colectivas_precision_fallo_min"), AJ.entero("colectivas_precision_fallo_max")))
@@ -760,15 +792,30 @@ class Deportes(Subsistema):
             return accion
 
         for texto, accion_id, ajuste, puntos, ayuda in datos["acciones"]:
-            preparacion = modo == "ataque" and accion_id in ACCIONES_PREPARACION
+            preparacion = modo in ("ataque", "duelo") and accion_id in ACCIONES_PREPARACION
             enfoque = tactica if preparacion else tecnica
-            ventaja = float(estado["ventaja"]) if modo == "ataque" and not preparacion else 0.0
+            ventaja = float(estado["ventaja"]) if modo in ("ataque", "duelo") and not preparacion else 0.0
             fatiga_efectiva = max(0.0, float(estado["fatiga"]) - resistencia * float(AJ("colectivas_fatiga_resistencia")))
             penalizacion_fatiga = fatiga_efectiva * float(AJ("colectivas_fatiga_factor"))
             impulso = float(estado.get("impulso", 0))
+            ajuste_entorno = 0
+            if modo == "precision":
+                ronda = int(estado.get("ronda", 0))
+                if ronda == 0:
+                    ajuste_entorno = AJ.entero("colectivas_arco_viento_frontal")
+                    if accion_id == "viento":
+                        ajuste_entorno += AJ.entero("colectivas_arco_compensar_frontal")
+                elif ronda == 1:
+                    ajuste_entorno = AJ.entero("colectivas_arco_viento_lateral")
+                    if accion_id == "viento":
+                        ajuste_entorno += AJ.entero("colectivas_arco_compensar_lateral")
+                elif ronda == 2:
+                    ajuste_entorno = AJ.entero("colectivas_arco_distancia")
+                else:
+                    ajuste_entorno = AJ.entero("colectivas_arco_presion_final")
             prob = _limitar(base + ajuste + enfoque * float(AJ("colectivas_enfoque_factor")) + ventaja + impulso +
-                    min(float(estado["racha"]), AJ.entero("colectivas_racha_max")) * float(AJ("colectivas_racha_bono")) -
-                    penalizacion_fatiga, 5.0, 95.0)
+                    min(float(estado["racha"]), AJ.entero("colectivas_racha_max")) * float(AJ("colectivas_racha_bono")) +
+                    ajuste_entorno - penalizacion_fatiga, 5.0, 95.0)
             if accion_id in ACCIONES_INTENSAS:
                 coste = AJ.entero("colectivas_esfuerzo_intenso")
             elif preparacion:
