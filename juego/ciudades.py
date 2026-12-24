@@ -49,7 +49,7 @@ def _vias(mapa, ciudad, cantidad):
             [_nombre_via(n, ciudad) for n in calles[:cantidad]])
 
 
-def _rangos_barrios(barrios, nx, ny):
+def _rangos_barrios(barrios, nx, ny, ciudad):
     """Reparte los cuatro barrios sobre una cuadrícula completa de bloques."""
     if len(barrios) != 4 or nx < 2 or ny < 2:
         raise ValueError("La localidad necesita cuatro barrios y una cuadrícula de al menos 2 por 2.")
@@ -75,7 +75,7 @@ def _rangos_barrios(barrios, nx, ny):
             "i": [i0, i1],
             "j": [j0, j1],
             "vehiculos": [],
-            "descripcion": _nombre(barrio.get("descripcion"), f"Zona de {nombre} en {ciudad if (ciudad := '') else ''}").strip(),
+            "descripcion": _nombre(barrio.get("descripcion"), f"Zona de {nombre} en {ciudad}."),
         })
     return salida
 
@@ -122,7 +122,7 @@ def adaptar_ciudad(datos):
     if nx < 2 or ny < 2 or abs(nx * paso - ancho) > 1 or abs(ny * paso - alto) > 1:
         raise ValueError("El tamaño del mapa no coincide con la cuadrícula del motor.")
     avenidas, calles = _vias(original, nombre, nx + 1)
-    barrios = _rangos_barrios(_lista(original.get("barrios")), nx, ny)
+    barrios = _rangos_barrios(_lista(original.get("barrios")), nx, ny, nombre)
     mapa_id = _nombre(original.get("id"), ident)
     if mapa_id != ident:
         raise ValueError(f"El id del mapa {mapa_id} no coincide con la ciudad {ident}.")
