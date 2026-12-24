@@ -19,14 +19,16 @@ from juego.ciudades import adaptar_ciudad  # noqa: E402
 PATRON = re.compile(r"(?:^|/)data/mods/ciudad_\d{3}\.json$", re.IGNORECASE)
 
 
-def escribir_json(ruta, datos):
+def escribir_json(ruta, datos, compacto=False):
     ruta.parent.mkdir(parents=True, exist_ok=True)
     temporal = ruta.with_suffix(ruta.suffix + ".tmp")
-    with temporal.open("w", encoding="utf-8", newline="\n") as f:
-        json.dump(datos, f, ensure_ascii=False, indent=2)
-        f.write("\n")
+    with temporal.open("w", encoding="utf-8", newline="\\n") as f:
+        if compacto:
+            json.dump(datos, f, ensure_ascii=False, separators=(",", ":"))
+        else:
+            json.dump(datos, f, ensure_ascii=False, indent=2)
+        f.write("\\n")
     os.replace(temporal, ruta)
-
 
 def preparar(paquete, destino):
     with zipfile.ZipFile(paquete) as archivo:
