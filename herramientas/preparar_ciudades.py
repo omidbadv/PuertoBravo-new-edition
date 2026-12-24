@@ -36,8 +36,8 @@ def preparar(paquete, destino):
         if corrupto:
             raise ValueError(f"El ZIP tiene un archivo dañado: {corrupto}")
         nombres = sorted(n for n in archivo.namelist() if PATRON.search(n))
-        if len(nombres) != 100:
-            raise ValueError(f"Se esperaban 100 ciudades y se encontraron {len(nombres)}.")
+        if len(nombres) != 167:
+            raise ValueError(f"Se esperaban 167 localidades (100 ciudades y 67 distritos) y se encontraron {len(nombres)}.")
         indice = []
         ids = set()
         ids_lugares = set()
@@ -45,7 +45,13 @@ def preparar(paquete, destino):
         nombres_ciudad = set()
         for nombre_archivo in nombres:
             datos = json.loads(archivo.read(nombre_archivo).decode("utf-8-sig"))
-            convertido = adaptar_ciudad(datos)
+            base = Path(nombre_archivo).name.lower()
+            if base.startswith("bozkirkent_"):
+                convertido = adaptar_distrito(datos, "bozkirkent")
+            elif base.startswith("kizilbogaz_"):
+                convertido = adaptar_distrito(datos, "kizilbogaz")
+            else:
+                convertido = adaptar_ciudad(datos)
             mapa = convertido["mapa"]
             ident = mapa["id"]
             if ident in ids:
@@ -73,7 +79,7 @@ def preparar(paquete, destino):
                 "vida": ruta_vida,
             })
     escribir_json(destino / "indice.json", {"version": 1, "ciudades": indice})
-    print(f"Ciudades preparadas: {len(indice)}")
+    print(f"Localidades preparadas: {len(indice)} (100 ciudades y 67 distritos)")
     print(f"Mapas nativos: {destino / 'mapas'}")
     print(f"Datos de población y misiones separados: {destino / 'vida'}")
     print(f"Índice: {destino / 'indice.json'}")
