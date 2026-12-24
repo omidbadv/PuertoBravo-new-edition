@@ -154,7 +154,7 @@ def adaptar_ciudad(datos):
             lugar["orden"] = orden_tranvia
         lugares.append(lugar)
     eje = str(original.get("tren_eje", "")).strip().lower()
-    eje = {"x": "H", "h": "H", "y": "V", "v": "V"}.get(eje, "")
+    eje = {"x": "V", "h": "H", "y": "H", "v": "V"}.get(eje, "")
     tren_n = original.get("tren_n", 0)
     try:
         tren_n = int(round(float(tren_n) / paso)) if float(tren_n) >= nx else int(tren_n)
