@@ -611,6 +611,12 @@ def cargar_datos(con_mods=True, traducir=True):
         d["mapas"].append(mapa_ciudad)
         ids_mapas.add(mapa_ciudad.get("id"))
     d["errores_mods"].extend(errores_ciudad)
+    solo_ciudades = d.setdefault("solo_sin_conexion", {})
+    if not isinstance(solo_ciudades, dict):
+        solo_ciudades = {}
+        d["solo_sin_conexion"] = solo_ciudades
+    mapas_solo = solo_ciudades.setdefault("mapas", [])
+    mapas_solo.extend(m["id"] for m in mapas_ciudad if m.get("solo_sin_conexion") and m["id"] not in mapas_solo)
     # Los lugares marcados «solo_sin_conexion» (los negocios nuevos de la 1.8.6, issue 135): fuera de la huella del mundo,
     # que no cambia para los servidores de la 1.8.5, y de lo que se manda al servidor
     _fuera += [str(l["id"]) for c in d["mapas"] if isinstance(c, dict) for l in c.get("lugares", [])
@@ -1575,6 +1581,12 @@ class Mundo:
                 self._misiones_activas = [m for m in nuevas if m["id"] not in existentes]
                 colisiones = [m["id"] for m in nuevas if m["id"] in existentes]
                 self._datos["misiones"].extend(self._misiones_activas)
+                if self._misiones_activas:
+                    solo = self._datos.setdefault("solo_sin_conexion", {})
+                    if isinstance(solo, dict):
+                        ids_solo = solo.setdefault("misiones", [])
+                        ids_solo.extend(m["id"] for m in self._misiones_activas
+                                        if m.get("solo_sin_conexion") and m["id"] not in ids_solo)
                 self._datos["errores_mods"].extend(
                     f"Ciudad {self.id}: misión con identificador ya existente: {ident}."
                     for ident in colisiones
@@ -1587,6 +1599,9 @@ class Mundo:
             if self._misiones_activas and self._datos is not None:
                 ids = {m["id"] for m in self._misiones_activas}
                 self._datos["misiones"][:] = [m for m in self._datos["misiones"] if m.get("id") not in ids]
+                solo = self._datos.get("solo_sin_conexion", {})
+                if isinstance(solo, dict) and isinstance(solo.get("misiones"), list):
+                    solo["misiones"][:] = [ident for ident in solo["misiones"] if ident not in ids]
                 self._misiones_activas = []
             self.vida = None
             self._gente_ciudad_pendiente = []
