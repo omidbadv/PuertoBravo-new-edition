@@ -193,6 +193,57 @@ def _transformar_coordenadas(x, y, ancho, alto, perfil):
     return round(u * perfil["ancho"], 2), round(v * perfil["alto"], 2)
 
 
+
+def _bloques_geograficos(geografia, lugares):
+    """Crea superficies transitables coherentes con el perfil urbano de la ciudad."""
+    if not geografia:
+        return {}
+    nx, ny = geografia["bloques_x"], geografia["bloques_y"]
+    bloques = {}
+
+    def poner(i, j, tipo, sustituir=False):
+        if 0 <= i < nx and 0 <= j < ny:
+            clave = f"{i},{j}"
+            if sustituir or clave not in bloques:
+                bloques[clave] = tipo
+
+    for lugar in lugares:
+        if lugar.get("tipo_paquete") == "parque":
+            poner(*lugar["bloque"], "hierba", True)
+
+    centro_x, centro_y = nx // 2, ny // 2
+    poner(centro_x, centro_y, "plaza")
+    if geografia["perfil"] in ("historica", "metropolitana", "compacta"):
+        poner(max(0, centro_x - 1), centro_y, "plaza")
+
+    perfil = geografia["perfil"]
+    if perfil in ("costera_ancha", "portuaria", "riberenia"):
+        borde = geografia["semilla"] % 4
+        longitud = nx if borde in (0, 2) else ny
+        mitad = longitud // 2
+        for k in range(longitud):
+            i, j = ((k, 0) if borde == 0 else
+                    (nx - 1, k) if borde == 1 else
+                    (k, ny - 1) if borde == 2 else
+                    (0, k))
+            poner(i, j, "arena")
+        i, j = ((mitad, 0) if borde == 0 else
+                (nx - 1, mitad) if borde == 1 else
+                (mitad, ny - 1) if borde == 2 else
+                (0, mitad))
+        poner(i, j, "muelle", True)
+    elif perfil == "montanosa":
+        for k in range(1, max(nx, ny) - 1, 2):
+            i = min(nx - 1, k)
+            j = min(ny - 1, (k + geografia["semilla"]) % ny)
+            poner(i, j, "hierba")
+    elif perfil in ("valle_lineal", "periferica", "industrial"):
+        for i, j in ((1, 1), (nx - 2, ny - 2)):
+            poner(i, j, "hierba" if perfil != "industrial" else "plaza")
+
+    return bloques
+
+
 def adaptar_ciudad(datos):
     """Convierte una ciudad del paquete al formato de mapa que entiende Mundo."""
     from . import mundo
@@ -297,7 +348,7 @@ def adaptar_ciudad(datos):
         "calles_extra": calles_extra,
         "calles_extra_fa": calles_extra_fa,
         "barrios": barrios,
-        "bloques": {},
+        "bloques": _bloques_geograficos(geografia, lugares),
         "lugares": lugares,
         "aparcados": False,
         "ciudad_paquete": True,
