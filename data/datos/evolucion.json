@@ -15205,5 +15205,50 @@
         "Te sienta mal: {remedio} lleva lo mismo que lo que ya te has tomado hoy. No se deben juntar; mira siempre el prospecto."
       ]
     }
+  ],
+  "deportes": [
+    {
+      "id": "general",
+      "colectivas_jugadas": 5,
+      "colectivas_animo": 6,
+      "colectivas_horas": 1,
+      "colectivas_rival_pct": 45,
+      "colectivas_practica": 1.5,
+      "jugadas_baloncesto": [
+        "Recibes el balón en la frontal; un defensor te cierra el paso.",
+        "Tu compañero te encuentra libre en la esquina.",
+        "Robas el balón y sales rápido al contraataque.",
+        "Quedan pocos segundos de posesión; hay que decidir."
+      ],
+      "jugadas_voleibol": [
+        "El rival manda el balón al fondo de tu campo.",
+        "El saque viene flotando hacia tu zona.",
+        "Tu equipo recibe y prepara el ataque.",
+        "El balón queda alto junto a la red."
+      ],
+      "jugadas_balonmano": [
+        "Recibes cerca de la línea de nueve metros; la defensa se cierra.",
+        "El pivote pide el balón entre dos defensores.",
+        "Recuperas el balón y el equipo sale al contraataque.",
+        "El portero rival se adelanta un paso."
+      ],
+      "jugadas_badminton": [
+        "El volante viene alto hacia el fondo de la pista.",
+        "Tu rival se acerca a la red y deja espacio atrás.",
+        "El intercambio se alarga; busca un hueco.",
+        "El volante cae cerca de la línea lateral."
+      ],
+      "frases_acierto_colectivo": [
+        "¡Buena jugada! Sumas {puntos} al marcador.",
+        "¡Punto para ti! Añades {puntos} al marcador."
+      ],
+      "frases_fallo_colectivo": [
+        "La jugada no sale; el rival recupera la iniciativa.",
+        "Se te escapa por poco. Toca defender."
+      ],
+      "frases_final_colectivo": [
+        "Final de {deporte}: {a} a {b}. {como}"
+      ]
+    }
   ]
 }

@@ -1,4 +1,6 @@
 """Issue 141 (1.8.6): deportes que juegas tú: fútbol con la liga del barrio, surf y tu caballo."""
+import random
+
 import pygame
 import pytest
 
@@ -89,3 +91,22 @@ def test_el_caballo_pide_clases_cuidados_y_se_monta(robot):
     dinero = p.j.dinero + p.j.banco
     dp._al_dia(p.dia + 1)
     assert p.j.dinero + p.j.banco == dinero - DP.AJ.entero("cuadra_dia")
+
+
+
+def test_nuevos_deportes_colectivos_y_partido_completo(robot):
+    p = robot.nueva_partida()
+    dp = p.sis.deportes
+    textos = [o.texto for o in dp.opciones_lugar(p.lugares["club_deportivo_pb"])]
+    assert "Jugar al baloncesto" in textos
+    assert "Jugar al voleibol" in textos
+    assert "Jugar al balonmano" in textos
+    assert "Jugar al bádminton" in textos
+    playa = [o.texto for o in dp.opciones_lugar(p.lugares["pistas_playa"])]
+    assert "Jugar al voleibol" in playa
+
+    antes = p.j.stats.get("partidos_baloncesto", 0)
+    dp.partido_colectivo("baloncesto", azar=random.Random(7))
+    _elegir_todo(robot)
+    assert p.j.stats["partidos_baloncesto"] == antes + 1
+    assert "Final de baloncesto" in robot.dicho()

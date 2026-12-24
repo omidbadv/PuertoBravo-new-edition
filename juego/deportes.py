@@ -1,4 +1,4 @@
-"""Deportes que juegas tú (1.8.6, issue 141): fútbol con amigos y la liga del barrio, surf y montar a caballo.
+"""Deportes que juegas tú: fútbol, deportes de equipo, surf y equitación.
 
 - Fútbol, en el Club Deportivo La Alameda o en el polideportivo de San Lucero: un partido con amigos, jugada a jugada
   (pasar, regatear o chutar), que sale mejor cuanto más en forma estás. Y la liga del barrio: te apuntas, y cada sábado
@@ -8,7 +8,8 @@
 - Caballo: clases en el hipódromo, comprar uno propio y montarlo por el campo, en los cotos de Villaseca y Fuentefría.
   Un lugar de los datos o de un mod también puede ser cuadra («cuadra_caballos») o camino para montar («montar_caballo»).
   Hay que pagar su cuadra y su comida cada día; si lo descuidas, pierde forma y te quiere menos.
-- Y lo de antes: el gimnasio, las pruebas deportivas (carreras, bici, travesía y triatlón) y el ring.
+- Además: baloncesto, voleibol, balonmano y bádminton, con partidos cortos por turnos y menús hablados.
+- También están las pruebas deportivas (carreras, bici, travesía y triatlón), el gimnasio y el ring.
 
 Todo sube tu forma y tu ánimo. Opción «Deportes que juegas tú» (Opciones, Vida, reputación y consecuencias): sí o no.
 Subsistema p.sis.deportes; el estado en j.deportes (estado_evolucion.py).
@@ -28,10 +29,23 @@ AJ = Ajustes("deportes", {
     "jugadas": 5, "futbol_animo": 6, "futbol_horas": 2, "liga_inscripcion": 40, "liga_equipos": 6, "liga_premio": 500,
     "tabla_precio": 15, "olas": 5, "surf_horas": 2, "surf_animo": 6, "clase_caballo": 50, "caballo_precio": 6000, "cuadra_dia": 25,
     "paseo_animo": 8, "paseo_horas": 2, "forma_caballo_baja": 4, "xp_resistencia": 25,
+    "colectivas_jugadas": 5, "colectivas_animo": 6, "colectivas_horas": 1,
+    "colectivas_rival_pct": 45, "colectivas_practica": 1.5,
 }, {
     "jugadas": [tr("Te llega el balón en el centro del campo; un rival viene a por ti."), tr("Robas un balón cerca de tu área."),
                 tr("Te la ponen al hueco, cerca de la frontal."), tr("Un córner a tu favor: el balón cae a tu zona."),
                 tr("Estás solo en la banda y el portero está adelantado.")],
+    "jugadas_baloncesto": [tr("Recibes el balón en la frontal; un defensor te cierra el paso."), tr("Tu compañero te encuentra libre en la esquina."),
+                           tr("Robas el balón y sales rápido al contraataque."), tr("Quedan pocos segundos de posesión; hay que decidir.")],
+    "jugadas_voleibol": [tr("El rival manda el balón al fondo de tu campo."), tr("El saque viene flotando hacia tu zona."), tr("Tu equipo recibe y prepara el ataque."),
+                         tr("El balón queda alto junto a la red.")],
+    "jugadas_balonmano": [tr("Recibes cerca de la línea de nueve metros; la defensa se cierra."), tr("El pivote pide el balón entre dos defensores."),
+                          tr("Recuperas el balón y el equipo sale al contraataque."), tr("El portero rival se adelanta un paso.")],
+    "jugadas_badminton": [tr("El volante viene alto hacia el fondo de la pista."), tr("Tu rival se acerca a la red y deja espacio atrás."),
+                         tr("El intercambio se alarga; busca un hueco."), tr("El volante cae cerca de la línea lateral.")],
+    "frases_acierto_colectivo": [tr("¡Buena jugada! Sumas {puntos} al marcador."), tr("¡Punto para ti! Añades {puntos} al marcador.")],
+    "frases_fallo_colectivo": [tr("La jugada no sale; el rival recupera la iniciativa."), tr("Se te escapa por poco. Toca defender.")],
+    "frases_final_colectivo": [tr("Final de {deporte}: {a} a {b}. {como}")],
     "frases_gol": [tr("¡Gol! La clavas por la escuadra."), tr("¡Gol! Raso y por bajo de las piernas del portero.")],
     "frases_fallo": [tr("Se te va alta."), tr("El portero la para sin problemas.")],
     "frases_pase_bien": [tr("Buen pase: tu compañero la mete. ¡Gol!"), tr("Pase al hueco perfecto, y gol de tu equipo.")],
@@ -57,6 +71,48 @@ FUTBOL = ("club_deportivo_pb", "sl_gimnasio")
 SURF = ("chiringuito", "cb_chiringuito", "it_chiringuito")
 CABALLO_COMPRA = ("hipodromo",)
 CABALLO_MONTAR = ("vs_coto", "ff_coto", "vs_granja")
+
+# Deportes de equipo y de raqueta que se juegan por turnos, con menús y avisos hablados.
+COLECTIVOS = {
+    "baloncesto": {
+        "nombre": tr("baloncesto"), "texto": tr("Jugar al baloncesto"),
+        "lugares": FUTBOL, "jugadas": "jugadas_baloncesto", "puntos_rival": 2,
+        "ayuda": tr("Partido corto, posesión a posesión. Elige entre tirar, pasar, penetrar o buscar un triple."),
+        "acciones": (
+            (tr("Lanzar a canasta"), "tiro", -3, 2, tr("Busca el aro con un lanzamiento seguro.")),
+            (tr("Pasar al compañero libre"), "pase", 12, 2, tr("El pase abre una ocasión clara.")),
+            (tr("Penetrar botando"), "penetrar", 2, 2, tr("Intenta superar al defensor y acercarte al aro.")),
+            (tr("Buscar un triple"), "triple", -18, 3, tr("Desde lejos vale tres puntos, pero es más difícil."))),
+    },
+    "voleibol": {
+        "nombre": tr("voleibol"), "texto": tr("Jugar al voleibol"),
+        "lugares": ("club_deportivo_pb", "pistas_playa"), "jugadas": "jugadas_voleibol", "puntos_rival": 1,
+        "ayuda": tr("Partido corto por puntos: puedes sacar, colocar, rematar o intentar bloquear."),
+        "acciones": (
+            (tr("Sacar"), "saque", -5, 1, tr("Pon el balón en juego con un saque colocado.")),
+            (tr("Recibir y colocar"), "colocar", 12, 1, tr("Controla la recepción y prepara el ataque.")),
+            (tr("Rematar"), "rematar", -4, 1, tr("Busca un remate potente junto a la red.")),
+            (tr("Bloquear"), "bloquear", -10, 1, tr("Lee el ataque rival y salta para bloquear."))),
+    },
+    "balonmano": {
+        "nombre": tr("balonmano"), "texto": tr("Jugar al balonmano"),
+        "lugares": FUTBOL, "jugadas": "jugadas_balonmano", "puntos_rival": 1,
+        "ayuda": tr("Partido corto de balonmano: lanzar, combinar con el pivote o fintar a la defensa."),
+        "acciones": (
+            (tr("Lanzar a portería"), "lanzar", -4, 1, tr("Busca un hueco entre el portero y los defensores.")),
+            (tr("Pasar al pivote"), "pase", 12, 1, tr("Mueve la defensa y busca al compañero mejor situado.")),
+            (tr("Fintar y penetrar"), "finta", 3, 1, tr("Engaña al defensor antes de lanzar."))),
+    },
+    "badminton": {
+        "nombre": tr("bádminton"), "texto": tr("Jugar al bádminton"),
+        "lugares": ("club_deportivo_pb", "sl_gimnasio"), "jugadas": "jugadas_badminton", "puntos_rival": 1,
+        "ayuda": tr("Intercambio de golpes: juega al fondo, deja el volante corto o remata."),
+        "acciones": (
+            (tr("Enviar el volante al fondo"), "fondo", 10, 1, tr("Obliga al rival a retroceder.")),
+            (tr("Hacer una dejada"), "dejada", 5, 1, tr("Deja el volante cerca de la red.")),
+            (tr("Rematar"), "remate", -10, 1, tr("Un golpe rápido y difícil de devolver."))),
+    },
+}
 
 
 def _cfg(p, k, serie):
@@ -176,6 +232,62 @@ class Deportes(Subsistema):
         except (AttributeError, TypeError, ValueError):
             sabado = False
         return sabado and 9 <= int(p.reloj // 60) % 24 < 14
+
+    # ------------------------------------------------------- deportes colectivos
+    def partido_colectivo(self, deporte, azar=_AZAR):
+        """Abre un partido corto de baloncesto, voleibol, balonmano o bádminton."""
+        if not self.activo() or deporte not in COLECTIVOS:
+            return
+        datos = COLECTIVOS[deporte]
+        jugadas = list(AJ.lista(datos["jugadas"]))
+        azar.shuffle(jugadas)
+        jugadas = jugadas[:max(1, AJ.entero("colectivas_jugadas"))]
+        self._jugada_colectiva(deporte, jugadas, [0, 0], azar)
+
+    def _jugada_colectiva(self, deporte, jugadas, marcador, azar):
+        p = self.p
+        datos = COLECTIVOS[deporte]
+        if not jugadas:
+            return self._fin_partido_colectivo(deporte, marcador)
+        partidos = int(p.j.stats.get("partidos_" + deporte, 0))
+        practica = min(15.0, partidos * float(AJ("colectivas_practica")))
+        base = 47.0 + (self.forma() - 50.0) * 0.55 + practica
+
+        def elegir(ajuste, puntos):
+            def accion():
+                p.app.cerrar(m)
+                prob = max(5.0, min(95.0, base + ajuste))
+                acierta = azar.random() * 100 < prob
+                if acierta:
+                    marcador[0] += puntos
+                    p.son("estadio_gol", cat="interfaz", vol=0.55)
+                    p.app.decir(AJ.frase("frases_acierto_colectivo", puntos=puntos), True)
+                else:
+                    p.son("silbato_arbitro", cat="interfaz", vol=0.45)
+                    p.app.decir(AJ.frase("frases_fallo_colectivo"), True)
+                if azar.random() * 100 < AJ.entero("colectivas_rival_pct"):
+                    marcador[1] += datos["puntos_rival"]
+                self._jugada_colectiva(deporte, jugadas[1:], marcador, azar)
+            return accion
+
+        opciones = [Opcion(texto, elegir(ajuste, puntos), ayuda=ayuda)
+                    for texto, _, ajuste, puntos, ayuda in datos["acciones"]]
+        m = Menu(p.app, jugadas[0], opciones, escapable=False)
+        p.app.abrir(m)
+
+    def _fin_partido_colectivo(self, deporte, marcador):
+        p = self.p
+        a, b = marcador
+        como = tr("Ganas.") if a > b else tr("Empatas.") if a == b else tr("Pierdes.")
+        clave = "partidos_" + deporte
+        p.j.stats[clave] = int(p.j.stats.get(clave, 0)) + 1
+        if a > b:
+            victorias = "victorias_" + deporte
+            p.j.stats[victorias] = int(p.j.stats.get(victorias, 0)) + 1
+        animo = AJ.entero("colectivas_animo") if a >= b else AJ.entero("colectivas_animo") // 3
+        self._ganar(animo, AJ.entero("colectivas_horas"))
+        p.son("silbato_arbitro", cat="interfaz", vol=0.5)
+        p.app.decir(AJ.frase("frases_final_colectivo", deporte=COLECTIVOS[deporte]["nombre"], a=a, b=b, como=como), True)
 
     # ------------------------------------------------------------------ surf
     def surf(self, azar=_AZAR):
@@ -299,6 +411,9 @@ class Deportes(Subsistema):
                 ops.append(Opcion(tr("Jugar el partido de la liga del barrio"), lambda: self.partido(liga=True), ayuda=tr("Hoy es sábado: hay partido. Cuenta para la clasificación.")))
             ops.append(Opcion(lambda: self.liga_txt() if self.st().liga else tr("Apuntarte a la liga del barrio: {e}").format(e=euros(AJ.entero("liga_inscripcion"))),
                               decir(self.apuntarse), ayuda=tr("Un partido cada sábado por la mañana, aquí. Se lleva la cuenta de los puntos.")))
+        for deporte, datos in COLECTIVOS.items():
+            if l.id in datos["lugares"]:
+                ops.append(Opcion(datos["texto"], lambda deporte=deporte: self.partido_colectivo(deporte), ayuda=datos["ayuda"]))
         if l.id in SURF:
             ops.append(Opcion(tr("Alquilar una tabla de surf: {e}").format(e=euros(AJ.entero("tabla_precio"))), lambda: self.surf(),
                               ayuda=tr("Ola a ola: remar y ponerte de pie, girar o esperar. En verano y con levante hay más olas.")))
@@ -317,6 +432,6 @@ class Deportes(Subsistema):
 
 def opciones(si_no):
     return [si_no("deportes", tr("Deportes que juegas tú"),
-                  tr("Con sí, que es lo de serie, en el Club Deportivo La Alameda y en el polideportivo de San Lucero juegas al fútbol con amigos y en la liga del barrio; "
-                     "en las playas con chiringuito alquilas una tabla de surf; y en el hipódromo das clases de equitación y compras tu caballo, que montas por el "
-                     "campo y cuidas cada día. Todo sube tu forma y tu ánimo. Con no, no salen."))]
+                  tr("Con sí, que es lo de serie, juegas al fútbol, baloncesto, voleibol, balonmano y bádminton en las instalaciones deportivas; en las playas con chiringuito alquilas "
+                     "una tabla de surf; y en el hipódromo das clases de equitación y compras tu caballo, que montas por el campo y cuidas cada día. Todo sube tu forma "
+                     "y tu ánimo. Con no, no salen."))]

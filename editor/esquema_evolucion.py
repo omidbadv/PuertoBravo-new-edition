@@ -449,7 +449,10 @@ _NUMEROS["deportes"] = {
     "surf_animo": (tr("Ánimo por surfear"), "", 0, 100), "clase_caballo": (tr("Precio de una clase de equitación"), "", 0, 100000),
     "caballo_precio": (tr("Precio de un caballo"), "", 0, 10000000), "cuadra_dia": (tr("Cuadra y comida del caballo, cada día"), "", 0, 100000),
     "paseo_animo": (tr("Ánimo por montar"), "", 0, 100), "paseo_horas": (tr("Horas de un paseo a caballo"), "", 0, 12),
-    "forma_caballo_baja": (tr("Forma que pierde el caballo cada día sin salir"), "", 0, 100), "xp_resistencia": (tr("Experiencia de resistencia por hacer deporte"), "", 0, 1000)}
+    "forma_caballo_baja": (tr("Forma que pierde el caballo cada día sin salir"), "", 0, 100), "xp_resistencia": (tr("Experiencia de resistencia por hacer deporte"), "", 0, 1000),
+    "colectivas_jugadas": (tr("Jugadas de cada partido colectivo"), "", 1, 15), "colectivas_animo": (tr("Ánimo por un partido colectivo"), "", 0, 100),
+    "colectivas_horas": (tr("Horas que dura un partido colectivo"), "", 0, 12), "colectivas_rival_pct": (tr("Probabilidad de que marque el rival en cada jugada"), _PCT, 0, 100),
+    "colectivas_practica": (tr("Mejora por cada partido jugado, hasta el máximo"), "", 0, 10)}
 _NUMEROS["metas_aj"] = {"activas_max": (tr("Metas tuyas a la vez"), "", 1, 20), "animo_meta": (tr("Ánimo al cumplir una"), "", 0, 100),
                         "prestigio_meta": (tr("Prestigio al cumplir una"), "", 0, 100), "resumenes": (tr("Resúmenes que se guardan"), "", 1, 100)}
 _NUMEROS["alquileres"] = {"coche": (tr("Coche, el día"), "", 0, 100000), "bici": (tr("Bici, el día"), "", 0, 100000), "scooter": (tr("Scooter, el día"), "", 0, 100000),
@@ -720,7 +723,7 @@ _TITULOS = {"calle_ausencia": tr("La calle mientras pasan horas sin ti: quién s
             "movil_vivo": tr("El móvil: notificaciones, desconocidos, buzón y batería"),
             "fiestas_mas": tr("Lo que se vive en las fiestas: números y frases"), "carnes": tr("Carnés y licencias: precios, exámenes y preguntas"),
             "oficios_jugados_aj": tr("Los oficios que se juegan: números y frases"),
-            "deportes": tr("Deportes que juegas tú: fútbol, surf y caballo"), "metas_aj": tr("Metas de vida y resumen: números y frases"),
+            "deportes": tr("Deportes que juegas tú: fútbol, deportes de equipo, surf y equitación"), "metas_aj": tr("Metas de vida y resumen: números y frases"),
             "alquileres": tr("Alquileres: precios y frases"), "familia_prota_aj": tr("Tu familia: números y frases"),
             "robo_casas": tr("Robar en casas: ruido, botín y frases"), "bajos_fondos": tr("Los bajos fondos: cara nueva, condenas por otro, recursos, cárcel e infiltrados"),
             "heridas": tr("Armas y heridas: dónde te dan, hemorragias, munición y más"), "combate_mas": tr("Rehenes y remates"), "vehiculos_mas": tr("Vehículos: marchas, carga, firme, suciedad, localizador, maletero y ancla"), "negocios_vivos": tr("Negocios vivos: reseñas, limpieza, críticos, plantilla, traspaso y premios"), "pesca_mas": tr("La pesca de verdad: mareas, vedas, subasta, vivero y turistas"), "ciudad_mas": tr("Más ciudad: cruceros, ferias, barrio de moda, mercadillo, aire e internet"), "vida_mas": tr("Más vida: sueño, crédito, seguros, directo, crónicas, casa y aficiones"), "mundo_vida": tr("Viajes, granja, salidas, sociedad y catástrofes"), "sonido_mas": tr("Más sonido: enciclopedia, subtítulos, grabadora y oído"), "historia_mas": tr("Historia y relaciones: origen, heredero, casos e historias"), "adultos_ciudad": tr("La ciudad para adultos: despedidas y noches"), "cruces": tr("Los sistemas se cruzan")}
