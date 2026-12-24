@@ -213,6 +213,145 @@ def adaptar_ciudad(datos):
     return {"mapa": mapa, "vida": vida, "tipos_origen": tipos}
 
 
+def _id_regional(ident, anterior, nuevo):
+    ident = _nombre(ident)
+    prefijo = anterior + "_"
+    sufijo = ident[len(prefijo):] if ident.startswith(prefijo) else ident
+    return f"{nuevo}_{sufijo}"
+
+
+def adaptar_distrito(datos, region):
+    """Convierte un distrito regional y pone un espacio de nombres propio a todas sus referencias."""
+    from . import mundo
+
+    if region not in ("bozkirkent", "kizilbogaz"):
+        raise ValueError(f"Región no admitida: {region}")
+    if not isinstance(datos, dict) or not isinstance(datos.get("info"), dict):
+        raise ValueError("Falta la ficha info del distrito.")
+    info = datos["info"]
+    mapas = _lista(datos.get("mapas"))
+    if len(mapas) != 1 or not isinstance(mapas[0], dict):
+        raise ValueError("El distrito necesita exactamente un mapa.")
+    original = mapas[0]
+    id_original = _nombre(info.get("id"))
+    nombre = _nombre(original.get("nombre") or info.get("nombre"))
+    nombre_fa = _nombre(original.get("nombre_fa") or info.get("nombre_fa"), nombre)
+    if not id_original or not nombre:
+        raise ValueError("El distrito necesita identificador y nombre.")
+    ident = f"{region}_{id_original}"
+    paso, acera = mundo.B, mundo.ACERA
+    nx = round(float(original.get("ancho", 340)) / paso)
+    ny = round(float(original.get("alto", 340)) / paso)
+    if nx != 4 or ny != 4:
+        raise ValueError("El distrito no tiene la cuadrícula urbana esperada de cuatro por cuatro bloques.")
+    calles_originales = []
+    for entrada in _lista(original.get("calles")):
+        nombre_via = _nombre(entrada.get("nombre") if isinstance(entrada, dict) else entrada)
+        if nombre_via and nombre_via not in calles_originales:
+            calles_originales.append(nombre_via)
+    avenidas = calles_originales[:4]
+    calles = calles_originales[4:8]
+    while len(avenidas) < 5:
+        avenidas.append(f"Avenida principal de {nombre}, tramo {len(avenidas) + 1}")
+    while len(calles) < 5:
+        calles.append(f"Calle secundaria de {nombre}, tramo {len(calles) + 1}")
+    avenidas = [_nombre_via(x, nombre) for x in avenidas[:5]]
+    calles = [_nombre_via(x, nombre) for x in calles[:5]]
+    barrio_id = ident + "_barrio"
+    barrio = {
+        "id": barrio_id,
+        "nombre": nombre,
+        "nombre_fa": nombre_fa,
+        "i": [0, 3],
+        "j": [0, 3],
+        "vehiculos": [],
+        "descripcion": f"Distrito de {nombre}.",
+        "descripcion_fa": f"ناحیه {nombre_fa}.",
+    }
+    lugares = []
+    ids_lugares = {}
+    orden_tranvia = 0
+    for fuente in _lista(datos.get("lugares")):
+        if not isinstance(fuente, dict):
+            continue
+        lugar = dict(fuente)
+        anterior = _nombre(lugar.get("id"))
+        nuevo = _id_regional(anterior, id_original, ident)
+        if not anterior or anterior in ids_lugares:
+            raise ValueError(f"Identificador de lugar vacío o repetido en {id_original}.")
+        ids_lugares[anterior] = nuevo
+        bx, ox = _posicion(lugar.pop("x", None), nx, paso, acera)
+        by, oy = _posicion(lugar.pop("y", None), ny, paso, acera)
+        lugar["id"] = nuevo
+        lugar["mapa"] = ident
+        tipo_origen = _nombre(lugar.get("tipo"))
+        tipo_nativo = dict(_TIPOS, ocio="club", cultura="monumento").get(tipo_origen, tipo_origen)
+        lugar["tipo_paquete"] = tipo_origen
+        lugar["tipo"] = tipo_nativo
+        lugar["nombre_fa"] = _nombre(lugar.get("nombre_fa"), lugar.get("nombre", nuevo))
+        lugar["desc_fa"] = _nombre(lugar.get("desc_fa") or lugar.get("descripcion_fa"), lugar["nombre_fa"])
+        lugar["bloque"] = [bx, by]
+        lugar["xy"] = [ox, oy]
+        lugar["desc"] = _nombre(lugar.get("desc") or lugar.get("descripcion"), f"{lugar.get('nombre', nuevo)}, en {nombre}.")
+        if tipo_nativo == "tranvia":
+            orden_tranvia += 1
+            lugar["orden"] = orden_tranvia
+        lugares.append(lugar)
+    npc = []
+    for fuente in _lista(datos.get("gente_ciudad")):
+        if not isinstance(fuente, dict):
+            continue
+        persona = dict(fuente)
+        persona["id"] = _id_regional(persona.get("id"), id_original, ident)
+        persona["mapa"] = ident
+        persona["barrio"] = barrio_id
+        npc.append(persona)
+    misiones = []
+    for fuente in _lista(datos.get("misiones")):
+        if not isinstance(fuente, dict):
+            continue
+        mision = dict(fuente)
+        mision["id"] = _id_regional(mision.get("id"), id_original, ident)
+        mision["mapa"] = ident
+        pasos = []
+        for paso_origen in _lista(mision.get("pasos")):
+            if not isinstance(paso_origen, dict):
+                continue
+            paso_mision = dict(paso_origen)
+            if paso_mision.get("lugar") in ids_lugares:
+                paso_mision["lugar"] = ids_lugares[paso_mision["lugar"]]
+            pasos.append(paso_mision)
+        mision["pasos"] = pasos
+        misiones.append(mision)
+    mapa = {
+        "id": ident,
+        "tipo": "ciudad",
+        "nombre": nombre,
+        "nombre_fa": nombre_fa,
+        "solo_sin_conexion": bool(info.get("sin_conexion", True)),
+        "trafico": 3,
+        "peatones": 4,
+        "avenidas": avenidas,
+        "avenidas_fa": avenidas,
+        "calles": calles,
+        "calles_fa": calles,
+        "calles_extra": calles_originales[8:],
+        "calles_extra_fa": calles_originales[8:],
+        "barrios": [barrio],
+        "bloques": {},
+        "lugares": lugares,
+        "aparcados": False,
+        "ciudad_paquete": True,
+    }
+    vida = {
+        "id": ident,
+        "solo_sin_conexion": bool(info.get("sin_conexion", True)),
+        "gente_ciudad": npc,
+        "misiones": misiones,
+    }
+    return {"mapa": mapa, "vida": vida}
+
+
 def _localizar_mapa(mapa):
     from . import i18n
 
