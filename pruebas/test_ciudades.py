@@ -1,5 +1,7 @@
 """Pruebas de conversión de ciudades del paquete maestro al formato nativo."""
 
+import math
+
 import pytest
 
 from juego import ciudades, mundo
@@ -260,3 +262,19 @@ def test_las_ciudades_tienen_superficies_urbanas_propias():
             i, j = (int(n) for n in clave.split(","))
             assert 0 <= i < nx and 0 <= j < ny
             assert tipo in {"plaza", "hierba", "arena", "muelle"}
+
+
+def test_el_orden_del_tranvia_sigue_la_posicion_final_de_las_paradas():
+    mapa = ciudades.adaptar_ciudad(ciudad_de_prueba())["mapa"]
+    paradas = [l for l in mapa["lugares"] if l["tipo"] == "tranvia"]
+    centro_x = (len(mapa["avenidas"]) - 1) * mundo.B / 2
+    centro_y = (len(mapa["calles"]) - 1) * mundo.B / 2
+    esperadas = sorted(
+        paradas,
+        key=lambda l: math.atan2(
+            l["bloque"][1] * mundo.B + mundo.ACERA + l["xy"][1] - centro_y,
+            l["bloque"][0] * mundo.B + mundo.ACERA + l["xy"][0] - centro_x,
+        ),
+    )
+    assert [l["id"] for l in paradas] == [l["id"] for l in esperadas]
+    assert [l["orden"] for l in paradas] == list(range(1, len(paradas) + 1))
