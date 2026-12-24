@@ -68,3 +68,32 @@ def test_el_casino_avisa_si_falta_el_paquete_de_minijuegos():
     _salon_minijuegos(partida)
     assert len(mensajes) == 1
     assert "minijuegos_fuente.zip" in mensajes[0]
+
+
+def test_escape_cierra_la_partida_y_no_deja_un_juego_activo():
+    import importlib
+    from types import SimpleNamespace
+
+    paquete = os.path.join(rutas.DATOS, "minijuegos_fuente.zip")
+    if not os.path.isfile(paquete):
+        pytest.skip("Instala minijuegos_fuente.zip para probar el gestor.")
+    subsistemas.clases()
+    modulo = importlib.import_module("juego.minijuegos.gestor")
+    sonidos = []
+    mensajes = []
+    partida = SimpleNamespace(son=lambda nombre: sonidos.append(nombre),
+                              decir=lambda texto, interrumpir=False: mensajes.append(texto))
+    gestor = modulo.GestorMinijuegos(partida)
+    class Juego:
+        activa = True
+        def registrar_derrota(self):
+            self.activa = False
+    juego = Juego()
+    gestor.actual = juego
+
+    gestor._cancelar_juego(juego)
+
+    assert not juego.activa
+    assert gestor.actual is None
+    assert sonidos == ["menu_atras"]
+    assert len(mensajes) == 1
