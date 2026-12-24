@@ -20,6 +20,8 @@ PATRON = re.compile(
     r"(?:^|/)data/mods/(?:ciudad_\d{3}|bozkirkent_distrito_\d{2}|kizilbogaz_distrito_\d{2})\.json$",
     re.IGNORECASE,
 )
+
+
 def escribir_json(ruta, datos, compacto=False):
     ruta.parent.mkdir(parents=True, exist_ok=True)
     temporal = ruta.with_suffix(ruta.suffix + ".tmp")
@@ -30,6 +32,7 @@ def escribir_json(ruta, datos, compacto=False):
             json.dump(datos, f, ensure_ascii=False, indent=2)
         f.write("\\n")
     os.replace(temporal, ruta)
+
 
 def preparar(paquete, destino):
     with zipfile.ZipFile(paquete) as archivo:
