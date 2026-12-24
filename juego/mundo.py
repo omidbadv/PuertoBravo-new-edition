@@ -1136,6 +1136,7 @@ def crear_mapas(datos):
             datos["errores_mods"].append(tr('mapa {get}: {e}').format(get=(c.get('id', '?')), e=(e)))
     for mapa in mapas.values():
         mapa._mapas = mapas
+        mapa._datos = datos
     tipos_lugar.aplicar(mapas, datos)                          # los tipos de lugar que declaran los mods (issue 174)
     cajas = {c.get("id"): c.get("busqueda", 2) for c in datos.get("cajas_locales", []) if isinstance(c, dict)}
     for aviso in policia_mapa.avisos(mapas.values(), cajas):      # una localidad sin policía con un banco (issue 177)
@@ -1201,6 +1202,8 @@ class Mundo:
         self.aparcados_diferidos = c.get("aparcados") is False
         self.aparcados = self._generar_aparcados() if not self.aparcados_diferidos else []
         self.vida = None
+        self._datos = None
+        self._misiones_activas = []
 
     def _separar(self, l):
         """Dos lugares no pueden estar en el mismo punto: Intro solo abriría uno de los dos (pasaba con lugares que un
@@ -1553,11 +1556,25 @@ class Mundo:
         if self.ciudad_paquete and self.vida is None:
             from . import ciudades
             self.vida = ciudades.cargar_vida(self.id)
+            if self.vida and self._datos is not None:
+                nuevas = ciudades.adaptar_misiones(self.vida, self.id, set(self.lugares_todos))
+                existentes = {m.get("id") for m in self._datos.get("misiones", []) if isinstance(m, dict)}
+                self._misiones_activas = [m for m in nuevas if m["id"] not in existentes]
+                colisiones = [m["id"] for m in nuevas if m["id"] in existentes]
+                self._datos["misiones"].extend(self._misiones_activas)
+                self._datos["errores_mods"].extend(
+                    f"Ciudad {self.id}: misión con identificador ya existente: {ident}."
+                    for ident in colisiones
+                )
         return self
 
     def desactivar(self):
-        """Libera los aparcamientos de una localidad ampliada al salir de ella."""
+        """Libera la vida y los aparcamientos de una localidad ampliada al salir de ella."""
         if self.ciudad_paquete:
+            if self._misiones_activas and self._datos is not None:
+                ids = {m["id"] for m in self._misiones_activas}
+                self._datos["misiones"][:] = [m for m in self._datos["misiones"] if m.get("id") not in ids]
+                self._misiones_activas = []
             self.vida = None
             if not self.aparcados_diferidos:
                 self.aparcados = []
