@@ -21,12 +21,13 @@ La ciudad original Puerto Bravo conserva su identificador y sigue siendo el inic
 
 1. Al iniciar, leer el índice y las geometrías ligeras de los mapas. El grafo de viajes del motor trabaja con `app.mapas`, así que estas fichas pequeñas se registran desde el principio.
 2. No generar los aparcamientos de las 100 localidades al arrancar. Se generan al activar una localidad y se liberan al activar otra.
-3. Al activar una ciudad del paquete, leer únicamente su archivo `vida/<id>.json`, con sus NPC y misiones. Al salir, retirar esa referencia.
-4. Los archivos de vida no se abren al construir el catálogo ni al iniciar el menú.
-5. Si un archivo falta o no se puede leer, la localidad conserva su mapa y la incidencia queda registrada; no se cargan los datos de las demás ciudades.
-6. Las transiciones siguen usando `Partida.cambiar_mapa`, el GPS y los viajes del motor. No se altera el formato de guardado.
+3. Al activar una ciudad del paquete, leer únicamente su archivo `vida/<id>.json`, con sus 500 perfiles de peatones y sus 100 misiones. Al salir, retirar esa referencia.
+4. Los peatones reciben perfiles de esa localidad y se recorren sin repetir hasta agotar su lista. El perfil queda unido al peatón temporal y se libera al cambiar de ciudad.
+5. Las misiones se convierten al formato del motor, se limitan a su mapa y se añaden solo mientras esa localidad está activa. Los encargos del paquete son objetivos sencillos de tipo «ir»; no se presentan como cadenas de misiones complejas.
+6. Los archivos de vida no se abren al construir el catálogo ni al iniciar el menú. Si falta uno, el mapa sigue siendo jugable y no se cargan datos de otras ciudades.
+7. Las transiciones siguen usando `Partida.cambiar_mapa`, el GPS y los viajes del motor. No se altera el formato de guardado.
 
-La geometría ligera de las 100 ciudades permanece registrada para que el motor pueda encontrar estaciones y aeropuertos de destino. La población y las misiones sí se cargan por demanda. Es una adaptación deliberada al grafo global que ya utiliza el juego.
+La geometría ligera de las 100 ciudades permanece registrada para que el motor pueda encontrar estaciones y aeropuertos de destino. Los aparcamientos se generan solo en la localidad activa y se liberan al salir. La población y las misiones sí se cargan por demanda. Es una adaptación deliberada al grafo global que ya utiliza el juego.
 
 ## Identidad de lugares: prohibidos los nombres de relleno
 
@@ -67,7 +68,7 @@ Cada actividad deberá tener entrada accesible, instrucciones por voz, confirmac
 
 El archivo fuente localizado es `puerto_bravo_paquete_maestro_completo.zip`. La auditoría encontró 100 ciudades, 25 distritos de Bozkırkent, 42 de Kızılboğaz, 79 provincias turcas y un paquete de 200 minijuegos. Las 100 ciudades traen una geometría repetida y los distritos de las dos regiones turcas comparten identificadores; esos problemas están documentados en `docs/auditoria_paquete_maestro.md`.
 
-El conversor actual prepara las 100 ciudades `ciudad_*.json`. Aún no incorpora los distritos regionales ni conecta la población y las misiones a sus sistemas de juego. Las estaciones de metro se conservan identificadas como tales en `tipo_paquete`, pero se convierten temporalmente en puntos descriptivos: el motor todavía no tiene una red de metro propia. No se debe presentar esa mecánica como implementada.
+El conversor actual prepara las 100 ciudades `ciudad_*.json`, conserva los textos persas, activa los perfiles de peatones y adapta las misiones de tipo «ir». Los 12 nombres de vías se conservan: 5 avenidas y 5 calles alimentan la cuadrícula actual, y los 2 nombres restantes quedan guardados como metadatos porque el formato del motor no tiene 7 calles horizontales para un mapa de 360 metros. Aún no incorpora los distritos regionales ni el paquete de minijuegos. Las estaciones de metro se conservan identificadas como tales en `tipo_paquete`, pero se convierten temporalmente en puntos descriptivos: el motor todavía no tiene una red de metro propia. No se debe presentar esa mecánica como implementada.
 
 ## Criterio de entrega
 
