@@ -246,3 +246,17 @@ def test_estado_deportes_guarda_historial_y_habilidades_en_su_campo(robot):
     ]
     assert p.j.deportes.habilidades["padel"]["tactica"] == 7
     assert p.j.deportes.historiales["padel"][0]["marcador"] == [3, 1]
+
+
+
+def test_la_progresion_y_el_historial_anteriores_se_migran_al_estado_deportes(robot):
+    p = robot.nueva_partida()
+    dp = p.sis.deportes
+    p.j.stats["habilidad_deporte_squash_tecnica"] = 13
+    p.j.stats["historial_deporte_squash"] = [
+        {"dia": 9, "marcador": [2, 1], "resultado": "gana", "modo": "rally"}
+    ]
+    assert dp.habilidad_enfoque("squash", "tecnica") == 13
+    assert p.j.deportes.habilidades["squash"]["tecnica"] == 13
+    resumen = dp.resumen_deporte("squash")
+    assert "día 9" in resumen

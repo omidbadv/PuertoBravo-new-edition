@@ -456,8 +456,17 @@ class Deportes(Subsistema):
         if enfoque not in ("tecnica", "resistencia", "tactica"):
             return 0
         try:
-            niveles = self.st().habilidades.get(deporte, {})
-            return _limitar(int(niveles.get(enfoque, 0) or 0), 0, 100)
+            habilidades = dict(self.st().habilidades or {})
+            niveles = dict(habilidades.get(deporte, {}))
+            valor = niveles.get(enfoque)
+            if valor is None:
+                # Compatibilidad con partidas de pruebas anteriores de esta rama.
+                valor = self.p.j.stats.get("habilidad_deporte_" + deporte + "_" + enfoque, 0)
+                if valor:
+                    niveles[enfoque] = valor
+                    habilidades[deporte] = niveles
+                    self.st().habilidades = habilidades
+            return _limitar(int(valor or 0), 0, 100)
         except (AttributeError, TypeError, ValueError):
             return 0
 
@@ -799,6 +808,11 @@ class Deportes(Subsistema):
         p.j.stats["puntos_contra_" + deporte] = int(p.j.stats.get("puntos_contra_" + deporte, 0)) + b
         historiales = dict(self.st().historiales or {})
         historial = list(historiales.get(deporte, []))
+        if not historial:
+            # Recupera el historial que guardaba una versión previa de esta rama.
+            legado = p.j.stats.get("historial_deporte_" + deporte, [])
+            if isinstance(legado, list):
+                historial = list(legado)
         historial.append({"dia": int(p.dia), "marcador": [a, b], "resultado": resultado, "modo": modo})
         historiales[deporte] = historial[-10:]
         self.st().historiales = historiales
@@ -855,7 +869,12 @@ class Deportes(Subsistema):
                                   ("tactica", tr("táctica"))):
             salida += " " + tr("{e}: {n} de 100.").format(
                 e=etiqueta, n=self.habilidad_enfoque(deporte, enfoque))
-        historial = self.st().historiales.get(deporte, [])
+        historiales = self.st().historiales or {}
+        historial = historiales.get(deporte, [])
+        if not historial:
+            legado = stats.get("historial_deporte_" + deporte, [])
+            if isinstance(legado, list):
+                historial = legado
         if historial:
             ultimos = []
             for item in historial[-3:]:
