@@ -56,6 +56,8 @@ def _vias(mapa, ciudad, ciudad_fa, cantidad):
         [_nombre_via(es, ciudad) for es, _ in calles],
         [_nombre_via(fa, ciudad_fa) for _, fa in avenidas],
         [_nombre_via(fa, ciudad_fa) for _, fa in calles],
+        [_nombre_via(es, ciudad) for es, _ in [x for x in originales if x not in avenidas[:0] and x not in calles[:cantidad]]],
+        [_nombre_via(fa, ciudad_fa) for _, fa in [x for x in originales if x not in avenidas[:0] and x not in calles[:cantidad]]],
     )
 
 
@@ -135,7 +137,7 @@ def adaptar_ciudad(datos):
     nx, ny = round(ancho / paso), round(alto / paso)
     if nx < 2 or ny < 2 or abs(nx * paso - ancho) > 1 or abs(ny * paso - alto) > 1:
         raise ValueError("El tamaño del mapa no coincide con la cuadrícula del motor.")
-    avenidas, calles, avenidas_fa, calles_fa = _vias(original, nombre, nombre_fa, nx + 1)
+    avenidas, calles, avenidas_fa, calles_fa, calles_extra, calles_extra_fa = _vias(original, nombre, nombre_fa, nx + 1)
     barrios = _rangos_barrios(_lista(original.get("barrios")), nx, ny, nombre, nombre_fa)
     mapa_id = _nombre(original.get("id"), ident)
     if mapa_id != ident:
@@ -189,6 +191,8 @@ def adaptar_ciudad(datos):
         "avenidas_fa": avenidas_fa,
         "calles": calles,
         "calles_fa": calles_fa,
+        "calles_extra": calles_extra,
+        "calles_extra_fa": calles_extra_fa,
         "barrios": barrios,
         "bloques": {},
         "lugares": lugares,
