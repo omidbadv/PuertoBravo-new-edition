@@ -1,0 +1,85 @@
+# Auditoría técnica del paquete maestro
+
+## Alcance y método
+
+Se inspeccionó `puerto_bravo_paquete_maestro_completo.zip` sin ejecutar los instaladores. Se verificó la integridad CRC del archivo, se analizaron todos los JSON y se inspeccionaron estáticamente los módulos Python y los scripts de instalación. Los scripts `instalar_todo.py` e `instalar_en_puerto_bravo.py` no se ejecutaron.
+
+## Inventario verificado
+
+- 283 archivos en el ZIP; 265 archivos JSON válidos y 18 archivos Python.
+- CRC: sin errores. Los 265 JSON se pudieron decodificar.
+- 100 archivos de ciudades ficticias.
+- 25 distritos de Bozkırkent y 42 de Kızılboğaz.
+- 79 archivos de provincias turcas; las 79 inspiraciones regionales son distintas y excluyen Estambul y Ankara.
+- 200 registros de minijuegos y 15 módulos Python dentro de `juego/minijuegos`.
+- 9 idiomas declarados: es, en, pt, ru, vi, pl, zh, de y fa.
+- Los ocho catálogos no persas contienen 3.094 claves cada uno; el catálogo persa contiene 8.355 claves.
+
+## Hallazgos críticos: ciudades
+
+Los 100 archivos `ciudad_*.json` son JSON válidos y sus referencias internas a mapas y lugares no presentan errores en la auditoría básica. Sin embargo, los datos todavía no equivalen a 100 ciudades jugablemente distintas:
+
+- Cada ciudad contiene exactamente 1 mapa, 18 lugares, 500 NPC y 100 misiones: 50.000 NPC y 10.000 misiones en total.
+- Las 100 ciudades usan el mismo tamaño de mapa (360 × 360), el mismo patrón de 4 barrios y las mismas 12 calles.
+- Los 18 puntos de interés ocupan exactamente las mismas 18 coordenadas en todas las ciudades.
+- Las misiones se reducen a 10 tipos; cada una tiene un único paso de navegación (`ir`). Hay 100 misiones por ciudad, pero la estructura de objetivos es muy repetitiva.
+- Los nombres de ciudad son únicos. Los nombres de los NPC no: el catálogo contiene solo unas 1.800 formas de nombre para 50.000 registros, con repeticiones frecuentes entre localidades.
+
+Esto requiere enriquecer la identidad espacial, la distribución de lugares, los nombres de calles, los perfiles de NPC y las cadenas de misiones antes de presentar el conjunto como 100 ciudades completas y diferenciadas.
+
+## Hallazgos críticos: incompatibilidad con el formato nativo
+
+El motor actual no consume directamente el esquema de esos archivos:
+
+- `Mundo` requiere `avenidas`, `calles` como lista de cadenas, `barrios` con rangos `i` y `j`, y lugares ubicados mediante `bloque` + `lado` + `pos` o `xy`.
+- Los JSON del paquete describen mapas con `ancho`/`alto`, calles como objetos, barrios sin rangos de cuadrícula y lugares con coordenadas `x`/`y`.
+- El motor calcula dimensiones y navegación a partir de avenidas, calles, barrios y bloques; no basta con renombrar claves.
+- `crear_mapas(datos)` construye los mapas a partir de `datos["mapas"]`. La carga nativa actual lee la ciudad inicial desde `data/datos/ciudad.json`; los JSON adicionales de mapas se incorporan actualmente por el flujo de mods.
+
+Por tanto, copiar los archivos a `data/datos` no los integra. Hace falta un adaptador explícito que transforme y valide la geometría, los barrios, las ubicaciones y las conexiones, además de un gestor de localidades compatible con los viajes y el guardado.
+
+## Hallazgos críticos: colisiones de identificadores
+
+Los archivos de Bozkırkent y Kızılboğaz reutilizan identificadores como `distrito_01`, `distrito_01_metro`, `distrito_01_npc_001` y `distrito_01_m01`. En el conjunto combinado se detectaron:
+
+- 25 colisiones de identificadores de mapa.
+- 225 colisiones de identificadores de lugares.
+- 2.500 colisiones de identificadores de NPC.
+- 250 colisiones de identificadores de misiones.
+
+La solución correcta es asignar un espacio de nombres estable por región y reescribir de forma coordinada todas las referencias internas. No se debe cambiar solo el identificador de la entidad y dejar sus referencias antiguas.
+
+## Datos regionales de Turquía
+
+Las 79 provincias tienen nombres de inspiración únicos. Cada archivo contiene entre 10 y 17 mapas. Las conexiones, los lugares y las misiones requieren una validación adicional al convertirlos al formato del motor. En los archivos regionales, los NPC no llevan el campo `barrio`; el adaptador no debe inventar una asignación de barrio sin geometría que la justifique.
+
+Bozkırkent y Kızılboğaz tienen lugares de transporte y servicios variados, pero sus mapas tampoco contienen la geometría de cuadrícula que el motor necesita.
+
+## Minijuegos
+
+Los 200 registros tienen identificadores y códigos únicos y están marcados como implementados. El paquete contiene 200 clases registradas, pero la mayoría son especializaciones declarativas de seis motores genéricos compartidos; solo cinco minijuegos usan clases personalizadas. La prueba incluida comprueba que cada juego se abre y termina enviándole directamente la solución que el motor expone. Eso verifica el ciclo básico, pero no demuestra que las 200 mecánicas tengan controles, progresión, sonido y reglas verdaderamente diferenciados.
+
+El gestor registra el subsistema `minijuegos_extra`, pero el instalador deja pendiente conectar su configuración a `configurar_modulos(d)`. También hay que adaptar el acceso al jugador: el gestor del paquete consulta `p.jugador`, mientras que el patrón de este repositorio usa `p.j`.
+
+## Instaladores: no usar
+
+- `instalar_todo.py` copia los 253 archivos de `data/mods` a la carpeta de mods del juego. Esto contradice el requisito de integrar las ciudades como contenido nativo y no como mods.
+- `instalar_en_puerto_bravo.py` copia los módulos y datos de minijuegos, modifica `juego/mundo.py` de forma textual y crea una copia de seguridad; aun así, deja indicado que falta llamar al cargador desde `configurar_modulos(d)`.
+- Ninguno de los dos instaladores integra las 100 ciudades en el motor nativo.
+
+No ejecutar estos instaladores ni copiar sus carpetas de mods al repositorio.
+
+## Plan de integración seguro
+
+1. Crear un adaptador de datos que convierta una localidad del paquete al esquema nativo del motor, con validación estricta y errores legibles.
+2. Asignar identificadores con espacios de nombres estables a Bozkırkent y Kızılboğaz, actualizando todos los enlaces y referencias.
+3. Separar el catálogo ligero de localidades de los datos completos. Cargar solo el índice al inicio y preparar la localidad solicitada al viajar; limitar la caché y liberar referencias de localidades abandonadas sin tocar datos compartidos.
+4. Mantener el formato de guardado y las rutas de viaje existentes. No cargar 50.000 NPC ni todos los mapas al iniciar.
+5. Mejorar progresivamente la variedad real de las 100 ciudades: geometría, puntos de interés, nombres, NPC, transporte y misiones.
+6. Integrar los minijuegos como subsistema siguiendo `juego/subsistemas.py`, sin ampliar las clases base de `Partida` ni añadir estado suelto a `Jugador`.
+7. Añadir pruebas de conversión, colisiones, referencias, carga diferida, descarga, navegación y accesibilidad por teclado/lector de pantalla.
+8. Validar con las pruebas rápidas y `pruebas/test_arquitectura.py`. No fusionar a `main`, publicar ni crear una versión de lanzamiento sin autorización.
+
+## Estado
+
+Esta auditoría es un documento de diagnóstico. No se han copiado archivos al juego, no se han ejecutado instaladores y no se ha modificado la rama principal.
