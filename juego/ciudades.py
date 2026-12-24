@@ -239,21 +239,30 @@ def _localizar_vida(datos):
         return datos
     if idioma == "fa":
         for persona in _lista(datos.get("gente_ciudad")):
-            persona["nombre"] = persona.get("nombre_fa") or persona["nombre"]
+            if not isinstance(persona, dict):
+                continue
+            persona["nombre"] = persona.get("nombre_fa") or persona.get("nombre", "")
             persona["oficio"] = persona.get("oficio_fa") or persona.get("oficio", "")
             persona["caracter"] = persona.get("caracter_fa") or persona.get("caracter", "")
         for mision in _lista(datos.get("misiones")):
-            mision["titulo"] = mision.get("titulo_fa") or mision["titulo"]
+            if not isinstance(mision, dict):
+                continue
+            mision["titulo"] = mision.get("titulo_fa") or mision.get("titulo", "")
             for paso in _lista(mision.get("pasos")):
-                paso["texto"] = paso.get("texto_fa") or paso.get("texto", "")
+                if isinstance(paso, dict):
+                    paso["texto"] = paso.get("texto_fa") or paso.get("texto", "")
         return datos
     for persona in _lista(datos.get("gente_ciudad")):
-        persona["nombre"] = i18n.en_idioma(persona["nombre"], idioma)
-        persona["oficio"] = i18n.en_idioma(persona.get("oficio", ""), idioma)
+        if isinstance(persona, dict):
+            persona["nombre"] = i18n.en_idioma(persona.get("nombre", ""), idioma)
+            persona["oficio"] = i18n.en_idioma(persona.get("oficio", ""), idioma)
     for mision in _lista(datos.get("misiones")):
-        mision["titulo"] = i18n.en_idioma(mision["titulo"], idioma)
+        if not isinstance(mision, dict):
+            continue
+        mision["titulo"] = i18n.en_idioma(mision.get("titulo", ""), idioma)
         for paso in _lista(mision.get("pasos")):
-            paso["texto"] = i18n.en_idioma(paso.get("texto", ""), idioma)
+            if isinstance(paso, dict):
+                paso["texto"] = i18n.en_idioma(paso.get("texto", ""), idioma)
     return datos
 
 
