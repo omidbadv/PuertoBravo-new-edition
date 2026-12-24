@@ -173,6 +173,7 @@ def adaptar_ciudad(datos):
         "bloques": {},
         "lugares": lugares,
         "aparcados": False,
+        "ciudad_paquete": True,
     }
     if eje and 0 <= tren_n <= tren_max and any(l["tipo"] == "tren" for l in lugares):
         mapa["tren_eje"] = eje
