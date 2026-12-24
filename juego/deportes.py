@@ -235,12 +235,13 @@ COLECTIVOS = {
 MODOS_COLECTIVOS = {
     "baloncesto": "ataque", "balonmano": "ataque", "futbol_sala": "ataque",
     "rugby": "ataque", "hockey": "ataque",
-    "voleibol": "rally", "badminton": "rally", "tenis_mesa": "rally",
-    "squash": "rally", "padel": "rally",
-    "esgrima": "duelo", "tiro_arco": "precision", "beisbol": "beisbol",
+    "voleibol": "ataque", "esgrima": "ataque",
+    "badminton": "rally", "tenis_mesa": "rally", "squash": "rally", "padel": "rally",
+    "tiro_arco": "precision", "beisbol": "beisbol",
 }
 ACCIONES_PREPARACION = frozenset((
     "pase", "pared", "penetrar", "regate", "finta", "avance", "conducir", "presion",
+    "saque", "colocar",
 ))
 ACCIONES_INTENSAS = frozenset((
     "triple", "rematar", "remate", "tiro", "lanzar", "ensayo", "patada",

@@ -205,3 +205,11 @@ def test_beisbol_usa_bases_y_outs_en_su_estado_de_partido(robot):
     carreras = DP._avanzar_bases_beisbol(estado, 1, bateador=True)
     assert carreras == 1
     assert estado["bases"] == [1, 2]
+
+
+
+def test_voley_y_esgrima_distinguen_preparacion_de_punto(robot):
+    robot.nueva_partida()
+    assert DP.MODOS_COLECTIVOS["voleibol"] == "ataque"
+    assert DP.MODOS_COLECTIVOS["esgrima"] == "ataque"
+    assert {"saque", "colocar", "finta"} <= DP.ACCIONES_PREPARACION
