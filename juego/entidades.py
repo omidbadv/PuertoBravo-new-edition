@@ -469,10 +469,10 @@ class Persona:
         if self.perfil_ciudad:
             nombre = self.perfil_ciudad.get("nombre")
         self.nombre = nombre or {"civil": tr("Peatón"), "banda": tr("Calavera"), "policia": tr("Policía")}.get(tipo, tr("Enemigo"))
-        self.edad = self.perfil_ciudad.get("edad") if self.perfil_ciudad else None
-        self.oficio = self.perfil_ciudad.get("oficio") if self.perfil_ciudad else None
-        self.caracter = self.perfil_ciudad.get("caracter") if self.perfil_ciudad else None
-        self.genero = self.perfil_ciudad.get("genero") if self.perfil_ciudad else None
+        self.edad_ciudad = self.perfil_ciudad.get("edad") if self.perfil_ciudad else None
+        self.oficio_ciudad = self.perfil_ciudad.get("oficio") if self.perfil_ciudad else None
+        self.caracter_ciudad = self.perfil_ciudad.get("caracter") if self.perfil_ciudad else None
+        self.genero_ciudad = self.perfil_ciudad.get("genero") if self.perfil_ciudad else None
         self.x = x
         self.y = y
         self.salud = 50.0
