@@ -1204,6 +1204,7 @@ class Mundo:
         self.vida = None
         self._datos = None
         self._misiones_activas = []
+        self._gente_ciudad_pendiente = []
 
     def _separar(self, l):
         """Dos lugares no pueden estar en el mismo punto: Intro solo abriría uno de los dos (pasaba con lugares que un
@@ -1545,6 +1546,17 @@ class Mundo:
         return (int((t + getattr(self, "desfase_luces", 0.0)) // 14) + i + j) % 2 == 0
 
     # --------------------------------------------------------------- aparcados
+    def nombre_persona(self):
+        """Un nombre de peatón de la ciudad activa, sin repetir hasta recorrer su lista."""
+        if not self.vida:
+            return None
+        if not self._gente_ciudad_pendiente:
+            self._gente_ciudad_pendiente = [
+                p for p in self.vida.get("gente_ciudad", []) if isinstance(p, dict) and p.get("nombre")
+            ]
+            random.shuffle(self._gente_ciudad_pendiente)
+        return self._gente_ciudad_pendiente.pop().get("nombre") if self._gente_ciudad_pendiente else None
+
     def activar(self):
         """Prepara los aparcamientos de una localidad que se dejó ligera al arrancar."""
         for mapa in getattr(self, "_mapas", {}).values():
@@ -1556,6 +1568,7 @@ class Mundo:
         if self.ciudad_paquete and self.vida is None:
             from . import ciudades
             self.vida = ciudades.cargar_vida(self.id)
+            self._gente_ciudad_pendiente = []
             if self.vida and self._datos is not None:
                 nuevas = ciudades.adaptar_misiones(self.vida, self.id, set(self.lugares_todos))
                 existentes = {m.get("id") for m in self._datos.get("misiones", []) if isinstance(m, dict)}
@@ -1576,6 +1589,7 @@ class Mundo:
                 self._datos["misiones"][:] = [m for m in self._datos["misiones"] if m.get("id") not in ids]
                 self._misiones_activas = []
             self.vida = None
+            self._gente_ciudad_pendiente = []
             if not self.aparcados_diferidos:
                 self.aparcados = []
                 self.aparcados_diferidos = True
