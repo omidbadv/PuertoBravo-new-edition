@@ -80,6 +80,27 @@ No ejecutar estos instaladores ni copiar sus carpetas de mods al repositorio.
 7. Añadir pruebas de conversión, colisiones, referencias, carga diferida, descarga, navegación y accesibilidad por teclado/lector de pantalla.
 8. Validar con las pruebas rápidas y `pruebas/test_arquitectura.py`. No fusionar a `main`, publicar ni crear una versión de lanzamiento sin autorización.
 
+## Verificación estructural de ciudades y distritos
+
+Se revisaron las referencias y coordenadas de los archivos fuente, no solo el manifiesto:
+
+| Grupo | Mapas | Lugares | NPC | Misiones |
+|---|---:|---:|---:|---:|
+| 100 ciudades | 100 | 1.800 | 50.000 | 10.000 |
+| 25 distritos de Bozkirkent | 25 | 350 | 2.500 | 250 |
+| 42 distritos de Kızılboğaz | 42 | 630 | 4.200 | 420 |
+| **Total preparado** | **167** | **2.780** | **56.700** | **10.670** |
+
+- No se encontraron ids repetidos dentro de cada grupo, referencias de lugares o misiones rotas ni coordenadas fuera de los límites declarados.
+- Los nombres de los 2.780 lugares y los 167 mapas son únicos en estos tres grupos.
+- Los dos grupos de distritos reutilizan ids como `distrito_01`, incluidos lugares, NPC y misiones. El conversor les antepone `bozkirkent_` o `kizilbogaz_` para que no colisionen.
+- Las 100 ciudades principales comparten exactamente la misma disposición espacial: una sola variante geométrica para las 100. Sus nombres y puntos de interés son distintos, pero no son 100 trazados urbanos independientes.
+- Los 25 distritos de Bozkirkent tienen 20 disposiciones geométricas distintas; los 42 de Kızılboğaz también tienen 20. Los archivos no definen barrios internos, por lo que el conversor asigna un único barrio que cubre cada distrito.
+
+## Material que sigue pendiente
+
+Los 79 archivos de provincias turcas contienen 1.082 mapas, 4.231 lugares, 4.740 NPC y 632 misiones. Sus ids de mapa son únicos, pero solo hay 147 nombres de mapa distintos entre los 1.082; antes de integrarlos hace falta desambiguar nombres con la provincia y diseñar cómo se agrupan los viajes para no presentar más de mil destinos en una sola lista. Los 200 minijuegos registrados también siguen pendientes de integración y pruebas en el motor.
+
 ## Estado y cambios posteriores a la auditoría
 
 La auditoría sigue siendo el diagnóstico de referencia. En la rama de trabajo `integracion-ciudades-base` ya se añadieron:
