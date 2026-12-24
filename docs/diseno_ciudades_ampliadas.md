@@ -8,25 +8,25 @@ La integración debe conservar el carácter de audiojuego: navegación, orientac
 
 ## Organización propuesta
 
-- `data/datos/ciudades/indice.json`: catálogo ligero de ciudades disponibles. Contiene únicamente identificador, nombre, descripción breve, región, conexiones y ruta del archivo de datos.
-- `data/datos/ciudades/<id>.json`: ficha completa de una ciudad: avenidas, calles, barrios, bloques, lugares, transporte, conexiones y configuración ambiental.
-- `data/datos/ciudades/<id>_vida.json` (solo cuando el volumen lo justifique): contenido específico y voluminoso de esa ciudad, separado de su geometría básica.
-- `juego/ciudades.py`: catálogo y gestor de carga/descarga por demanda. No debe convertirse en otra clase base de `Partida`.
-- `pruebas/test_ciudades.py`: integridad del catálogo, identificadores, enlaces, carga diferida y liberación de recursos.
+- `data/datos/ciudades/indice.json`: catálogo ligero con el identificador, el nombre y las rutas de cada ciudad.
+- `data/datos/ciudades/mapas/<id>.json`: geometría nativa que entiende `Mundo`, con barrios, avenidas, calles y lugares.
+- `data/datos/ciudades/vida/<id>.json`: población y misiones de una localidad, separadas de su mapa para no cargarlas todas al arrancar.
+- `juego/ciudades.py`: conversión, lectura del índice y carga de la vida de una sola localidad.
+- `herramientas/preparar_ciudades.py`: conversor del ZIP original. Escribe en `data/datos/ciudades`; nunca copia ciudades a `data/mods`.
+- `pruebas/test_ciudades.py`: conversión, coordenadas, referencias, construcción de `Mundo` y activación diferida.
 
-Los archivos de ciudad reutilizarán el formato que ya entiende `Mundo`. La ciudad original Puerto Bravo seguirá siendo la ciudad inicial y conservará su identificador actual.
+La ciudad original Puerto Bravo conserva su identificador y sigue siendo el inicio de serie. El motor necesita conocer los mapas ligeros para resolver los viajes entre localidades; por eso se cargan sus geometrías y puntos de interés, pero no sus 50.000 registros de población ni las 10.000 misiones a la vez.
 
 ## Carga ligera: nada de cargar el mundo entero al arrancar
 
-1. Al iniciar, leer solo el índice pequeño de ciudades y los metadatos imprescindibles para el menú.
-2. Al seleccionar una ciudad o viajar hacia ella, cargar su JSON principal y construir su objeto `Mundo`.
-3. Cargar los paquetes secundarios de esa ciudad únicamente cuando una función concreta los necesite.
-4. Mantener en memoria la ciudad activa y, como máximo, las localidades vecinas necesarias para viajes inmediatos. No construir todos los mapas ni precargar todos sus recursos.
-5. Al abandonar una ciudad, retirar referencias a sus datos temporales, cachés acústicas y recursos que no estén compartidos. No liberar recursos globales ni datos de una partida que sigan en uso.
-6. Las transiciones deben anunciarse por voz y ofrecer una orientación acústica de llegada. Si la carga tarda, informar de que se está preparando la localidad sin bloquear la respuesta del teclado.
-7. Si una ciudad falla al cargar, informar por voz del nombre y el motivo recuperable, mantener la partida segura y permitir volver a la localidad anterior.
+1. Al iniciar, leer el índice y las geometrías ligeras de los mapas. El grafo de viajes del motor trabaja con `app.mapas`, así que estas fichas pequeñas se registran desde el principio.
+2. No generar los aparcamientos de las 100 localidades al arrancar. Se generan al activar una localidad y se liberan al activar otra.
+3. Al activar una ciudad del paquete, leer únicamente su archivo `vida/<id>.json`, con sus NPC y misiones. Al salir, retirar esa referencia.
+4. Los archivos de vida no se abren al construir el catálogo ni al iniciar el menú.
+5. Si un archivo falta o no se puede leer, la localidad conserva su mapa y la incidencia queda registrada; no se cargan los datos de las demás ciudades.
+6. Las transiciones siguen usando `Partida.cambiar_mapa`, el GPS y los viajes del motor. No se altera el formato de guardado.
 
-La implementación deberá integrarse con el ciclo real de `mundo.cargar_datos()`, `crear_mapas()` y los viajes existentes. No se debe cambiar el comportamiento de los servidores ni la huella del mundo sin pruebas específicas. La carga diferida debe conservar el formato de guardado y la compatibilidad con partidas antiguas.
+La geometría ligera de las 100 ciudades permanece registrada para que el motor pueda encontrar estaciones y aeropuertos de destino. La población y las misiones sí se cargan por demanda. Es una adaptación deliberada al grafo global que ya utiliza el juego.
 
 ## Identidad de lugares: prohibidos los nombres de relleno
 
@@ -58,13 +58,16 @@ Cada actividad deberá tener entrada accesible, instrucciones por voz, confirmac
 - Todos los lugares con nombre, tipo, descripción y ubicación válidos.
 - Nombres ficticios diferenciados entre establecimientos de la misma categoría.
 - Menús y navegación completamente operables sin visión.
-- Carga de una ciudad sin cargar las demás.
-- Descarga segura al salir y conservación de la partida.
+- Carga de los mapas ligeros y de una sola ficha de vida por vez.
+- Descarga de la ficha de vida y de los aparcamientos al salir.
+- Conservación de la partida y compatibilidad con los viajes existentes.
 - Pruebas de arquitectura, importaciones y esquemas, además de las pruebas específicas.
 
 ## Material de entrada pendiente
 
-Para trasladar fielmente las ciudades diseñadas con Gemini hacen falta sus archivos, textos o exportaciones originales. Hasta recibirlos, no se inventarán barrios, trazados, lugares ni características atribuidas a esos diseños. El gestor y las reglas de integración se preparan primero; después se incorporará cada ciudad conservando todos sus detalles y completando los lugares repetidos con nombres ficticios únicos.
+El archivo fuente localizado es `puerto_bravo_paquete_maestro_completo.zip`. La auditoría encontró 100 ciudades, 25 distritos de Bozkırkent, 42 de Kızılboğaz, 79 provincias turcas y un paquete de 200 minijuegos. Las 100 ciudades traen una geometría repetida y los distritos de las dos regiones turcas comparten identificadores; esos problemas están documentados en `docs/auditoria_paquete_maestro.md`.
+
+El conversor actual prepara las 100 ciudades `ciudad_*.json`. Aún no incorpora los distritos regionales ni conecta la población y las misiones a sus sistemas de juego. Las estaciones de metro se conservan identificadas como tales en `tipo_paquete`, pero se convierten temporalmente en puntos descriptivos: el motor todavía no tiene una red de metro propia. No se debe presentar esa mecánica como implementada.
 
 ## Criterio de entrega
 
