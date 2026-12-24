@@ -9,7 +9,7 @@ import sys
 import zipfile
 from pathlib import Path
 
-os.environ.setdefault("PUERTOBRAVO_IDIOMA", "es")
+os.environ["PUERTOBRAVO_IDIOMA"] = "es"
 RAIZ = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ))
 
