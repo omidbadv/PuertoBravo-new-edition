@@ -214,6 +214,8 @@ def cargar_mapas():
         ruta = os.path.join(carpeta, archivo)
         try:
             paquete = mundo._leer_json(ruta)
+            if not isinstance(paquete, dict):
+                raise ValueError("el archivo de mapa no contiene un objeto JSON")
             mapa = paquete.get("mapa")
             if not isinstance(mapa, dict) or mapa.get("id") != ident or ident in vistos:
                 raise ValueError("identificador de mapa ausente, repetido o distinto del índice")
