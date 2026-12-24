@@ -244,3 +244,19 @@ def test_dos_ciudades_con_el_mismo_mapa_original_generan_plantas_distintas():
         assert mapa["tren_eje"] in ("H", "V")
         limite = len(mapa["calles"]) if mapa["tren_eje"] == "H" else len(mapa["avenidas"])
         assert 0 <= mapa["tren_n"] < limite
+
+
+def test_las_ciudades_tienen_superficies_urbanas_propias():
+    compacta = ciudades.adaptar_ciudad(_ciudad_de_paquete("ciudad_001"))["mapa"]
+    costera = ciudades.adaptar_ciudad(_ciudad_de_paquete("ciudad_002"))["mapa"]
+
+    assert compacta["bloques"] != costera["bloques"]
+    assert "plaza" in compacta["bloques"].values()
+    assert {"arena", "muelle"} <= set(costera["bloques"].values())
+    for mapa in (compacta, costera):
+        nx = len(mapa["avenidas"]) - 1
+        ny = len(mapa["calles"]) - 1
+        for clave, tipo in mapa["bloques"].items():
+            i, j = (int(n) for n in clave.split(","))
+            assert 0 <= i < nx and 0 <= j < ny
+            assert tipo in {"plaza", "hierba", "arena", "muelle"}
