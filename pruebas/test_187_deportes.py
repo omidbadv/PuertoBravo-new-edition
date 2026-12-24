@@ -184,6 +184,7 @@ def test_entrenamiento_guarda_especializacion_por_disciplina_y_enfoque(robot):
     dp.entrenar("baloncesto", "tecnica")
     assert dp.habilidad_enfoque("baloncesto", "tecnica") > antes
     assert dp.habilidad_enfoque("baloncesto", "resistencia") == 0
+    assert p.j.deportes.habilidades["baloncesto"]["tecnica"] > antes
 
 
 def test_partido_guarda_historial_marcador_y_modalidad(robot):
@@ -191,7 +192,7 @@ def test_partido_guarda_historial_marcador_y_modalidad(robot):
     dp = p.sis.deportes
     dp.partido_colectivo("tiro_arco", azar=random.Random(23))
     _elegir_todo(robot)
-    historial = p.j.stats["historial_deporte_tiro_arco"]
+    historial = dp.st().historiales["tiro_arco"]
     assert len(historial) == 1
     assert historial[0]["modo"] == "precision"
     assert len(historial[0]["marcador"]) == 2
@@ -224,7 +225,7 @@ def test_estadisticas_deportivas_exponen_historial_y_niveles(robot):
     p.j.stats["derrotas_baloncesto"] = 1
     p.j.stats["puntos_favor_baloncesto"] = 8
     p.j.stats["puntos_contra_baloncesto"] = 6
-    p.j.stats["historial_deporte_baloncesto"] = [
+    dp.st().historiales["baloncesto"] = [
         {"dia": 12, "marcador": [4, 2], "resultado": "gana", "modo": "ataque"}
     ]
     resumen = dp.resumen_deporte("baloncesto")
@@ -233,3 +234,15 @@ def test_estadisticas_deportivas_exponen_historial_y_niveles(robot):
     assert "12" in resumen
     dp.menu_estadisticas_deportivas()
     assert len(robot.app.pila[-1].opciones) == len(DP.COLECTIVOS)
+
+
+
+def test_estado_deportes_guarda_historial_y_habilidades_en_su_campo(robot):
+    p = robot.nueva_partida()
+    dp = p.sis.deportes
+    dp._subir_habilidad("padel", 7, enfoque="tactica")
+    dp.st().historiales["padel"] = [
+        {"dia": 4, "marcador": [3, 1], "resultado": "gana", "modo": "rally"}
+    ]
+    assert p.j.deportes.habilidades["padel"]["tactica"] == 7
+    assert p.j.deportes.historiales["padel"][0]["marcador"] == [3, 1]
