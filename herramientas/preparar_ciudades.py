@@ -46,6 +46,7 @@ def preparar(paquete, destino):
         ids = set()
         ids_lugares = set()
         ids_misiones = set()
+        ids_npc = set()
         nombres_ciudad = set()
         for nombre_archivo in nombres:
             datos = json.loads(archivo.read(nombre_archivo).decode("utf-8-sig"))
@@ -68,6 +69,10 @@ def preparar(paquete, destino):
                 if lugar["id"] in ids_lugares:
                     raise ValueError(f"Identificador de lugar repetido entre ciudades: {lugar['id']}")
                 ids_lugares.add(lugar["id"])
+            for persona in convertido["vida"]["gente_ciudad"]:
+                if persona["id"] in ids_npc:
+                    raise ValueError(f"Identificador de NPC repetido entre localidades: {persona['id']}")
+                ids_npc.add(persona["id"])
             for mision in convertido["vida"]["misiones"]:
                 if mision["id"] in ids_misiones:
                     raise ValueError(f"Identificador de misión repetido entre ciudades: {mision['id']}")
