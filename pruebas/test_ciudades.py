@@ -15,28 +15,28 @@ def ciudad_de_prueba():
         "Paseo del Parque", "Paseo de la Brisa", "Calle de los Artesanos",
     ]
     return {
-        "info": {"id": ident, "nombre": nombre},
+        "info": {"id": ident, "nombre": nombre, "nombre_fa": "شهر آزمایشی"},
         "mapas": [{
             "id": ident, "nombre": nombre, "ancho": 360, "alto": 360,
             "tren_eje": "y", "tren_n": 200,
             "barrios": [
-                {"id": ident + "_b1", "nombre": "Centro Ciudad Prueba"},
-                {"id": ident + "_b2", "nombre": "Norte Ciudad Prueba"},
-                {"id": ident + "_b3", "nombre": "Puerto Ciudad Prueba"},
-                {"id": ident + "_b4", "nombre": "Sur Ciudad Prueba"},
+                {"id": ident + "_b1", "nombre": "Centro Ciudad Prueba", "nombre_fa": "مرکز شهر آزمایشی"},
+                {"id": ident + "_b2", "nombre": "Norte Ciudad Prueba", "nombre_fa": "شمال شهر آزمایشی"},
+                {"id": ident + "_b3", "nombre": "Puerto Ciudad Prueba", "nombre_fa": "بندر شهر آزمایشی"},
+                {"id": ident + "_b4", "nombre": "Sur Ciudad Prueba", "nombre_fa": "جنوب شهر آزمایشی"},
             ],
-            "calles": [{"nombre": n} for n in calles],
+            "calles": [{"nombre": n, "nombre_fa": f"خیابان {i + 1}"} for i, n in enumerate(calles)],
         }],
         "lugares": [
-            {"id": ident + "_metro", "mapa": ident, "tipo": "metro", "nombre": "Metro Central", "x": 100, "y": 100},
+            {"id": ident + "_metro", "mapa": ident, "tipo": "metro", "nombre": "Metro Central", "nombre_fa": "مترو مرکزی", "x": 100, "y": 100},
             {"id": ident + "_tranvia_1", "mapa": ident, "tipo": "tranvia", "nombre": "Tranvía Norte", "x": 100, "y": 100},
             {"id": ident + "_tranvia_2", "mapa": ident, "tipo": "tranvia", "nombre": "Tranvía Sur", "x": 100, "y": 260},
             {"id": ident + "_tren", "mapa": ident, "tipo": "estacion_tren", "nombre": "Estación", "x": 60, "y": 200},
             {"id": ident + "_bus", "mapa": ident, "tipo": "estacion_bus", "nombre": "Terminal", "x": 260, "y": 200},
-            {"id": ident + "_restaurante", "mapa": ident, "tipo": "restaurante", "nombre": "Restaurante", "x": 220, "y": 140},
+            {"id": ident + "_restaurante", "mapa": ident, "tipo": "restaurante", "nombre": "Restaurante", "nombre_fa": "رستوران", "x": 220, "y": 140},
         ],
-        "gente_ciudad": [{"id": ident + "_npc_001", "nombre": "Ana", "barrio": ident + "_b1"}],
-        "misiones": [{"id": ident + "_m001", "mapa": ident, "pasos": []}],
+        "gente_ciudad": [{"id": ident + "_npc_001", "nombre": "Ana", "nombre_fa": "آنا", "oficio": "camarera", "oficio_fa": "پیشخدمت", "barrio": ident + "_b1"}],
+        "misiones": [{"id": ident + "_m001", "mapa": ident, "titulo": "Visita el restaurante", "titulo_fa": "به رستوران سر بزن", "pasos": [{"tipo": "ir", "lugar": ident + "_restaurante", "texto": "Ve al restaurante", "texto_fa": "به رستوران برو"}]}],
     }
 
 
@@ -101,3 +101,29 @@ def test_rechaza_ids_de_lugares_repetidos():
     datos["lugares"].append(dict(datos["lugares"][0]))
     with pytest.raises(ValueError, match="repetido"):
         ciudades.adaptar_ciudad(datos)
+
+def test_misiones_se_adaptan_y_quedan_limitadas_a_su_ciudad():
+    convertido = ciudades.adaptar_ciudad(ciudad_de_prueba())
+    ids = {x["id"] for x in convertido["mapa"]["lugares"]}
+    misiones = ciudades.adaptar_misiones(convertido["vida"], "ciudad_prueba", ids)
+    assert len(misiones) == 1
+    assert misiones[0]["lugar"] == "ciudad_prueba_restaurante"
+    assert misiones[0]["mapas"] == ["ciudad_prueba"]
+
+
+def test_se_aplican_los_nombres_persas_al_cargar():
+    from juego import i18n
+
+    convertido = ciudades.adaptar_ciudad(ciudad_de_prueba())
+    monkeypatch = pytest.MonkeyPatch()
+    monkeypatch.setattr(i18n, "actual", lambda: "fa")
+    try:
+        mapa = ciudades._localizar_mapa(convertido["mapa"])
+        vida = ciudades._localizar_vida(convertido["vida"])
+        assert mapa["nombre"] == "شهر آزمایشی"
+        assert mapa["lugares"][0]["nombre"] == "مترو مرکزی"
+        assert vida["gente_ciudad"][0]["nombre"] == "آنا"
+        assert vida["misiones"][0]["titulo"] == "به رستوران سر بزن"
+        assert vida["misiones"][0]["pasos"][0]["texto"] == "به رستوران برو"
+    finally:
+        monkeypatch.undo()
