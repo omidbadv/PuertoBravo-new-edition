@@ -6,7 +6,7 @@ El paquete maestro contiene 200 minijuegos registrados. La estructura de código
 
 ## Instalación dentro del juego
 
-El código y el catálogo se guardan juntos en `data/datos/minijuegos_fuente.zip`. No se instalan como mods ni se ejecutan los instaladores del paquete original. `juego.subsistemas` añade la ruta interna del ZIP al paquete de Python y carga el gestor; las clases de cada categoría se importan al abrir el salón por primera vez.
+El código y el catálogo se entregan juntos en `PuertoBravo_minijuegos_instalacion.zip`, que coloca el recurso en `data/datos/minijuegos_fuente.zip`. El recurso binario se distribuye aparte del código de la rama y hay que extraer el instalador en la raíz del repositorio. No se instala como mod ni se ejecutan los instaladores del paquete original. `juego.subsistemas` añade la ruta interna del ZIP al paquete de Python y carga el gestor; las clases de cada categoría se importan al abrir el salón por primera vez.
 
 El punto de entrada para el jugador es el casino: opción «Salón de minijuegos». Las categorías y los juegos se presentan mediante los menús de Puerto Bravo, con lectura de títulos, posición, ayuda y navegación por teclado o mando.
 
@@ -20,4 +20,4 @@ Los récords, las victorias, el número de partidas del día y la fecha del últ
 
 ## Límites de validación
 
-La prueba automatizada comprueba el estado persistente y la disponibilidad de los 200 registros. Además, se ejecutó una prueba aislada de los 200 ciclos de juego usando un adaptador simulado de la partida: las 200 clases iniciaron y completaron su ciclo. Esta prueba aislada no sustituye la ejecución en Windows con el motor completo, el teclado, el mando y el lector de pantalla. La batería real del proyecto debe ejecutarse antes de fusionar o distribuir una versión.
+La prueba automatizada comprueba el estado persistente y la disponibilidad de los 200 registros cuando el paquete está instalado; si falta el ZIP, esa comprobación se marca como omitida y el casino informa que falta el recurso. Además, se ejecutó una prueba aislada de los 200 ciclos de juego usando un adaptador simulado de la partida: las 200 clases iniciaron y completaron su ciclo. Esta prueba aislada no sustituye la ejecución en Windows con el motor completo, el teclado, el mando y el lector de pantalla. La batería real del proyecto debe ejecutarse antes de fusionar o distribuir una versión.
