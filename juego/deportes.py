@@ -769,6 +769,49 @@ class Deportes(Subsistema):
                 p.app.decir(tr("Jornada de liga: sumas {p} puntos. {total} en la clasificación.")
                             .format(p=puntos, total=int(p.j.stats[pref + "puntos"])), True)
 
+    def resumen_deporte(self, deporte):
+        """Resumen hablado de resultados, progresión e historial reciente."""
+        if deporte not in COLECTIVOS:
+            return ""
+        stats = self.p.j.stats
+        jugados = int(stats.get("partidos_" + deporte, 0) or 0)
+        ganados = int(stats.get("victorias_" + deporte, 0) or 0)
+        empatados = int(stats.get("empates_" + deporte, 0) or 0)
+        perdidos = int(stats.get("derrotas_" + deporte, 0) or 0)
+        favor = int(stats.get("puntos_favor_" + deporte, 0) or 0)
+        contra = int(stats.get("puntos_contra_" + deporte, 0) or 0)
+        texto = tr("{deporte}: {j} partidos; {g} victorias, {e} empates y {p} derrotas. Puntos a favor: {f}; en contra: {c}. Nivel general: {n} de 100.")
+        salida = texto.format(deporte=COLECTIVOS[deporte]["nombre"], j=jugados, g=ganados,
+                              e=empatados, p=perdidos, f=favor, c=contra, n=self.habilidad(deporte))
+        for enfoque, etiqueta in (("tecnica", tr("técnica")), ("resistencia", tr("resistencia")),
+                                  ("tactica", tr("táctica"))):
+            salida += " " + tr("{e}: {n} de 100.").format(
+                e=etiqueta, n=self.habilidad_enfoque(deporte, enfoque))
+        historial = stats.get("historial_deporte_" + deporte, [])
+        if historial:
+            ultimos = []
+            for item in historial[-3:]:
+                marcador = item.get("marcador", [0, 0])
+                resultado = {"gana": tr("victoria"), "empata": tr("empate"),
+                             "pierde": tr("derrota")}.get(item.get("resultado"), tr("partido"))
+                ultimos.append(tr("día {d}: {a} a {b}, {r}").format(
+                    d=item.get("dia", "?"), a=marcador[0], b=marcador[1], r=resultado))
+            salida += " " + tr("Últimos resultados: {v}.").format(v="; ".join(ultimos))
+        else:
+            salida += " " + tr("Todavía no has jugado ningún partido de esta disciplina.")
+        return salida
+
+    def menu_estadisticas_deportivas(self):
+        p = self.p
+        ops = [
+            Opcion(lambda deporte=deporte: self.resumen_deporte(deporte),
+                   lambda deporte=deporte: p.app.decir(self.resumen_deporte(deporte), True),
+                   ayuda=tr("Consulta marcadores, victorias, derrotas y nivel de {deporte}.")
+                   .format(deporte=datos["nombre"]))
+            for deporte, datos in COLECTIVOS.items()
+        ]
+        p.app.abrir(Menu(p.app, tr("Estadísticas e historial deportivo"), ops))
+
     # ------------------------------------------------------------------ surf
     # ------------------------------------------------------------------ surf
     def surf(self, azar=_AZAR):
@@ -921,6 +964,8 @@ class Deportes(Subsistema):
                               ayuda=tr("Elige un deporte y trabaja técnica, resistencia o táctica. La práctica mejora tus resultados.")))
             ops.append(Opcion(tr("Consultar ligas y torneos deportivos"), self.menu_ligas,
                               ayuda=tr("Inscríbete en una liga, consulta tus puntos y juega las jornadas de los sábados.")))
+            ops.append(Opcion(tr("Consultar estadísticas deportivas"), self.menu_estadisticas_deportivas,
+                              ayuda=tr("Escucha el historial, los resultados y la progresión de cada disciplina.")))
         if l.id in SURF:
             ops.append(Opcion(tr("Alquilar una tabla de surf: {e}").format(e=euros(AJ.entero("tabla_precio"))), lambda: self.surf(),
                               ayuda=tr("Ola a ola: remar y ponerte de pie, girar o esperar. En verano y con levante hay más olas.")))

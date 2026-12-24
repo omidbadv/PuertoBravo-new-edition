@@ -213,3 +213,23 @@ def test_voley_y_esgrima_distinguen_preparacion_de_punto(robot):
     assert DP.MODOS_COLECTIVOS["voleibol"] == "ataque"
     assert DP.MODOS_COLECTIVOS["esgrima"] == "ataque"
     assert {"saque", "colocar", "finta"} <= DP.ACCIONES_PREPARACION
+
+
+
+def test_estadisticas_deportivas_exponen_historial_y_niveles(robot):
+    p = robot.nueva_partida()
+    dp = p.sis.deportes
+    p.j.stats["partidos_baloncesto"] = 2
+    p.j.stats["victorias_baloncesto"] = 1
+    p.j.stats["derrotas_baloncesto"] = 1
+    p.j.stats["puntos_favor_baloncesto"] = 8
+    p.j.stats["puntos_contra_baloncesto"] = 6
+    p.j.stats["historial_deporte_baloncesto"] = [
+        {"dia": 12, "marcador": [4, 2], "resultado": "gana", "modo": "ataque"}
+    ]
+    resumen = dp.resumen_deporte("baloncesto")
+    assert "2 partidos" in resumen
+    assert "8" in resumen and "6" in resumen
+    assert "12" in resumen
+    dp.menu_estadisticas_deportivas()
+    assert len(robot.app.pila[-1].opciones) == len(DP.COLECTIVOS)
