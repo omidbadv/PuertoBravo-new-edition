@@ -5,6 +5,7 @@ se conservan en archivos separados y se leen solo cuando una localidad las pide.
 """
 import math
 import os
+import re
 import unicodedata
 
 
@@ -118,6 +119,80 @@ _TIPOS = {
 }
 
 
+
+_PERFILES_URBANOS = (
+    ("compacta", 4, 4),
+    ("costera_ancha", 6, 3),
+    ("valle_lineal", 3, 6),
+    ("portuaria", 6, 4),
+    ("metropolitana", 6, 6),
+    ("riberenia", 5, 3),
+    ("industrial", 5, 5),
+    ("montanosa", 4, 6),
+    ("historica", 3, 4),
+    ("periferica", 5, 4),
+)
+
+
+def _perfil_geografia(ident, paso=90.0):
+    """Asigna una planta urbana reproducible y distinta a cada ciudad del paquete."""
+    coincidencia = re.fullmatch(r"ciudad_(\d{3})", str(ident or ""))
+    if not coincidencia:
+        return None
+    numero = int(coincidencia.group(1))
+    indice = numero - 1
+    perfil, bloques_x, bloques_y = _PERFILES_URBANOS[indice % len(_PERFILES_URBANOS)]
+    ciclo = indice // len(_PERFILES_URBANOS)
+    bloques_x = max(3, min(7, bloques_x + (ciclo + indice % 3) % 3 - 1))
+    bloques_y = max(3, min(7, bloques_y + (ciclo * 2 + indice % 4) % 3 - 1))
+    rotacion = (numero + ciclo * 3) % 4
+    if rotacion % 2:
+        bloques_x, bloques_y = bloques_y, bloques_x
+    return {
+        "perfil": perfil,
+        "semilla": numero,
+        "bloques_x": bloques_x,
+        "bloques_y": bloques_y,
+        "ancho": bloques_x * paso,
+        "alto": bloques_y * paso,
+        "rotacion": rotacion,
+        "espejo": numero % 2 == 0,
+        "fase": (numero * 0.618033988749895) % (2 * math.pi),
+        "escala_x": 0.94 + (numero * 29 % 13) / 100.0,
+        "escala_y": 0.94 + (numero * 31 % 13) / 100.0,
+        "sesgo_x": ((numero * 37 % 23) - 11) / 150.0,
+        "sesgo_y": ((numero * 53 % 19) - 9) / 150.0,
+        "onda_x": ((numero * 17 % 9) - 4) / 180.0,
+        "onda_y": ((numero * 23 % 9) - 4) / 180.0,
+    }
+
+
+def _transformar_coordenadas(x, y, ancho, alto, perfil):
+    """Deforma suavemente los puntos de interés para que las ciudades no compartan plano."""
+    u = float(x) / float(ancho)
+    v = float(y) / float(alto)
+    rotacion = perfil["rotacion"]
+    if rotacion == 1:
+        u, v = v, 1.0 - u
+    elif rotacion == 2:
+        u, v = 1.0 - u, 1.0 - v
+    elif rotacion == 3:
+        u, v = 1.0 - v, u
+    if perfil["espejo"]:
+        u = 1.0 - u
+    u0, v0 = u, v
+    fase = perfil["fase"]
+    u = (0.5 + (u0 - 0.5) * perfil["escala_x"]
+         + perfil["sesgo_x"] * (v0 - 0.5)
+         + perfil["onda_x"] * math.sin(2 * math.pi * v0 + fase))
+    v = (0.5 + (v0 - 0.5) * perfil["escala_y"]
+         + perfil["sesgo_y"] * (u0 - 0.5)
+         + perfil["onda_y"] * math.sin(2 * math.pi * u0 + fase * 0.73))
+    u = max(0.08, min(0.92, u))
+    v = max(0.08, min(0.92, v))
+    return round(u * perfil["ancho"], 2), round(v * perfil["alto"], 2)
+
+
 def adaptar_ciudad(datos):
     """Convierte una ciudad del paquete al formato de mapa que entiende Mundo."""
     from . import mundo
@@ -132,12 +207,15 @@ def adaptar_ciudad(datos):
     if not ident or not nombre or len(mapas) != 1 or not isinstance(mapas[0], dict):
         raise ValueError("La ciudad necesita id, nombre y exactamente un mapa.")
     original = mapas[0]
-    ancho = float(original.get("ancho", 0))
-    alto = float(original.get("alto", 0))
+    ancho_origen = float(original.get("ancho", 0))
+    alto_origen = float(original.get("alto", 0))
     paso, acera = mundo.B, mundo.ACERA
-    nx, ny = round(ancho / paso), round(alto / paso)
-    if nx < 2 or ny < 2 or abs(nx * paso - ancho) > 1 or abs(ny * paso - alto) > 1:
+    nx_origen, ny_origen = round(ancho_origen / paso), round(alto_origen / paso)
+    if nx_origen < 2 or ny_origen < 2 or abs(nx_origen * paso - ancho_origen) > 1 or abs(ny_origen * paso - alto_origen) > 1:
         raise ValueError("El tamaño del mapa no coincide con la cuadrícula del motor.")
+    geografia = _perfil_geografia(ident, paso)
+    nx = geografia["bloques_x"] if geografia else nx_origen
+    ny = geografia["bloques_y"] if geografia else ny_origen
     avenidas, calles, avenidas_fa, calles_fa, calles_extra, calles_extra_fa = _vias(original, nombre, nombre_fa, nx + 1)
     barrios = _rangos_barrios(_lista(original.get("barrios")), nx, ny, nombre, nombre_fa)
     mapa_id = _nombre(original.get("id"), ident)
@@ -156,8 +234,14 @@ def adaptar_ciudad(datos):
         ids.add(lugar_id)
         if lugar.get("mapa") not in (None, "", mapa_id):
             raise ValueError(f"El lugar {lugar_id} apunta a otro mapa.")
-        bx, ox = _posicion(lugar.pop("x", None), nx, paso, acera)
-        by, oy = _posicion(lugar.pop("y", None), ny, paso, acera)
+        x_origen = lugar.pop("x", None)
+        y_origen = lugar.pop("y", None)
+        if geografia:
+            x_origen, y_origen = _transformar_coordenadas(
+                x_origen, y_origen, ancho_origen, alto_origen, geografia
+            )
+        bx, ox = _posicion(x_origen, nx, paso, acera)
+        by, oy = _posicion(y_origen, ny, paso, acera)
         lugar.pop("mapa", None)
         tipo_origen = _nombre(lugar.get("tipo"))
         lugar["tipo_paquete"] = tipo_origen
@@ -175,11 +259,29 @@ def adaptar_ciudad(datos):
     eje = str(original.get("tren_eje", "")).strip().lower()
     eje = {"x": "V", "h": "H", "y": "H", "v": "V"}.get(eje, "")
     tren_n = original.get("tren_n", 0)
-    try:
-        tren_n = int(round(float(tren_n) / paso)) if float(tren_n) >= nx else int(tren_n)
-    except (TypeError, ValueError):
-        tren_n = 0
-    tren_max = ny - 1 if eje == "H" else nx - 1
+    if geografia:
+        estacion = next((l for l in lugares if l.get("tipo_paquete") == "estacion_tren"), None)
+        if estacion:
+            x_estacion = estacion["bloque"][0] * paso + acera + estacion["xy"][0]
+            y_estacion = estacion["bloque"][1] * paso + acera + estacion["xy"][1]
+            indice_h = max(0, min(ny, int(round(y_estacion / paso))))
+            indice_v = max(0, min(nx, int(round(x_estacion / paso))))
+            distancia_h = abs(y_estacion - indice_h * paso)
+            distancia_v = abs(x_estacion - indice_v * paso)
+            if abs(distancia_h - distancia_v) < 4:
+                eje = "H" if geografia["rotacion"] % 2 == 0 else "V"
+            else:
+                eje = "H" if distancia_h < distancia_v else "V"
+            tren_n = indice_h if eje == "H" else indice_v
+        else:
+            eje = ""
+            tren_n = 0
+    else:
+        try:
+            tren_n = int(round(float(tren_n) / paso)) if float(tren_n) >= nx else int(tren_n)
+        except (TypeError, ValueError):
+            tren_n = 0
+    tren_max = ny if eje == "H" else nx
     mapa = {
         "id": ident,
         "tipo": "ciudad",
@@ -200,6 +302,14 @@ def adaptar_ciudad(datos):
         "aparcados": False,
         "ciudad_paquete": True,
     }
+    if geografia:
+        mapa["geografia_paquete"] = {
+            "perfil": geografia["perfil"],
+            "semilla": geografia["semilla"],
+            "bloques_x": nx,
+            "bloques_y": ny,
+            "rotacion": geografia["rotacion"],
+        }
     if eje and 0 <= tren_n <= tren_max and any(l["tipo"] == "tren" for l in lugares):
         mapa["tren_eje"] = eje
         mapa["tren_n"] = tren_n
