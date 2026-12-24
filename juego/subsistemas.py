@@ -54,7 +54,7 @@ MODULOS = ("loteria", "presente_pausa", "ventanillas", "desarme", "votar", "bano
            "cesta_ropa", "casa_limpia", "puerta_sucio", "ventanilla_comida",      # la cesta de la ropa, limpiar la casa, ir con mala pinta y la comida desde el coche
            "fin_cita", "vida_en_casa", "prision_fuera",      # cómo acaba una cita, la vida en casa con los hijos y lo tuyo mientras estás en la cárcel
            "avisos_voz",      # hablar menos y decir antes lo que importa
-           "descarga_obra",      # descargar los materiales en tu obra con la X
+           "descarga_obra", "minijuegos.gestor",      # salón de minijuegos accesibles, cargado desde el paquete ZIP
            "aviso_pendientes", "fijar_filtro", "helicoptero_ataque", "cielo_ambiente", "nombres_gente", "gente_conocida",      # la calle, la policía y el cielo
            )
 
@@ -74,7 +74,19 @@ def registrar(cls):
 
 def clases():
     import importlib
-    for m in MODULOS:
+    import os
+    modulos = list(MODULOS)
+    if any(m.startswith("minijuegos.") for m in modulos):
+        from . import rutas
+        paquete = os.path.join(rutas.DATOS, "minijuegos_fuente.zip")
+        if os.path.isfile(paquete):
+            import juego
+            ruta_interna = paquete + "/juego"
+            if ruta_interna not in juego.__path__:
+                juego.__path__.append(ruta_interna)
+        else:
+            modulos = [m for m in modulos if not m.startswith("minijuegos.")]
+    for m in modulos:
         importlib.import_module("juego." + m)
     return list(_CLASES)
 
