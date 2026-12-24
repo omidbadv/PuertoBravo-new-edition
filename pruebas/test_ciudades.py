@@ -3,6 +3,7 @@
 import pytest
 
 from juego import ciudades, mundo
+from juego.entidades import Persona
 
 
 def ciudad_de_prueba():
@@ -35,7 +36,10 @@ def ciudad_de_prueba():
             {"id": ident + "_bus", "mapa": ident, "tipo": "estacion_bus", "nombre": "Terminal", "x": 260, "y": 200},
             {"id": ident + "_restaurante", "mapa": ident, "tipo": "restaurante", "nombre": "Restaurante", "nombre_fa": "رستوران", "x": 220, "y": 140},
         ],
-        "gente_ciudad": [{"id": ident + "_npc_001", "nombre": "Ana", "nombre_fa": "آنا", "oficio": "camarera", "oficio_fa": "پیشخدمت", "barrio": ident + "_b1"}],
+        "gente_ciudad": [
+            {"id": ident + "_npc_001", "nombre": "Ana", "nombre_fa": "آنا", "oficio": "camarera", "oficio_fa": "پیشخدمت", "edad": 28, "genero": "m", "caracter": "amable", "barrio": ident + "_b1"},
+            {"id": ident + "_npc_002", "nombre": "Luis", "nombre_fa": "لوئیس", "oficio": "taxista", "oficio_fa": "راننده تاکسی", "edad": 41, "genero": "h", "caracter": "hablador", "barrio": ident + "_b2"},
+        ],
         "misiones": [{"id": ident + "_m001", "mapa": ident, "titulo": "Visita el restaurante", "titulo_fa": "به رستوران سر بزن", "pasos": [{"tipo": "ir", "lugar": ident + "_restaurante", "texto": "Ve al restaurante", "texto_fa": "به رستوران برو"}]}],
     }
 
@@ -127,3 +131,15 @@ def test_se_aplican_los_nombres_persas_al_cargar():
         assert vida["misiones"][0]["pasos"][0]["texto"] == "به رستوران برو"
     finally:
         monkeypatch.undo()
+
+def test_los_peatones_reciben_perfiles_de_la_ciudad():
+    convertido = ciudades.adaptar_ciudad(ciudad_de_prueba())
+    mapa = mundo.Mundo(convertido["mapa"])
+    mapa.vida = convertido["vida"]
+    perfiles = [mapa.persona_ciudad(), mapa.persona_ciudad()]
+    assert {p["id"] for p in perfiles} == {"ciudad_prueba_npc_001", "ciudad_prueba_npc_002"}
+    peatón = Persona("civil", 0, 0, perfiles[0])
+    assert peatón.nombre == perfiles[0]["nombre"]
+    assert peatón.perfil_ciudad["id"] == perfiles[0]["id"]
+    assert peatón.oficio == perfiles[0]["oficio"]
+    assert peatón.edad == perfiles[0]["edad"]
