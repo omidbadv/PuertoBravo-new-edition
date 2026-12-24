@@ -159,7 +159,7 @@ def adaptar_ciudad(datos):
         tipo_origen = _nombre(lugar.get("tipo"))
         lugar["tipo_paquete"] = tipo_origen
         lugar["nombre_fa"] = _nombre(lugar.get("nombre_fa"), lugar.get("nombre", lugar_id))
-        lugar["desc_fa"] = _nombre(lugar.get("desc_fa"), lugar.get("descripcion_fa"), lugar["nombre_fa"])
+        lugar["desc_fa"] = _nombre(lugar.get("desc_fa") or lugar.get("descripcion_fa"), lugar["nombre_fa"])
         lugar["tipo"] = _TIPOS.get(tipo_origen, tipo_origen)
         lugar["bloque"] = [bx, by]
         lugar["xy"] = [ox, oy]
