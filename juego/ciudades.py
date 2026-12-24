@@ -182,6 +182,7 @@ def adaptar_ciudad(datos):
         "tipo": "ciudad",
         "nombre": nombre,
         "nombre_fa": _nombre(original.get("nombre_fa"), nombre_fa),
+        "solo_sin_conexion": bool(info.get("sin_conexion", True)),
         "trafico": 4,
         "peatones": 5,
         "avenidas": avenidas,
@@ -199,6 +200,7 @@ def adaptar_ciudad(datos):
         mapa["tren_n"] = tren_n
     vida = {
         "id": ident,
+        "solo_sin_conexion": bool(info.get("sin_conexion", True)),
         "gente_ciudad": _lista(datos.get("gente_ciudad")),
         "misiones": _lista(datos.get("misiones")),
     }
@@ -271,6 +273,7 @@ def adaptar_misiones(vida, mapa_id, ids_lugares):
         mision["pasos"] = pasos
         mision["lugar"] = paso_inicio["lugar"]
         mision["mapas"] = [mapa_id]
+        mision["solo_sin_conexion"] = bool((vida or {}).get("solo_sin_conexion", True))
         mision.setdefault("resumen", mision["titulo"])
         salida.append(mision)
     return salida
