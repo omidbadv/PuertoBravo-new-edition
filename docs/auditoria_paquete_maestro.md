@@ -80,6 +80,15 @@ No ejecutar estos instaladores ni copiar sus carpetas de mods al repositorio.
 7. Añadir pruebas de conversión, colisiones, referencias, carga diferida, descarga, navegación y accesibilidad por teclado/lector de pantalla.
 8. Validar con las pruebas rápidas y `pruebas/test_arquitectura.py`. No fusionar a `main`, publicar ni crear una versión de lanzamiento sin autorización.
 
-## Estado
+## Estado y cambios posteriores a la auditoría
 
-Esta auditoría es un documento de diagnóstico. No se han copiado archivos al juego, no se han ejecutado instaladores y no se ha modificado la rama principal.
+La auditoría sigue siendo el diagnóstico de referencia. En la rama de trabajo `integracion-ciudades-base` ya se añadieron:
+
+- `juego/ciudades.py`: conversión al esquema de `Mundo`, índice, carga de vida por ciudad, localización persa y adaptación de misiones.
+- Integración de los mapas ligeros en `mundo.cargar_datos()`; perfiles de peatones y misiones se activan al entrar en la localidad y se liberan al salir.
+- Aparcamientos generados solo para la ciudad activa.
+- `herramientas/preparar_ciudades.py`: prepara los 100 archivos de ciudad en `data/datos/ciudades`, sin tocar `data/mods`.
+- `pruebas/test_ciudades.py`: pruebas de geometría, coordenadas, construcción de `Mundo`, perfiles, misiones y localización persa.
+- Diseño técnico actualizado para reflejar el grafo de viajes real del motor.
+
+Todavía no se han generado ni incorporado los archivos `data/datos/ciudades` al repositorio: el conversor está preparado, pero necesita ejecutarse con el ZIP fuente en una copia local del proyecto. Tampoco se han ejecutado las pruebas ni los instaladores. La rama `main` no se ha modificado y no se ha publicado ninguna versión.
