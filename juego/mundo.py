@@ -601,6 +601,16 @@ def cargar_datos(con_mods=True, traducir=True):
                     d["mapas"].append(_leer_json(os.path.join(carpeta_mapas, nombre)))
                 except (OSError, ValueError) as e:
                     d["errores_mods"].append(f"{nombre}: {e}")
+    from . import ciudades
+    mapas_ciudad, errores_ciudad = ciudades.cargar_mapas()
+    ids_mapas = {c.get("id") for c in d["mapas"] if isinstance(c, dict)}
+    for mapa_ciudad in mapas_ciudad:
+        if mapa_ciudad.get("id") in ids_mapas:
+            d["errores_mods"].append(f"Ciudad {mapa_ciudad.get('id')}: el identificador ya pertenece a otra localidad.")
+            continue
+        d["mapas"].append(mapa_ciudad)
+        ids_mapas.add(mapa_ciudad.get("id"))
+    d["errores_mods"].extend(errores_ciudad)
     # Los lugares marcados «solo_sin_conexion» (los negocios nuevos de la 1.8.6, issue 135): fuera de la huella del mundo,
     # que no cambia para los servidores de la 1.8.5, y de lo que se manda al servidor
     _fuera += [str(l["id"]) for c in d["mapas"] if isinstance(c, dict) for l in c.get("lugares", [])
@@ -1185,7 +1195,9 @@ class Mundo:
         self._tender_vias()
         self._tender_tren(c)
         self.casetes = [self.punto_libre(x, y) for x, y in c.get("casetes", [])]
-        self.aparcados = self._generar_aparcados() if c.get("aparcados", True) else []
+        self.ciudad_paquete = bool(c.get("ciudad_paquete"))
+        self.aparcados_diferidos = c.get("aparcados") is False
+        self.aparcados = self._generar_aparcados() if not self.aparcados_diferidos else []
 
     def _separar(self, l):
         """Dos lugares no pueden estar en el mismo punto: Intro solo abriría uno de los dos (pasaba con lugares que un
@@ -1527,6 +1539,18 @@ class Mundo:
         return (int((t + getattr(self, "desfase_luces", 0.0)) // 14) + i + j) % 2 == 0
 
     # --------------------------------------------------------------- aparcados
+    def activar(self):
+        """Prepara los aparcamientos de una localidad que se dejó ligera al arrancar."""
+        if self.aparcados_diferidos:
+            self.aparcados = self._generar_aparcados()
+            self.aparcados_diferidos = False
+
+    def desactivar(self):
+        """Libera los aparcamientos de una localidad ampliada al salir de ella."""
+        if self.ciudad_paquete and not self.aparcados_diferidos:
+            self.aparcados = []
+            self.aparcados_diferidos = True
+
     def _generar_aparcados(self):
         rng = random.Random(1234)
         plazas = []
