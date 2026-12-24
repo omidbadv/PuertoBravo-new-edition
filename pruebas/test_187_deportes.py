@@ -110,3 +110,39 @@ def test_nuevos_deportes_colectivos_y_partido_completo(robot):
     _elegir_todo(robot)
     assert p.j.stats["partidos_baloncesto"] == antes + 1
     assert "Final de baloncesto" in robot.dicho()
+
+
+def test_catalogo_ampliado_deportes_en_los_lugares(robot):
+    p = robot.nueva_partida()
+    dp = p.sis.deportes
+    club = [o.texto for o in dp.opciones_lugar(p.lugares["club_deportivo_pb"])]
+    assert {
+        "Jugar al fútbol sala", "Jugar al rugby", "Jugar al béisbol", "Jugar al hockey",
+        "Jugar al pádel", "Jugar al baloncesto", "Jugar al voleibol",
+    } <= set(club)
+    gimnasio = [o.texto for o in dp.opciones_lugar(p.lugares["sl_gimnasio"])]
+    assert {"Jugar al tenis de mesa", "Jugar al squash", "Practicar esgrima"} <= set(gimnasio)
+    assert "galeria_tiro_puesto" in DP.COLECTIVOS["tiro_arco"]["lugares"]
+
+
+def test_entrenamiento_mejora_habilidad_y_usa_el_tiempo(robot):
+    p = robot.nueva_partida()
+    dp = p.sis.deportes
+    p.j.dinero = 1000
+    antes = dp.habilidad("baloncesto")
+    texto = dp.entrenar("baloncesto", "tecnica")
+    assert "baloncesto" in texto
+    assert dp.habilidad("baloncesto") > antes
+    assert p.j.stats["entrenamientos_deportivos"] == 1
+
+
+def test_liga_colectiva_guarda_la_jornada(robot):
+    p = robot.nueva_partida()
+    dp = p.sis.deportes
+    p.j.dinero = 1000
+    assert "inscrito" in dp.apuntarse_liga_colectiva("rugby")
+    dp.partido_colectivo("rugby", liga=True, azar=random.Random(17))
+    _elegir_todo(robot)
+    pref = dp._prefijo_liga("rugby")
+    assert p.j.stats[pref + "jugados"] == 1
+    assert p.j.stats[pref + "ultimo"] == p.dia

@@ -31,6 +31,9 @@ AJ = Ajustes("deportes", {
     "paseo_animo": 8, "paseo_horas": 2, "forma_caballo_baja": 4, "xp_resistencia": 25,
     "colectivas_jugadas": 5, "colectivas_animo": 6, "colectivas_horas": 1,
     "colectivas_rival_pct": 45, "colectivas_practica": 1.5,
+    "colectivas_inscripcion": 30, "colectivas_premio": 300, "colectivas_partidos_min": 3,
+    "colectivas_partido_mejora": 2, "entreno_precio": 25, "entreno_horas": 1,
+    "entreno_tecnica": 5, "entreno_resistencia": 4, "entreno_tactica": 3,
 }, {
     "jugadas": [tr("Te llega el balón en el centro del campo; un rival viene a por ti."), tr("Robas un balón cerca de tu área."),
                 tr("Te la ponen al hueco, cerca de la frontal."), tr("Un córner a tu favor: el balón cae a tu zona."),
@@ -46,6 +49,9 @@ AJ = Ajustes("deportes", {
     "frases_acierto_colectivo": [tr("¡Buena jugada! Sumas {puntos} al marcador."), tr("¡Punto para ti! Añades {puntos} al marcador.")],
     "frases_fallo_colectivo": [tr("La jugada no sale; el rival recupera la iniciativa."), tr("Se te escapa por poco. Toca defender.")],
     "frases_final_colectivo": [tr("Final de {deporte}: {a} a {b}. {como}")],
+    "frases_entreno": [tr("Entrenas {deporte} con enfoque en {enfoque}. Tu nivel pasa de {antes} a {despues} sobre 100.")],
+    "frases_liga_ganada": [tr("¡Campeonato ganado en {deporte}! La liga te entrega {premio} para celebrarlo.")],
+    "frases_liga_fin": [tr("Termina la liga de {deporte}: has jugado {j} partidos y sumado {p} puntos. La próxima temporada habrá otra oportunidad.")],
     "frases_gol": [tr("¡Gol! La clavas por la escuadra."), tr("¡Gol! Raso y por bajo de las piernas del portero.")],
     "frases_fallo": [tr("Se te va alta."), tr("El portero la para sin problemas.")],
     "frases_pase_bien": [tr("Buen pase: tu compañero la mete. ¡Gol!"), tr("Pase al hueco perfecto, y gol de tu equipo.")],
@@ -64,7 +70,9 @@ AJ = Ajustes("deportes", {
                      tr("{n} galopa por el camino del coto y tú te agarras riendo.")],
     "frases_caballo_descuidado": [tr("{n} está desatendido: ha perdido forma. Llévale a pasear."),],
     "frases_caballo_impago": [tr("No te llega para la cuadra de {n}: lo cuidan unos días a cuenta, pero se resiente."),],
-}, cero=("liga_premio", "forma_caballo_baja", "cuadra_dia", "colectivas_animo", "colectivas_horas", "colectivas_rival_pct", "colectivas_practica"))
+}, cero=("liga_premio", "forma_caballo_baja", "cuadra_dia", "colectivas_animo", "colectivas_horas", "colectivas_rival_pct", "colectivas_practica",
+        "colectivas_inscripcion", "colectivas_premio", "colectivas_partido_mejora", "entreno_precio", "entreno_horas",
+        "entreno_tecnica", "entreno_resistencia", "entreno_tactica"))
 
 _AZAR = random.Random()                                         # sus tiradas no tocan el azar del resto del juego
 FUTBOL = ("club_deportivo_pb", "sl_gimnasio")
@@ -111,6 +119,93 @@ COLECTIVOS = {
             (tr("Enviar el volante al fondo"), "fondo", 10, 1, tr("Obliga al rival a retroceder.")),
             (tr("Hacer una dejada"), "dejada", 5, 1, tr("Deja el volante cerca de la red.")),
             (tr("Rematar"), "remate", -10, 1, tr("Un golpe rápido y difícil de devolver."))),
+    },
+    "futbol_sala": {
+        "nombre": tr("fútbol sala"), "texto": tr("Jugar al fútbol sala"),
+        "lugares": FUTBOL, "jugadas": "jugadas_futbol_sala", "puntos_rival": 1,
+        "ayuda": tr("Partido rápido en pista cubierta: pared, pase al hueco, regate o disparo."),
+        "acciones": (
+            (tr("Hacer una pared"), "pared", 12, 1, tr("Pasa y desmárcate para recibir de nuevo.")),
+            (tr("Pase al segundo palo"), "pase", 8, 1, tr("Busca al compañero que entra por el lado contrario.")),
+            (tr("Regate corto"), "regate", 0, 1, tr("Protege el balón y supera al defensor.")),
+            (tr("Chutar con el empeine"), "tiro", -8, 1, tr("Disparo rápido a portería."))),
+    },
+    "rugby": {
+        "nombre": tr("rugby"), "texto": tr("Jugar al rugby"),
+        "lugares": ("club_deportivo_pb",), "jugadas": "jugadas_rugby", "puntos_rival": 5,
+        "ayuda": tr("Partido breve de rugby: avanzar, pasar hacia atrás, buscar el ensayo o patear a palos."),
+        "acciones": (
+            (tr("Avanzar con el balón"), "avance", 4, 0, tr("Gana terreno y busca un hueco en la defensa.")),
+            (tr("Pasar hacia atrás"), "pase", 12, 0, tr("El pase a un compañero mantiene vivo el ataque.")),
+            (tr("Buscar el ensayo"), "ensayo", -8, 5, tr("Cruza la línea de ensayo con el balón controlado.")),
+            (tr("Patear a palos"), "patada", -12, 3, tr("Intenta sumar puntos con una patada colocada."))),
+    },
+    "beisbol": {
+        "nombre": tr("béisbol"), "texto": tr("Jugar al béisbol"),
+        "lugares": ("club_deportivo_pb",), "jugadas": "jugadas_beisbol", "puntos_rival": 1,
+        "ayuda": tr("Turnos de bateo: espera el lanzamiento, toca la bola o intenta un batazo largo para avanzar bases."),
+        "acciones": (
+            (tr("Bateo de contacto"), "contacto", 12, 1, tr("Busca un golpe seguro para poner la bola en juego.")),
+            (tr("Batazo potente"), "potencia", -10, 2, tr("Intenta mandar la bola lejos y ganar más bases.")),
+            (tr("Toque de sacrificio"), "toque", 6, 0, tr("Ayuda a que el corredor avance."))),
+    },
+    "hockey": {
+        "nombre": tr("hockey"), "texto": tr("Jugar al hockey"),
+        "lugares": ("club_deportivo_pb",), "jugadas": "jugadas_hockey", "puntos_rival": 1,
+        "ayuda": tr("Partido de hockey: controla el disco, combina con tu equipo, tira o tapa el contraataque."),
+        "acciones": (
+            (tr("Conducir el disco"), "conducir", 5, 0, tr("Protege el disco mientras buscas espacio.")),
+            (tr("Pasar a la banda"), "pase", 12, 0, tr("Abre el campo y cambia el lado del ataque.")),
+            (tr("Tirar a portería"), "tiro", -8, 1, tr("Busca un hueco entre el portero y la defensa.")),
+            (tr("Presionar al rival"), "presion", 2, 0, tr("Intenta recuperar el disco antes del tiro."))),
+    },
+    "tenis_mesa": {
+        "nombre": tr("tenis de mesa"), "texto": tr("Jugar al tenis de mesa"),
+        "lugares": ("sl_gimnasio", "club_deportivo_pb"), "jugadas": "jugadas_tenis_mesa", "puntos_rival": 1,
+        "ayuda": tr("Rally de tenis de mesa: alterna golpes de derecha, revés, cortados y remates."),
+        "acciones": (
+            (tr("Golpe de derecha"), "derecha", 6, 1, tr("Un golpe estable para mantener el intercambio.")),
+            (tr("Revés cruzado"), "reves", 10, 1, tr("Cambia el ángulo y desplaza al rival.")),
+            (tr("Dejar la pelota corta"), "corto", 2, 1, tr("Obliga al rival a acercarse a la mesa.")),
+            (tr("Rematar"), "remate", -12, 1, tr("Aprovecha una pelota alta para cerrar el punto."))),
+    },
+    "squash": {
+        "nombre": tr("squash"), "texto": tr("Jugar al squash"),
+        "lugares": ("sl_gimnasio",), "jugadas": "jugadas_squash", "puntos_rival": 1,
+        "ayuda": tr("Intercambio rápido contra la pared: juega paralelo, cruza, deja corta o lanza un globo."),
+        "acciones": (
+            (tr("Golpe paralelo"), "paralelo", 8, 1, tr("Mantén la pelota pegada a la pared lateral.")),
+            (tr("Cruzar la pista"), "cruzado", 5, 1, tr("Manda la pelota al lado opuesto.")),
+            (tr("Dejada corta"), "dejada", -2, 1, tr("Busca que la pelota muera cerca de la pared frontal.")),
+            (tr("Globo defensivo"), "globo", 12, 1, tr("Gana tiempo y recupera la posición."))),
+    },
+    "padel": {
+        "nombre": tr("pádel"), "texto": tr("Jugar al pádel"),
+        "lugares": ("club_deportivo_pb", "pistas_playa"), "jugadas": "jugadas_padel", "puntos_rival": 1,
+        "ayuda": tr("Partido de pádel por puntos: globo, bandeja, volea y remate con las paredes en juego."),
+        "acciones": (
+            (tr("Jugar un globo"), "globo", 9, 1, tr("Supera a la pareja rival con una pelota alta.")),
+            (tr("Hacer una bandeja"), "bandeja", 5, 1, tr("Mantén la red con un golpe controlado.")),
+            (tr("Volea cerca de la red"), "volea", -3, 1, tr("Cierra el punto antes de que la bola rebote.")),
+            (tr("Rematar por tres"), "remate", -12, 1, tr("Busca un remate ganador."))),
+    },
+    "esgrima": {
+        "nombre": tr("esgrima"), "texto": tr("Practicar esgrima"),
+        "lugares": ("sl_gimnasio",), "jugadas": "jugadas_esgrima", "puntos_rival": 1,
+        "ayuda": tr("Asaltos de esgrima: mide la distancia, amaga, ataca o para y responde."),
+        "acciones": (
+            (tr("Ataque directo"), "ataque", -3, 1, tr("Entra con rapidez cuando se abra la línea.")),
+            (tr("Hacer una finta"), "finta", 10, 1, tr("Provoca una reacción y cambia el objetivo.")),
+            (tr("Parar y responder"), "respuesta", 7, 1, tr("Defiende primero y toca en la respuesta."))),
+    },
+    "tiro_arco": {
+        "nombre": tr("tiro con arco"), "texto": tr("Practicar tiro con arco"),
+        "lugares": ("galeria_tiro_puesto",), "jugadas": "jugadas_tiro_arco", "puntos_rival": 8,
+        "ayuda": tr("Ronda de tiro con arco: escucha la distancia, elige la tensión y busca el centro de la diana."),
+        "acciones": (
+            (tr("Disparo de precisión"), "precision", 8, 10, tr("Suelta la cuerda con calma y busca el centro.")),
+            (tr("Disparo rápido"), "rapido", -4, 8, tr("Gana tiempo, pero puede abrirse el grupo.")),
+            (tr("Compensar el viento"), "viento", 12, 9, tr("Ajusta el tiro antes de soltar la cuerda."))),
     },
 }
 
@@ -234,24 +329,172 @@ class Deportes(Subsistema):
         return sabado and 9 <= int(p.reloj // 60) % 24 < 14
 
     # ------------------------------------------------------- deportes colectivos
-    def partido_colectivo(self, deporte, azar=_AZAR):
-        """Abre un partido corto de baloncesto, voleibol, balonmano o bádminton."""
+    def habilidad(self, deporte):
+        """Nivel de práctica de cada disciplina, de cero a cien."""
+        try:
+            return max(0, min(100, int(self.p.j.stats.get("habilidad_deporte_" + deporte, 0))))
+        except (TypeError, ValueError):
+            return 0
+
+    def _subir_habilidad(self, deporte, cantidad):
+        antes = self.habilidad(deporte)
+        despues = min(100, antes + max(0, int(cantidad)))
+        self.p.j.stats["habilidad_deporte_" + deporte] = despues
+        return antes, despues
+
+    def entrenar(self, deporte, enfoque="tecnica"):
+        """Entrena una disciplina y guarda la mejora en las estadísticas de la partida."""
+        if not self.activo() or deporte not in COLECTIVOS:
+            return ""
+        if enfoque not in ("tecnica", "resistencia", "tactica"):
+            return ""
+        antes = self.habilidad(deporte)
+        if antes >= 100:
+            return tr("Ya tienes el nivel máximo en {deporte}.").format(deporte=COLECTIVOS[deporte]["nombre"])
+        if not self.p.pagar(AJ.entero("entreno_precio")):
+            return ""
+        _, despues = self._subir_habilidad(deporte, AJ.entero("entreno_" + enfoque))
+        self.p.j.stats["entrenamientos_deportivos"] = int(self.p.j.stats.get("entrenamientos_deportivos", 0)) + 1
+        self._ganar(2, AJ.entero("entreno_horas"))
+        self.p.son("aplausos", cat="interfaz", vol=0.35)
+        nombres = {"tecnica": tr("técnica"), "resistencia": tr("resistencia"), "tactica": tr("táctica")}
+        return AJ.frase("frases_entreno", deporte=COLECTIVOS[deporte]["nombre"],
+                        enfoque=nombres[enfoque], antes=antes, despues=despues)
+
+    def menu_entrenamiento(self):
+        p = self.p
+        ops = [
+            Opcion(datos["texto"], lambda deporte=deporte: self.menu_entrenamiento_enfoque(deporte),
+                   ayuda=tr("Nivel actual: {n} de 100. Puedes entrenar técnica, resistencia o táctica.")
+                   .format(n=self.habilidad(deporte)))
+            for deporte, datos in COLECTIVOS.items()
+        ]
+        p.app.abrir(Menu(p.app, tr("Elige qué deporte quieres entrenar"), ops))
+
+    def menu_entrenamiento_enfoque(self, deporte):
+        p = self.p
+        m = None
+
+        def hacer(enfoque):
+            def accion():
+                p.app.cerrar(m)
+                texto = self.entrenar(deporte, enfoque)
+                if texto:
+                    p.app.decir(texto, True)
+            return accion
+
+        opciones = [
+            Opcion(tr("Entrenar técnica"), hacer("tecnica"),
+                   ayuda=tr("Mejora la ejecución de los movimientos y la precisión.")),
+            Opcion(tr("Entrenar resistencia"), hacer("resistencia"),
+                   ayuda=tr("Mejora la regularidad durante todo el partido.")),
+            Opcion(tr("Entrenar táctica"), hacer("tactica"),
+                   ayuda=tr("Ayuda a elegir mejor la acción en cada jugada.")),
+        ]
+        m = Menu(p.app, tr("Entrenamiento de {deporte}. Nivel {n} de 100.")
+                 .format(deporte=COLECTIVOS[deporte]["nombre"], n=self.habilidad(deporte)), opciones)
+        p.app.abrir(m)
+
+    def _prefijo_liga(self, deporte):
+        return "liga_deporte_" + deporte + "_"
+
+    def liga_colectiva_activa(self, deporte):
+        return bool(self.p.j.stats.get(self._prefijo_liga(deporte) + "activa", False))
+
+    def liga_colectiva_txt(self, deporte):
+        pref = self._prefijo_liga(deporte)
+        if not self.liga_colectiva_activa(deporte):
+            return tr("No estás inscrito en la liga de {deporte}.").format(deporte=COLECTIVOS[deporte]["nombre"])
+        return (
+            tr("Liga de {deporte}: {j} partidos, {p} puntos. Los encuentros son los sábados por la tarde.")
+            .format(deporte=COLECTIVOS[deporte]["nombre"],
+                    j=int(self.p.j.stats.get(pref + "jugados", 0)),
+                    p=int(self.p.j.stats.get(pref + "puntos", 0)))
+        )
+
+    def apuntarse_liga_colectiva(self, deporte):
+        if not self.activo() or deporte not in COLECTIVOS:
+            return ""
+        if self.liga_colectiva_activa(deporte):
+            return self.liga_colectiva_txt(deporte)
+        p = self.p
+        if not p.pagar(AJ.entero("colectivas_inscripcion")):
+            return ""
+        pref = self._prefijo_liga(deporte)
+        p.j.stats[pref + "activa"] = True
+        p.j.stats[pref + "puntos"] = 0
+        p.j.stats[pref + "jugados"] = 0
+        p.j.stats[pref + "victorias"] = 0
+        p.j.stats[pref + "ultimo"] = -1
+        p.j.stats[pref + "estacion"] = ocio.estacion(p)[0]
+        return (
+            tr("Te has inscrito en la liga de {deporte}. Hay jornada los sábados de 14 a 20.")
+            .format(deporte=COLECTIVOS[deporte]["nombre"])
+        )
+
+    def hay_partido_liga_colectiva(self, deporte):
+        if not self.liga_colectiva_activa(deporte):
+            return False
+        pref = self._prefijo_liga(deporte)
+        if int(self.p.j.stats.get(pref + "ultimo", -1)) == self.p.dia:
+            return False
+        try:
+            sabado = dia_semana(self.p) == 5
+        except (AttributeError, TypeError, ValueError):
+            sabado = False
+        hora = int(self.p.reloj // 60) % 24
+        return sabado and 14 <= hora < 20
+
+    def menu_ligas(self):
+        p = self.p
+        ops = [
+            Opcion(lambda deporte=deporte: self.liga_colectiva_txt(deporte),
+                   lambda deporte=deporte: self.menu_liga_deporte(deporte),
+                   ayuda=tr("Inscripción, clasificación y jornadas de {deporte}.").format(deporte=datos["nombre"]))
+            for deporte, datos in COLECTIVOS.items()
+        ]
+        p.app.abrir(Menu(p.app, tr("Ligas y torneos deportivos"), ops))
+
+    def menu_liga_deporte(self, deporte):
+        p = self.p
+        m = None
+        ops = []
+        if not self.liga_colectiva_activa(deporte):
+            def inscribir():
+                p.app.cerrar(m)
+                texto = self.apuntarse_liga_colectiva(deporte)
+                if texto:
+                    p.app.decir(texto, True)
+            ops.append(Opcion(tr("Inscribirte en la liga: {e}").format(e=euros(AJ.entero("colectivas_inscripcion"))),
+                              inscribir, ayuda=tr("Juegas una jornada los sábados. Los puntos se acumulan durante la estación.")))
+        else:
+            ops.append(Opcion(self.liga_colectiva_txt(deporte),
+                              lambda: p.app.decir(self.liga_colectiva_txt(deporte), True)))
+            if self.hay_partido_liga_colectiva(deporte):
+                ops.append(Opcion(tr("Jugar la jornada de liga"), lambda: self.partido_colectivo(deporte, liga=True),
+                                  ayuda=tr("Esta jornada cuenta para la clasificación de temporada.")))
+        ops.append(Opcion(tr("Volver"), lambda: p.app.cerrar(m)))
+        m = Menu(p.app, tr("Competición de {deporte}").format(deporte=COLECTIVOS[deporte]["nombre"]), ops)
+        p.app.abrir(m)
+
+    def partido_colectivo(self, deporte, liga=False, azar=_AZAR):
+        """Juega un partido por turnos en una disciplina colectiva o individual."""
         if not self.activo() or deporte not in COLECTIVOS:
             return
         datos = COLECTIVOS[deporte]
         jugadas = list(AJ.lista(datos["jugadas"]))
         azar.shuffle(jugadas)
         jugadas = jugadas[:max(1, AJ.entero("colectivas_jugadas"))]
-        self._jugada_colectiva(deporte, jugadas, [0, 0], azar)
+        self._jugada_colectiva(deporte, jugadas, [0, 0], azar, liga)
 
-    def _jugada_colectiva(self, deporte, jugadas, marcador, azar):
+    def _jugada_colectiva(self, deporte, jugadas, marcador, azar, liga=False):
         p = self.p
         datos = COLECTIVOS[deporte]
         if not jugadas:
-            return self._fin_partido_colectivo(deporte, marcador)
+            return self._fin_partido_colectivo(deporte, marcador, liga)
         partidos = int(p.j.stats.get("partidos_" + deporte, 0))
         practica = min(15.0, partidos * float(AJ("colectivas_practica")))
-        base = 47.0 + (self.forma() - 50.0) * 0.55 + practica
+        base = 47.0 + (self.forma() - 50.0) * 0.55 + practica + self.habilidad(deporte) * 0.25
 
         def elegir(ajuste, puntos):
             def accion():
@@ -267,7 +510,7 @@ class Deportes(Subsistema):
                     p.app.decir(AJ.frase("frases_fallo_colectivo"), True)
                 if azar.random() * 100 < AJ.entero("colectivas_rival_pct"):
                     marcador[1] += datos["puntos_rival"]
-                self._jugada_colectiva(deporte, jugadas[1:], marcador, azar)
+                self._jugada_colectiva(deporte, jugadas[1:], marcador, azar, liga)
             return accion
 
         opciones = [Opcion(texto, elegir(ajuste, puntos), ayuda=ayuda)
@@ -275,7 +518,7 @@ class Deportes(Subsistema):
         m = Menu(p.app, jugadas[0], opciones, escapable=False)
         p.app.abrir(m)
 
-    def _fin_partido_colectivo(self, deporte, marcador):
+    def _fin_partido_colectivo(self, deporte, marcador, liga=False):
         p = self.p
         a, b = marcador
         como = tr("Ganas.") if a > b else tr("Empatas.") if a == b else tr("Pierdes.")
@@ -284,11 +527,24 @@ class Deportes(Subsistema):
         if a > b:
             victorias = "victorias_" + deporte
             p.j.stats[victorias] = int(p.j.stats.get(victorias, 0)) + 1
+        self._subir_habilidad(deporte, AJ.entero("colectivas_partido_mejora"))
         animo = AJ.entero("colectivas_animo") if a >= b else AJ.entero("colectivas_animo") // 3
         self._ganar(animo, AJ.entero("colectivas_horas"))
         p.son("silbato_arbitro", cat="interfaz", vol=0.5)
-        p.app.decir(AJ.frase("frases_final_colectivo", deporte=COLECTIVOS[deporte]["nombre"], a=a, b=b, como=como), True)
+        p.app.decir(AJ.frase("frases_final_colectivo", deporte=COLECTIVOS[deporte]["nombre"],
+                             a=a, b=b, como=como), True)
+        if liga:
+            pref = self._prefijo_liga(deporte)
+            if self.liga_colectiva_activa(deporte) and int(p.j.stats.get(pref + "ultimo", -1)) != p.dia:
+                puntos = 3 if a > b else 1 if a == b else 0
+                p.j.stats[pref + "jugados"] = int(p.j.stats.get(pref + "jugados", 0)) + 1
+                p.j.stats[pref + "puntos"] = int(p.j.stats.get(pref + "puntos", 0)) + puntos
+                p.j.stats[pref + "victorias"] = int(p.j.stats.get(pref + "victorias", 0)) + int(a > b)
+                p.j.stats[pref + "ultimo"] = p.dia
+                p.app.decir(tr("Jornada de liga: sumas {p} puntos. {total} en la clasificación.")
+                            .format(p=puntos, total=int(p.j.stats[pref + "puntos"])), True)
 
+    # ------------------------------------------------------------------ surf
     # ------------------------------------------------------------------ surf
     def surf(self, azar=_AZAR):
         p = self.p
@@ -375,6 +631,27 @@ class Deportes(Subsistema):
             elif jugados:
                 p.decir(AJ.frase("frases_liga_fin", p=puntos))
             st.liga = {"puntos": 0, "jugados": 0, "ultimo": -1, "estacion": ocio.estacion(p, dia)[0]}
+        estacion_actual = ocio.estacion(p, dia)[0]
+        for deporte in COLECTIVOS:
+            pref = self._prefijo_liga(deporte)
+            if not self.liga_colectiva_activa(deporte) or p.j.stats.get(pref + "estacion") == estacion_actual:
+                continue
+            jugados = int(p.j.stats.get(pref + "jugados", 0))
+            puntos = int(p.j.stats.get(pref + "puntos", 0))
+            if jugados >= AJ.entero("colectivas_partidos_min") and puntos >= 2 * jugados:
+                premio = AJ.entero("colectivas_premio")
+                if premio:
+                    contenido.ingreso(p, "deportes", premio)
+                    p.j.banco += premio
+                    p.son("aplausos", cat="interfaz")
+                    p.decir(AJ.frase("frases_liga_ganada", deporte=COLECTIVOS[deporte]["nombre"], premio=euros(premio)))
+            elif jugados:
+                p.decir(AJ.frase("frases_liga_fin", deporte=COLECTIVOS[deporte]["nombre"], j=jugados, p=puntos))
+            p.j.stats[pref + "puntos"] = 0
+            p.j.stats[pref + "jugados"] = 0
+            p.j.stats[pref + "victorias"] = 0
+            p.j.stats[pref + "ultimo"] = -1
+            p.j.stats[pref + "estacion"] = estacion_actual
         c = st.caballo
         if not c:
             return
@@ -414,6 +691,11 @@ class Deportes(Subsistema):
         for deporte, datos in COLECTIVOS.items():
             if l.id in datos["lugares"]:
                 ops.append(Opcion(datos["texto"], lambda deporte=deporte: self.partido_colectivo(deporte), ayuda=datos["ayuda"]))
+        if l.id in FUTBOL:
+            ops.append(Opcion(tr("Entrenar una disciplina deportiva"), self.menu_entrenamiento,
+                              ayuda=tr("Elige un deporte y trabaja técnica, resistencia o táctica. La práctica mejora tus resultados.")))
+            ops.append(Opcion(tr("Consultar ligas y torneos deportivos"), self.menu_ligas,
+                              ayuda=tr("Inscríbete en una liga, consulta tus puntos y juega las jornadas de los sábados.")))
         if l.id in SURF:
             ops.append(Opcion(tr("Alquilar una tabla de surf: {e}").format(e=euros(AJ.entero("tabla_precio"))), lambda: self.surf(),
                               ayuda=tr("Ola a ola: remar y ponerte de pie, girar o esperar. En verano y con levante hay más olas.")))
@@ -432,6 +714,6 @@ class Deportes(Subsistema):
 
 def opciones(si_no):
     return [si_no("deportes", tr("Deportes que juegas tú"),
-                  tr("Con sí, que es lo de serie, juegas al fútbol, baloncesto, voleibol, balonmano y bádminton en las instalaciones deportivas; en las playas con chiringuito alquilas "
-                     "una tabla de surf; y en el hipódromo das clases de equitación y compras tu caballo, que montas por el campo y cuidas cada día. Todo sube tu forma "
-                     "y tu ánimo. Con no, no salen."))]
+                  tr("Con sí, que es lo de serie, juegas al fútbol, fútbol sala, baloncesto, voleibol, balonmano, rugby, béisbol, hockey, tenis de mesa, squash, pádel, bádminton y esgrima; "
+                     "practicas tiro con arco en la galería; entrenas técnica, resistencia y táctica; te apuntas a ligas de temporada; surfeas en las playas; y das clases de "
+                     "equitación, compras un caballo y lo cuidas. Todo sube tu forma, tu ánimo y tus habilidades. Con no, no salen."))]

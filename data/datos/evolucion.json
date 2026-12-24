@@ -15248,6 +15248,69 @@
       ],
       "frases_final_colectivo": [
         "Final de {deporte}: {a} a {b}. {como}"
+      ],
+      "colectivas_inscripcion": 30,
+      "colectivas_premio": 300,
+      "colectivas_partidos_min": 3,
+      "colectivas_partido_mejora": 2,
+      "entreno_precio": 25,
+      "entreno_horas": 1,
+      "entreno_tecnica": 5,
+      "entreno_resistencia": 4,
+      "entreno_tactica": 3,
+      "jugadas_futbol_sala": [
+        "Recibes en una pista pequeña y un rival te encierra junto a la banda.",
+        "Un compañero se desmarca a tu espalda.",
+        "La defensa deja un hueco frente al área.",
+        "El portero sale a tapar el primer palo."
+      ],
+      "jugadas_rugby": [
+        "Tu equipo está cerca de la línea de ensayo.",
+        "Un defensor sale a por ti y el apoyo llega por la derecha.",
+        "Hay espacio para patear a palos.",
+        "El rival se ha cerrado y puedes cambiar el sentido del ataque."
+      ],
+      "jugadas_beisbol": [
+        "El lanzador se prepara y el público guarda silencio.",
+        "La bola viene rápida por el centro.",
+        "Hay un corredor en primera base.",
+        "El lanzamiento viene alto y puedes esperar o batear."
+      ],
+      "jugadas_hockey": [
+        "El disco queda junto a la banda.",
+        "Un compañero entra libre por el centro.",
+        "El portero tapa el primer palo.",
+        "El rival inicia una salida rápida."
+      ],
+      "jugadas_tenis_mesa": [
+        "La pelota bota corta cerca de la red.",
+        "El rival manda un golpe rápido hacia tu revés.",
+        "La pelota llega alta y ofrece ocasión de remate.",
+        "El intercambio va de lado a lado de la mesa."
+      ],
+      "jugadas_squash": [
+        "La pelota vuelve de la pared frontal hacia tu derecha.",
+        "Tu rival se queda cerca de la línea de saque.",
+        "La pelota rebota muy cerca del suelo.",
+        "Tienes tiempo para recuperar el centro de la pista."
+      ],
+      "jugadas_padel": [
+        "La pareja rival sube a la red.",
+        "La pelota rebota en el cristal del fondo.",
+        "Tu compañero cubre el centro y te deja la banda.",
+        "La bola queda alta junto a la red."
+      ],
+      "jugadas_esgrima": [
+        "Tu rival avanza con la punta en línea.",
+        "Hay distancia para una finta y un cambio de ritmo.",
+        "El rival amaga un ataque al pecho.",
+        "Tu parada puede abrir una respuesta inmediata."
+      ],
+      "jugadas_tiro_arco": [
+        "La diana está a diez metros y el viento llega de frente.",
+        "La diana está a dieciocho metros; la brisa empuja desde la izquierda.",
+        "La siguiente ronda es más lejana y el silencio ayuda a concentrarte.",
+        "El juez anuncia el último disparo de la tanda."
       ]
     }
   ]

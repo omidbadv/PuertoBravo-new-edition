@@ -452,7 +452,12 @@ _NUMEROS["deportes"] = {
     "forma_caballo_baja": (tr("Forma que pierde el caballo cada día sin salir"), "", 0, 100), "xp_resistencia": (tr("Experiencia de resistencia por hacer deporte"), "", 0, 1000),
     "colectivas_jugadas": (tr("Jugadas de cada partido colectivo"), "", 1, 15), "colectivas_animo": (tr("Ánimo por un partido colectivo"), "", 0, 100),
     "colectivas_horas": (tr("Horas que dura un partido colectivo"), "", 0, 12), "colectivas_rival_pct": (tr("Probabilidad de que marque el rival en cada jugada"), _PCT, 0, 100),
-    "colectivas_practica": (tr("Mejora por cada partido jugado, hasta el máximo"), "", 0, 10)}
+    "colectivas_practica": (tr("Mejora por cada partido jugado, hasta el máximo"), "", 0, 10),
+    "colectivas_inscripcion": (tr("Inscripción en cada liga deportiva"), "", 0, 100000), "colectivas_premio": (tr("Premio de campeón de liga"), "", 0, 1000000),
+    "colectivas_partidos_min": (tr("Partidos mínimos para optar al premio"), "", 1, 30), "colectivas_partido_mejora": (tr("Habilidad que ganas por partido"), "", 0, 20),
+    "entreno_precio": (tr("Precio de una sesión de entrenamiento"), "", 0, 100000), "entreno_horas": (tr("Horas por sesión de entrenamiento"), "", 0, 12),
+    "entreno_tecnica": (tr("Mejora de habilidad por entrenar técnica"), "", 0, 30), "entreno_resistencia": (tr("Mejora por entrenar resistencia"), "", 0, 30),
+    "entreno_tactica": (tr("Mejora por entrenar táctica"), "", 0, 30)}
 _NUMEROS["metas_aj"] = {"activas_max": (tr("Metas tuyas a la vez"), "", 1, 20), "animo_meta": (tr("Ánimo al cumplir una"), "", 0, 100),
                         "prestigio_meta": (tr("Prestigio al cumplir una"), "", 0, 100), "resumenes": (tr("Resúmenes que se guardan"), "", 1, 100)}
 _NUMEROS["alquileres"] = {"coche": (tr("Coche, el día"), "", 0, 100000), "bici": (tr("Bici, el día"), "", 0, 100000), "scooter": (tr("Scooter, el día"), "", 0, 100000),
