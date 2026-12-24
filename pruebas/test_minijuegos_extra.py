@@ -1,6 +1,10 @@
 """Integración nativa del salón de minijuegos."""
 
-from juego import subsistemas
+import os
+
+import pytest
+
+from juego import rutas, subsistemas
 from juego.estado_minijuegos_extra import EstadoMinijuegosExtra
 
 
@@ -37,6 +41,9 @@ def test_el_limite_diario_se_reinicia_solo_al_cambiar_el_dia():
 def test_el_gestor_registra_los_doscientos_minijuegos_del_paquete():
     import importlib
 
+    paquete = os.path.join(rutas.DATOS, "minijuegos_fuente.zip")
+    if not os.path.isfile(paquete):
+        pytest.skip("Instala minijuegos_fuente.zip en data/datos para probar el catálogo.")
     assert "minijuegos.gestor" in subsistemas.MODULOS
     subsistemas.clases()
     modulo = importlib.import_module("juego.minijuegos.gestor")
@@ -47,3 +54,17 @@ def test_el_gestor_registra_los_doscientos_minijuegos_del_paquete():
     assert len(modulo.MINIJUEGOS) == 200
     assert set(modulo.CONFIG_MINIJUEGOS) == set(modulo.MINIJUEGOS)
     assert len({cls.id for cls in modulo.MINIJUEGOS.values()}) == 200
+
+
+def test_el_casino_avisa_si_falta_el_paquete_de_minijuegos():
+    from types import SimpleNamespace
+    from juego.menus_lugar import _salon_minijuegos
+
+    mensajes = []
+    partida = SimpleNamespace(
+        sis=SimpleNamespace(),
+        decir=lambda texto, interrumpir=False: mensajes.append(texto),
+    )
+    _salon_minijuegos(partida)
+    assert len(mensajes) == 1
+    assert "minijuegos_fuente.zip" in mensajes[0]
