@@ -144,3 +144,43 @@ def test_los_peatones_reciben_perfiles_de_la_ciudad():
     assert peatón.perfil_ciudad["id"] == perfiles[0]["id"]
     assert peatón.oficio_ciudad == perfiles[0]["oficio"]
     assert peatón.edad_ciudad == perfiles[0]["edad"]
+
+def distrito_de_prueba():
+    ident = "distrito_01"
+    return {
+        "info": {"id": ident, "nombre": "Kızılboğaz", "nombre_fa": "قزل‌بوغاز", "sin_conexion": True},
+        "mapas": [{
+            "id": ident, "nombre": "Adalar, Kızılboğaz", "nombre_fa": "آدالار، قزل‌بوغاز",
+            "ancho": 340, "alto": 340,
+            "calles": [
+                "Büyükada Caddesi", "Nizam Caddesi", "Liman Yolu", "Çarşı Bulvarı",
+                "Sahil Caddesi", "Çınar Sokak", "Meydan Sokak", "İskele Yolu",
+            ],
+        }],
+        "lugares": [
+            {"id": ident + "_metro", "mapa": ident, "tipo": "metro", "nombre": "Metro Adalar", "nombre_fa": "مترو آدالار", "x": 100, "y": 100},
+            {"id": ident + "_ocio", "mapa": ident, "tipo": "ocio", "nombre": "Sala de ocio", "x": 200, "y": 200},
+        ],
+        "gente_ciudad": [{"id": ident + "_npc_001", "nombre": "Ayşe", "oficio": "comerciante"}],
+        "misiones": [{
+            "id": ident + "_m001", "titulo": "Visita el metro",
+            "pasos": [{"tipo": "ir", "lugar": ident + "_metro", "texto": "Ve al metro"}],
+        }],
+    }
+
+
+def test_distritos_regionales_reciben_ids_unicos_y_referencias_actualizadas():
+    convertido = ciudades.adaptar_distrito(distrito_de_prueba(), "kizilbogaz")
+    mapa = convertido["mapa"]
+    vida = convertido["vida"]
+    assert mapa["id"] == "kizilbogaz_distrito_01"
+    assert len(mapa["avenidas"]) == 5
+    assert len(mapa["calles"]) == 5
+    assert len(mapa["barrios"]) == 1
+    assert mapa["solo_sin_conexion"]
+    assert mapa["lugares"][0]["id"] == "kizilbogaz_distrito_01_metro"
+    assert mapa["lugares"][0]["tipo"] == "monumento"
+    assert vida["gente_ciudad"][0]["barrio"] == "kizilbogaz_distrito_01_barrio"
+    assert vida["misiones"][0]["pasos"][0]["lugar"] == "kizilbogaz_distrito_01_metro"
+    misiones = ciudades.adaptar_misiones(vida, mapa["id"], {x["id"] for x in mapa["lugares"]})
+    assert misiones[0]["mapas"] == ["kizilbogaz_distrito_01"]
