@@ -465,7 +465,14 @@ class Persona:
         Persona.n += 1
         self.id = Persona.n
         self.tipo = tipo            # civil, banda, policia, enemigo
+        self.perfil_ciudad = dict(nombre) if isinstance(nombre, dict) else None
+        if self.perfil_ciudad:
+            nombre = self.perfil_ciudad.get("nombre")
         self.nombre = nombre or {"civil": tr("Peatón"), "banda": tr("Calavera"), "policia": tr("Policía")}.get(tipo, tr("Enemigo"))
+        self.edad = self.perfil_ciudad.get("edad") if self.perfil_ciudad else None
+        self.oficio = self.perfil_ciudad.get("oficio") if self.perfil_ciudad else None
+        self.caracter = self.perfil_ciudad.get("caracter") if self.perfil_ciudad else None
+        self.genero = self.perfil_ciudad.get("genero") if self.perfil_ciudad else None
         self.x = x
         self.y = y
         self.salud = 50.0
