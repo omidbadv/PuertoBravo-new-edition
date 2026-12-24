@@ -87,8 +87,8 @@ La auditoría sigue siendo el diagnóstico de referencia. En la rama de trabajo 
 - `juego/ciudades.py`: conversión al esquema de `Mundo`, índice, carga de vida por ciudad, localización persa y adaptación de misiones.
 - Integración de los mapas ligeros en `mundo.cargar_datos()`; perfiles de peatones y misiones se activan al entrar en la localidad y se liberan al salir.
 - Aparcamientos generados solo para la ciudad activa.
-- `herramientas/preparar_ciudades.py`: prepara los 100 archivos de ciudad en `data/datos/ciudades`, sin tocar `data/mods`.
+- `herramientas/preparar_ciudades.py`: prepara 167 localidades (100 ciudades y 67 distritos) en `data/datos/ciudades`, sin tocar `data/mods`.
 - `pruebas/test_ciudades.py`: pruebas de geometría, coordenadas, construcción de `Mundo`, perfiles, misiones y localización persa.
 - Diseño técnico actualizado para reflejar el grafo de viajes real del motor.
 
-Todavía no se han generado ni incorporado los archivos `data/datos/ciudades` al repositorio: el conversor está preparado, pero necesita ejecutarse con el ZIP fuente en una copia local del proyecto. Tampoco se han ejecutado las pruebas ni los instaladores. La rama `main` no se ha modificado y no se ha publicado ninguna versión.
+El conversor ya cubre las 100 ciudades y los 67 distritos regionales. Las 79 provincias turcas y los 200 minijuegos siguen pendientes de integración. Todavía no se han generado ni incorporado los archivos `data/datos/ciudades` al repositorio: el conversor está preparado, pero necesita ejecutarse con el ZIP fuente en una copia local del proyecto. Tampoco se han ejecutado las pruebas ni los instaladores. La rama `main` no se ha modificado y no se ha publicado ninguna versión.
