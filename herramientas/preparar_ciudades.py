@@ -25,12 +25,12 @@ PATRON = re.compile(
 def escribir_json(ruta, datos, compacto=False):
     ruta.parent.mkdir(parents=True, exist_ok=True)
     temporal = ruta.with_suffix(ruta.suffix + ".tmp")
-    with temporal.open("w", encoding="utf-8", newline="\\n") as f:
+    with temporal.open("w", encoding="utf-8", newline="\n") as f:
         if compacto:
             json.dump(datos, f, ensure_ascii=False, separators=(",", ":"))
         else:
             json.dump(datos, f, ensure_ascii=False, indent=2)
-        f.write("\\n")
+        f.write("\n")
     os.replace(temporal, ruta)
 
 
