@@ -1200,6 +1200,7 @@ class Mundo:
         self.ciudad_paquete = bool(c.get("ciudad_paquete"))
         self.aparcados_diferidos = c.get("aparcados") is False
         self.aparcados = self._generar_aparcados() if not self.aparcados_diferidos else []
+        self.vida = None
 
     def _separar(self, l):
         """Dos lugares no pueden estar en el mismo punto: Intro solo abriría uno de los dos (pasaba con lugares que un
@@ -1549,13 +1550,18 @@ class Mundo:
         if self.aparcados_diferidos:
             self.aparcados = self._generar_aparcados()
             self.aparcados_diferidos = False
+        if self.ciudad_paquete and self.vida is None:
+            from . import ciudades
+            self.vida = ciudades.cargar_vida(self.id)
         return self
 
     def desactivar(self):
         """Libera los aparcamientos de una localidad ampliada al salir de ella."""
-        if self.ciudad_paquete and not self.aparcados_diferidos:
-            self.aparcados = []
-            self.aparcados_diferidos = True
+        if self.ciudad_paquete:
+            self.vida = None
+            if not self.aparcados_diferidos:
+                self.aparcados = []
+                self.aparcados_diferidos = True
 
     def _generar_aparcados(self):
         rng = random.Random(1234)
