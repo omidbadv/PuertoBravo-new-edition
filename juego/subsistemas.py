@@ -81,7 +81,7 @@ def clases():
         paquete = os.path.join(rutas.DATOS, "minijuegos_fuente.zip")
         if os.path.isfile(paquete):
             import juego
-            ruta_interna = paquete + "/juego"
+            ruta_interna = paquete.replace("\\", "/") + "/juego"
             if ruta_interna not in juego.__path__:
                 juego.__path__.append(ruta_interna)
         else:
