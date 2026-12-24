@@ -754,10 +754,11 @@ class Deportes(Subsistema):
             titulo_final = tr("Puntuación final de tiro con arco: {a} a {b}. {como}")
         else:
             titulo_final = tr("Final de {deporte}: {a} a {b}. {como}")
-        p.app.decir(titulo_final.format(deporte=COLECTIVOS[deporte]["nombre"], a=a, b=b, como=como), True)
+        mensaje_final = titulo_final.format(deporte=COLECTIVOS[deporte]["nombre"], a=a, b=b, como=como)
         if estado.get("fatiga"):
-            p.app.decir(tr("Terminas con {e} por ciento de energía.").format(
-                e=max(0, int(round(100 - estado["fatiga"])))))
+            mensaje_final += " " + tr("Terminas con {e} por ciento de energía.").format(
+                e=max(0, int(round(100 - estado["fatiga"]))))
+        p.app.decir(mensaje_final, True)
         if liga:
             pref = self._prefijo_liga(deporte)
             if self.liga_colectiva_activa(deporte) and int(p.j.stats.get(pref + "ultimo", -1)) != p.dia:
