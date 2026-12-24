@@ -129,3 +129,22 @@ El paquete fuente sigue teniendo un único patrón geométrico repetido en sus 1
 Se generó \`PuertoBravo_ciudades_nativas_geografia_v2.zip\` con los 167 mapas y sus fichas de vida. La comprobación de salida dio 100 huellas geométricas distintas para las 100 ciudades principales, ningún punto fuera de su mapa, separación mínima entre puntos de interés de 19,92 metros y asignación única de cada manzana a un barrio. El índice mantiene 167 localidades, 2.780 lugares, 56.700 perfiles de NPC y 10.670 misiones; no se modificaron los 67 distritos regionales.
 
 **Límite importante:** estas son plantas urbanas ficticias generadas para adaptarse al motor actual. \`Mundo\` sigue usando una cuadrícula ortogonal con manzanas de 90 metros; no se han creado calles curvas, costas navegables, ríos, pendientes ni cartografía real. Las familias nombran el carácter del trazado, no una simulación física de ese relieve.
+
+
+## Integración nativa del salón de minijuegos
+
+La integración del paquete de 200 minijuegos se prepara en la rama de desarrollo:
+
+- El casino ofrece «Salón de minijuegos» y el gestor presenta categorías y títulos con los menús accesibles del juego.
+- Los módulos de las categorías se importan al abrir el salón; no se registran 200 clases al arrancar.
+- El código del paquete y su catálogo JSON se conservan dentro de \`data/datos/minijuegos_fuente.zip\`. El paquete se carga mediante la ruta interna del ZIP, sin instalar mods ni ejecutar los instaladores originales.
+- Se añadió \`EstadoMinijuegosExtra\` al jugador: récords, victorias, partidas del día y fecha de reinicio quedan en el guardado normal.
+- La capa de compatibilidad usa \`p.j\`, \`p.son\`, \`p.pagar\` y \`p.dar_dinero\` del motor de Puerto Bravo.
+- Los juegos numéricos usan \`EntradaTexto\`; los de selección usan \`Menu\`; Duelo de Reflejos y Reloj Ciego utilizan temporización monotónica real. Los efectos de audio del paquete se asignan a sonidos existentes.
+- El catálogo contiene 200 registros: seis motores generales compartidos y cinco juegos con lógica propia. No se presentan como 200 implementaciones de motor independientes.
+
+Se añadieron \`pruebas/test_minijuegos_extra.py\` y \`docs/minijuegos_integracion.md\`. La prueba aislada de compatibilidad simuló la interfaz de la partida y completó los 200 ciclos de juego; los 15 módulos Python compilan sin errores de sintaxis y el ZIP supera su comprobación CRC.
+
+**Entrega del recurso:** el código de la rama espera el archivo \`data/datos/minijuegos_fuente.zip\`. Se preparó \`PuertoBravo_minijuegos_instalacion.zip\`, que contiene ese archivo en su ruta de destino y un LEEME. El recurso binario se entrega aparte para copiarlo a la carpeta raíz del proyecto; todavía no está comprometido como blob binario en GitHub.
+
+**Pendiente antes de una versión distribuible:** ejecutar \`pruebas/test_minijuegos_extra.py\`, \`pruebas/test_arquitectura.py\` y la batería rápida en Windows con Python 3.15, verificar el acceso con mando y lector de pantalla en el motor real y completar las traducciones del manual. No se ha fusionado a \`main\` ni se ha publicado una versión.
