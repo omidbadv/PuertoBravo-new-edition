@@ -38,6 +38,9 @@ def preparar(paquete, destino):
             raise ValueError(f"Se esperaban 100 ciudades y se encontraron {len(nombres)}.")
         indice = []
         ids = set()
+        ids_lugares = set()
+        ids_misiones = set()
+        nombres_ciudad = set()
         for nombre_archivo in nombres:
             datos = json.loads(archivo.read(nombre_archivo).decode("utf-8-sig"))
             convertido = adaptar_ciudad(datos)
@@ -45,11 +48,22 @@ def preparar(paquete, destino):
             ident = mapa["id"]
             if ident in ids:
                 raise ValueError(f"Identificador de ciudad repetido: {ident}")
+            if mapa["nombre"] in nombres_ciudad:
+                raise ValueError(f"Nombre de ciudad repetido: {mapa['nombre']}")
             ids.add(ident)
+            nombres_ciudad.add(mapa["nombre"])
+            for lugar in mapa["lugares"]:
+                if lugar["id"] in ids_lugares:
+                    raise ValueError(f"Identificador de lugar repetido entre ciudades: {lugar['id']}")
+                ids_lugares.add(lugar["id"])
+            for mision in convertido["vida"]["misiones"]:
+                if mision["id"] in ids_misiones:
+                    raise ValueError(f"Identificador de misión repetido entre ciudades: {mision['id']}")
+                ids_misiones.add(mision["id"])
             ruta_mapa = f"mapas/{ident}.json"
             ruta_vida = f"vida/{ident}.json"
             escribir_json(destino / ruta_mapa, {"mapa": mapa})
-            escribir_json(destino / ruta_vida, convertido["vida"])
+            escribir_json(destino / ruta_vida, convertido["vida"], compacto=True)
             indice.append({
                 "id": ident,
                 "nombre": mapa["nombre"],
