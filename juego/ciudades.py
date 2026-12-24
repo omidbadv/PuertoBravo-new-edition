@@ -43,6 +43,7 @@ def _vias(mapa, ciudad, ciudad_fa, cantidad):
             originales.append((nombre, nombre_fa))
     avenidas = [x for x in originales if _normalizar(x[0]).startswith(("avenida", "bulevar"))]
     calles = [x for x in originales if x not in avenidas]
+    calles_extra = calles[cantidad:]
     while len(avenidas) < cantidad:
         n = len(avenidas) + 1
         avenidas.append((f"Avenida de {ciudad}, tramo {n}", f"بلوار {ciudad_fa}، مسیر {n}"))
@@ -56,8 +57,8 @@ def _vias(mapa, ciudad, ciudad_fa, cantidad):
         [_nombre_via(es, ciudad) for es, _ in calles],
         [_nombre_via(fa, ciudad_fa) for _, fa in avenidas],
         [_nombre_via(fa, ciudad_fa) for _, fa in calles],
-        [_nombre_via(es, ciudad) for es, _ in [x for x in originales if x not in avenidas[:0] and x not in calles[:cantidad]]],
-        [_nombre_via(fa, ciudad_fa) for _, fa in [x for x in originales if x not in avenidas[:0] and x not in calles[:cantidad]]],
+        [_nombre_via(es, ciudad) for es, _ in calles_extra],
+        [_nombre_via(fa, ciudad_fa) for _, fa in calles_extra],
     )
 
 
