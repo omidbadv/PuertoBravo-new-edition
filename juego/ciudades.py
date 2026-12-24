@@ -274,7 +274,6 @@ def adaptar_ciudad(datos):
         raise ValueError(f"El id del mapa {mapa_id} no coincide con la ciudad {ident}.")
     lugares = []
     ids = set()
-    orden_tranvia = 0
     for fuente in _lista(datos.get("lugares")):
         if not isinstance(fuente, dict):
             continue
@@ -303,10 +302,16 @@ def adaptar_ciudad(datos):
         lugar["xy"] = [ox, oy]
         lugar["desc"] = _nombre(lugar.get("desc") or lugar.get("descripcion"),
                                 f"{lugar.get('nombre', lugar_id)}, en {nombre}.")
-        if lugar["tipo"] == "tranvia":
-            orden_tranvia += 1
-            lugar["orden"] = orden_tranvia
         lugares.append(lugar)
+    paradas = [l for l in lugares if l.get("tipo") == "tranvia"]
+    if len(paradas) > 1:
+        centro_x, centro_y = nx * paso / 2, ny * paso / 2
+        paradas.sort(key=lambda l: math.atan2(
+            l["bloque"][1] * paso + acera + l["xy"][1] - centro_y,
+            l["bloque"][0] * paso + acera + l["xy"][0] - centro_x,
+        ))
+        for orden, parada in enumerate(paradas, 1):
+            parada["orden"] = orden
     eje = str(original.get("tren_eje", "")).strip().lower()
     eje = {"x": "V", "h": "H", "y": "H", "v": "V"}.get(eje, "")
     tren_n = original.get("tren_n", 0)
