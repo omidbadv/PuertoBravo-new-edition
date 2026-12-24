@@ -3000,7 +3000,7 @@ class Partida(PoliciaGolpes, Suplantacion, Conduccion,Combate, Misiones, Trabajo
             bi, bj = m.bloque(x, y)
             bi = max(0, min(m.NX - 2, bi + random.choice([-1, 0, 0, 1])))
             bj = max(0, min(m.NY - 2, bj + random.choice([-1, 0, 0, 1])))
-            p = Persona("civil", 0, 0, m.nombre_persona())
+            p = Persona("civil", 0, 0, m.persona_ciudad())
             p.bloque = (bi, bj)
             p.u = random.uniform(0, 4 * (M.B - 15))
             p.sentido = random.choice([-1, 1])
