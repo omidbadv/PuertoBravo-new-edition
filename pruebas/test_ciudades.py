@@ -96,7 +96,7 @@ def test_aparcamientos_se_activan_y_liberan_por_localidad():
 
 def test_separacion_de_poblacion_y_misiones():
     convertido = ciudades.adaptar_ciudad(ciudad_de_prueba())
-    assert len(convertido["vida"]["gente_ciudad"]) == 1
+    assert len(convertido["vida"]["gente_ciudad"]) == 2
     assert len(convertido["vida"]["misiones"]) == 1
     assert "gente_ciudad" not in convertido["mapa"]
 
