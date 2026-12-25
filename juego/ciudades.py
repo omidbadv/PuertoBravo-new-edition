@@ -7,6 +7,7 @@ import math
 import os
 import re
 import unicodedata
+import zipfile
 
 
 def _lista(valor):
@@ -15,6 +16,31 @@ def _lista(valor):
 
 def _nombre(valor, defecto=""):
     return str(valor or defecto).strip()
+
+
+def _entradas_indices(carpeta, mundo):
+    """Combina el índice principal y los índices adicionales de localidades."""
+    entradas = []
+    for nombre in ("indice.json", "indice_turquia.json"):
+        try:
+            indice = mundo._leer_json(os.path.join(carpeta, nombre))
+        except (OSError, ValueError):
+            continue
+        if isinstance(indice, dict):
+            entradas.extend(_lista(indice.get("ciudades")))
+    return entradas
+
+
+def _leer_archivo_ciudad(carpeta, archivo, mundo):
+    """Lee primero el archivo suelto y, si falta, el miembro del paquete regional."""
+    ruta = os.path.join(carpeta, archivo)
+    if os.path.isfile(ruta):
+        return mundo._leer_json(ruta)
+    relativo = archivo.replace("\\", "/")
+    paquete = os.path.join(carpeta, "paquete_provincias_turcas.zip")
+    with zipfile.ZipFile(paquete, "r") as z:
+        contenido = z.read(relativo)
+    return json.loads(contenido.decode("utf-8-sig"))
 
 
 def _normalizar(texto):
@@ -604,15 +630,8 @@ def cargar_mapas():
     from . import mundo, rutas
 
     carpeta = os.path.join(rutas.DATOS, "ciudades")
-    ruta_indice = os.path.join(carpeta, "indice.json")
-    try:
-        indice = mundo._leer_json(ruta_indice)
-    except (OSError, ValueError):
-        return [], []
-    if not isinstance(indice, dict):
-        return [], ["Índice de ciudades: el contenido no es un objeto JSON."]
+    entradas = _entradas_indices(carpeta, mundo)
     mapas, errores = [], []
-    entradas = _lista(indice.get("ciudades"))
     vistos = set()
     for entrada in entradas:
         if not isinstance(entrada, dict):
@@ -625,7 +644,7 @@ def cargar_mapas():
             continue
         ruta = os.path.join(carpeta, archivo)
         try:
-            paquete = mundo._leer_json(ruta)
+            paquete = _leer_archivo_ciudad(carpeta, archivo, mundo)
             if not isinstance(paquete, dict):
                 raise ValueError("el archivo de mapa no contiene un objeto JSON")
             mapa = paquete.get("mapa")
@@ -643,13 +662,8 @@ def cargar_vida(ident):
     from . import mundo, rutas
 
     carpeta = os.path.join(rutas.DATOS, "ciudades")
-    try:
-        indice = mundo._leer_json(os.path.join(carpeta, "indice.json"))
-    except (OSError, ValueError):
-        return None
-    if not isinstance(indice, dict):
-        return None
-    entrada = next((x for x in _lista(indice.get("ciudades")) if isinstance(x, dict) and x.get("id") == ident), None)
+    entradas = _entradas_indices(carpeta, mundo)
+    entrada = next((x for x in entradas if isinstance(x, dict) and x.get("id") == ident), None)
     if not entrada:
         return None
     archivo = _nombre(entrada.get("vida"))
@@ -657,7 +671,7 @@ def cargar_vida(ident):
     if not ruta_relativa.startswith("vida/") or os.path.isabs(archivo) or os.path.splitdrive(archivo)[0] or ".." in ruta_relativa.split("/"):
         return None
     try:
-        datos = mundo._leer_json(os.path.join(carpeta, archivo))
+        datos = _leer_archivo_ciudad(carpeta, archivo, mundo)
         return _localizar_vida(datos) if isinstance(datos, dict) and datos.get("id") == ident else None
     except (OSError, ValueError):
         return None
