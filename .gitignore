@@ -55,6 +55,7 @@ data/mods/*
 !data/mods/san_damian.json
 !data/mods/nadie_salio_del_muelle.json
 !data/mods/puerto_bravo_deportes.json
+!data/mods/puerto_bravo_deportes_marciales.json
 !data/mods/LEEME_mods.txt
 !data/mods/README_mods_en.txt
 !data/mods/README_mods_vi.txt
