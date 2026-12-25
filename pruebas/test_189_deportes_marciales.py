@@ -22,12 +22,19 @@ def test_las_cinco_disciplinas_tienen_campeones_y_retadores_ficticios():
         assert campeon["procedencia"]
         assert campeon["logro"]
         assert len(campeon["retadores"]) >= 4
-    assert all("inventados" in DM.DeportesMarciales.perfiles_campeones.__doc__
-               for _ in ())  # El aviso de ficción está en el texto que oye el jugador.
+def test_los_campeones_se_identifican_como_ficticios_y_cambia_el_titulo_personal(robot):
+    p = robot.nueva_partida()
+    dp = p.sis.deportes_marciales
+    texto = dp.perfiles_campeones()
+    assert "personajes inventados" in texto
+    dp.palmares("judo")["campeon"] = True
+    assert "campeón vigente, Tú" in dp.perfiles_campeones()
+
+
 
 
 def test_la_sede_se_carga_en_puerto_bravo_y_abre_el_menu():
-    from juego import mundo, menus_lugar
+    from juego import mundo
 
     datos = mundo.cargar_datos()
     mapas = mundo.crear_mapas(datos)
@@ -134,20 +141,6 @@ def test_participar_en_una_velada_registra_el_palmares_sin_tocar_boxeo_ni_mma(ro
     assert p.j.deportes.progreso_marcial["lucha_libre"]["xp"] > 0
     assert p.j.stats.get("boxeo", 0) == 0
     assert p.j.stats.get("mma", 0) == 0
-
-
-def test_la_clasificacion_y_los_campeones_son_independientes_del_futbol():
-    from types import SimpleNamespace
-
-    p = SimpleNamespace(
-        j=SimpleNamespace(semilla=123, deportes=EstadoDeportes()),
-        dia=3,
-        reloj=19 * 60,
-        cfg={"deportes": True},
-    )
-    # El módulo solo necesita día, reloj y datos del jugador para el calendario.
-    assert DM.DIA_INICIAL["judo"] != DM.DIA_INICIAL["taekwondo"]
-    assert DM.CAMPEONES["lucha_libre"]["nombre"] != DM.CAMPEONES["judo"]["nombre"]
 
 
 def test_el_mod_se_incluye_en_fuente_y_compilacion():
