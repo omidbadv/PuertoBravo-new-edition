@@ -51,9 +51,13 @@ La solución correcta es asignar un espacio de nombres estable por región y ree
 
 ## Datos regionales de Turquía
 
-Las 79 provincias tienen nombres de inspiración únicos. Cada archivo contiene entre 10 y 17 mapas. Las conexiones, los lugares y las misiones requieren una validación adicional al convertirlos al formato del motor. En los archivos regionales, los NPC no llevan el campo `barrio`; el adaptador no debe inventar una asignación de barrio sin geometría que la justifique.
+Se preparó la conversión nativa de las 79 provincias turcas: los 79 archivos contienen 1.082 mapas entre capitales, ciudades pequeñas y pueblos. El paquete regional genera 1.082 mapas y 1.082 archivos separados de vida, conserva 4.231 lugares, 4.740 perfiles NPC y 632 misiones, y transforma los 1.003 enlaces originales de autobús y dolmuş en 2.006 conexiones direccionales de ida y vuelta.
 
-Bozkırkent y Kızılboğaz tienen lugares de transporte y servicios variados, pero sus mapas tampoco contienen la geometría de cuadrícula que el motor necesita.
+Los nombres de mapa repetidos se desambiguaron hasta obtener 1.082 nombres únicos en español y persa. Los identificadores de mapas, lugares, NPC y misiones usan el espacio de nombres `turquia_`; las referencias de misiones y conexiones se reescriben junto con ellos. Las geometrías originales de 340, 200 y 140 metros se adaptan a la cuadrícula 4×4 del motor con transformaciones deterministas por localidad.
+
+El cargador nativo combina `indice.json` e `indice_turquia.json` y puede leer los mapas y los archivos de vida desde `paquete_provincias_turcas.zip`. La población y las misiones siguen cargándose por demanda. El paquete de instalación se entrega aparte y debe colocarse bajo `data/datos/ciudades`; no se instala como mod.
+
+La validación estructural comprobó CRC, unicidad de identificadores y nombres, coordenadas, referencias de NPC y misiones y destinos de las conexiones. Sigue pendiente ejecutar el juego completo y comprobar la navegación, el transporte y la accesibilidad con teclado y NVDA. La validación del paquete no equivale a una prueba de juego completa.
 
 ## Minijuegos
 
