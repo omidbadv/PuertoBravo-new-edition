@@ -69,20 +69,28 @@ def test_el_progreso_personal_se_guarda_en_un_campo_aparte():
 
 def test_futsal_y_futbol_playa_tienen_entrenamiento_y_liga_en_sus_sedes(robot):
     from juego import menus_lugar
+    from juego.menus import Menu
+
+    p = robot.nueva_partida()
+    p.dia = 1
+    p.reloj = 18 * 60
 
     for lugar_id, nombre in (
         ("pb_pabellon_futsal", "fútbol sala (futsal)"),
         ("pb_campo_futbol_playa", "fútbol playa"),
     ):
-        p = robot.nueva_partida()
-        p.dia = 1
-        p.reloj = 18 * 60
         local = p.lugares[lugar_id]
         p.j.x, p.j.y = local.x, local.y
         menus_lugar.lugar(p, local)
-        textos = [o.texto for o in robot.app.pila[-1].opciones]
+
+        menu = robot.app.pila[-1]
+        assert isinstance(menu, Menu)
+        textos = [o.texto for o in menu.opciones]
+
         assert any(f"Entrenamiento individual de {nombre}" in t for t in textos)
         assert any("Cartelera y clubes" in t for t in textos)
+
+        robot.app.cerrar(menu)
 
 
 import pytest
