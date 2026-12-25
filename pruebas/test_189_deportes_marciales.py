@@ -11,6 +11,7 @@ from juego.estado_evolucion import EstadoDeportes
 def test_solo_se_aniaden_disciplinas_que_no_existian():
     assert set(DM.DISCIPLINAS) == {
         "lucha_libre", "judo", "taekwondo", "karate", "jiu_jitsu",
+        "kickboxing", "muay_thai", "kung_fu",
     }
     # Boxeo y MMA ya estaban en el gimnasio; el ring clandestino tampoco es un deporte nuevo.
     assert not (set(DM.DISCIPLINAS) & {"boxeo", "mma", "ring_calle", "lucha_clandestina"})
@@ -65,6 +66,9 @@ def test_el_menu_del_centro_muestra_entrenamiento_campeones_y_veladas(robot):
     assert any("Entrenamiento individual: Taekwondo" in t for t in textos)
     assert any("Entrenamiento individual: Karate deportivo" in t for t in textos)
     assert any("Entrenamiento individual: Jiu-jitsu brasileño" in t for t in textos)
+    assert any("Entrenamiento individual: Kickboxing" in t for t in textos)
+    assert any("Entrenamiento individual: Muay thai / Thai boxing (boxeo tailandés)" in t for t in textos)
+    assert any("Entrenamiento individual: Kung-fu deportivo" in t for t in textos)
     assert any("Conocer a los campeones" in t for t in textos)
     assert any("Competir hoy: Lucha libre profesional" in t for t in textos)
 

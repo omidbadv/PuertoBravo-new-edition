@@ -1,4 +1,4 @@
-"""Baloncesto, voleibol y balonmano: sedes nuevas, ligas de ficción y progreso personal independiente."""
+"""Deportes de clubes nuevos: baloncesto, voleibol, balonmano, fútbol sala y fútbol playa."""
 import copy
 import os
 
@@ -8,8 +8,10 @@ from juego.estado_evolucion import EstadoDeportes
 
 def test_solo_se_registran_los_tres_deportes_que_faltaban():
     # Fútbol, surf, equitación, tenis, golf, bolos, dardos, billar,
-    # atletismo/carreras y deportes de ring ya tienen sistemas propios.
-    assert set(DC.DEPORTES_NUEVOS) == {"baloncesto", "voleibol", "balonmano"}
+    # atletismo/carreras, boxeo y MMA ya tienen sistemas propios.
+    assert set(DC.DEPORTES_NUEVOS) == {
+        "baloncesto", "voleibol", "balonmano", "futbol_sala", "futbol_playa",
+    }
     assert not (set(DC.DEPORTES_NUEVOS) & {
         "futbol", "surf", "equitacion", "tenis", "golf", "bolos",
         "dardos", "billar", "atletismo", "boxeo", "mma",
@@ -22,7 +24,7 @@ def test_las_cuatro_sedes_se_cargan_en_sus_ciudades():
     datos = mundo.cargar_datos()
     mapas = mundo.crear_mapas(datos)
     esperados = {
-        "puerto_bravo": {"pb_arena_bahia", "pb_pista_voley"},
+        "puerto_bravo": {"pb_arena_bahia", "pb_pista_voley", "pb_pabellon_futsal", "pb_campo_futbol_playa"},
         "san_lucero": {"sl_pabellon_balmano"},
         "monteferro": {"mf_pabellon_minero"},
     }

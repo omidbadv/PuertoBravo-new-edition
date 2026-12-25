@@ -43,6 +43,24 @@ DEPORTES_NUEVOS = {
             ("salto", tr("Lanzamiento en suspensión"), 45, 2, tr("Exige coordinación, salto y precisión.")),
         ),
     },
+    "futbol_sala": {
+        "nombre": tr("fútbol sala (futsal)"),
+        "acciones": (
+            ("pase", tr("Pase rápido de primera"), 82, 1, tr("Mueve el balón con precisión en espacios cortos.")),
+            ("pared", tr("Pared y desmarque"), 70, 2, tr("Combina con un compañero y ataca el espacio libre.")),
+            ("regate", tr("Regate corto"), 63, 2, tr("Protege el balón y supera al defensor sin perderlo.")),
+            ("remate", tr("Remate a portería"), 55, 2, tr("Ajusta el disparo antes de que cierre el portero.")),
+        ),
+    },
+    "futbol_playa": {
+        "nombre": tr("fútbol playa"),
+        "acciones": (
+            ("control", tr("Control sobre la arena"), 74, 1, tr("Amortigua el balón en una superficie irregular.")),
+            ("chilena", tr("Chilena acrobática"), 42, 3, tr("Una acción espectacular que exige coordinación y control.")),
+            ("pase", tr("Pase elevado"), 69, 1, tr("Levanta el balón para superar la defensa.")),
+            ("volea", tr("Volea a portería"), 57, 2, tr("Golpea el balón en el aire y busca un ángulo libre.")),
+        ),
+    },
 }
 
 # Un calendario por liga. Los seis cruces forman una vuelta completa entre cuatro
@@ -95,6 +113,36 @@ LIGAS = {
             {"id": "union_villaseca", "nombre": tr("Unión de Villaseca"), "fuerza": 65, "capitan": tr("Pablo Navas")},
         ),
     },
+    "liga_futsal_puerto": {
+        "deporte": "futbol_sala",
+        "nombre": tr("Liga de Fútbol Sala de Puerto Bravo"),
+        "ciclo": 4,
+        "hora": 19 * 60,
+        "duracion": 105,
+        "entrada": 16,
+        "sedes": ("pb_pabellon_futsal",),
+        "clubes": (
+            {"id": "futsal_mareas", "nombre": tr("Mareas Futsal"), "fuerza": 77, "capitan": tr("Álvaro Cid")},
+            {"id": "futsal_faro", "nombre": tr("Atlético del Faro"), "fuerza": 72, "capitan": tr("Joel Rivas")},
+            {"id": "futsal_colina", "nombre": tr("Deportivo La Colina"), "fuerza": 75, "capitan": tr("Nerea Soler")},
+            {"id": "futsal_puerto", "nombre": tr("Unión del Puerto"), "fuerza": 69, "capitan": tr("Bruno Vidal")},
+        ),
+    },
+    "copa_futbol_playa": {
+        "deporte": "futbol_playa",
+        "nombre": tr("Copa de Fútbol Playa de Playa Dorada"),
+        "ciclo": 5,
+        "hora": 18 * 60,
+        "duracion": 100,
+        "entrada": 14,
+        "sedes": ("pb_campo_futbol_playa",),
+        "clubes": (
+            {"id": "arena_dorada", "nombre": tr("Arena Dorada"), "fuerza": 76, "capitan": tr("Leo Marín")},
+            {"id": "olas_bravas", "nombre": tr("Olas Bravas"), "fuerza": 73, "capitan": tr("Marta Leal")},
+            {"id": "sol_costero", "nombre": tr("Sol Costero"), "fuerza": 70, "capitan": tr("Héctor Pardo")},
+            {"id": "tiburones_playa", "nombre": tr("Tiburones de Playa"), "fuerza": 78, "capitan": tr("Inés Costa")},
+        ),
+    },
 }
 
 NOMBRE_SEDES = {
@@ -102,18 +150,24 @@ NOMBRE_SEDES = {
     "pb_pista_voley": tr("Pabellón de Vóley Playa Dorada"),
     "sl_pabellon_balmano": tr("Pabellón Universitario de San Lucero"),
     "mf_pabellon_minero": tr("Pabellón Minero de Monteferro"),
+    "pb_pabellon_futsal": tr("Pabellón de Fútbol Sala del Puerto"),
+    "pb_campo_futbol_playa": tr("Estadio de Arena Playa Dorada"),
 }
 ENTRENAMIENTO_EN = {
     "pb_arena_bahia": "baloncesto",
     "pb_pista_voley": "voleibol",
     "sl_pabellon_balmano": "balonmano",
     "mf_pabellon_minero": "balonmano",
+    "pb_pabellon_futsal": "futbol_sala",
+    "pb_campo_futbol_playa": "futbol_playa",
 }
 LIGA_EN_SEDE = {
     "pb_arena_bahia": "liga_bahia_baloncesto",
     "pb_pista_voley": "copa_voley_dorada",
     "sl_pabellon_balmano": "liga_mano_norte",
     "mf_pabellon_minero": "liga_mano_norte",
+    "pb_pabellon_futsal": "liga_futsal_puerto",
+    "pb_campo_futbol_playa": "copa_futbol_playa",
 }
 
 

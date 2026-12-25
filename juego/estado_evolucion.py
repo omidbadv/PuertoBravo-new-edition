@@ -242,7 +242,9 @@ class EstadoDeportes(Estado):
     CAMPOS = (("liga", "dp_liga", {}), ("surf", "dp_surf", 0), ("equitacion", "dp_equitacion", 0), ("caballo", "dp_caballo", {}),
               ("progreso_personal", "dp_progreso_personal", {}),  # progreso independiente de las ligas
               ("progreso_marcial", "dp_progreso_marcial", {}),  # técnica, grado y marcas personales
-              ("palmares_marcial", "dp_palmares_marcial", {}))  # títulos personales, separados de los campeones ficticios
+              ("palmares_marcial", "dp_palmares_marcial", {}),  # títulos personales, separados de los campeones ficticios
+              ("progreso_nautico", "dp_progreso_nautico", {}),  # experiencia y marcas individuales de remo y motonáutica
+              ("palmares_nautico", "dp_palmares_nautico", {}))  # títulos y resultados náuticos personales
 
 
 class EstadoMetas(Estado):

@@ -87,6 +87,45 @@ DISCIPLINAS = {
         ),
         "niveles": ("Faixa branca", "Faixa azul", "Faixa roxa", "Faixa marrom", "Faixa preta"),
     },
+    "kickboxing": {
+        "nombre": tr("Kickboxing"),
+        "categoria": tr("Deporte de combate reglado"),
+        "unidad": tr("puntos técnicos"),
+        "acciones": (
+            ("guardia", tr("Guardia y control de distancia"), 82, 1, tr("Conserva una guardia estable y mide la distancia.")),
+            ("combinacion", tr("Combinación de puños"), 74, 2, tr("Enlaza golpes reglamentarios con equilibrio.")),
+            ("patada", tr("Patada circular controlada"), 62, 2, tr("Gira la cadera y controla la técnica.")),
+            ("esquiva", tr("Esquiva y contraataque"), 68, 2, tr("Sal de la línea de ataque y recupera la posición.")),
+            ("desplazamiento", tr("Desplazamiento y salida"), 78, 1, tr("Muévete sin cruzar los pies ni perder la postura.")),
+        ),
+        "niveles": ("Principiante", "Intermedio", "Avanzado", "Competidor", "Experto", "Maestro"),
+    },
+    "muay_thai": {
+        "nombre": tr("Muay thai / Thai boxing (boxeo tailandés)"),
+        "categoria": tr("Deporte de combate reglado"),
+        "unidad": tr("puntos técnicos"),
+        "acciones": (
+            ("guardia", tr("Guardia y pasos de Muay Thai"), 80, 1, tr("Mantén la postura y administra la distancia.")),
+            ("patada", tr("Patada media controlada"), 65, 2, tr("Coordina el giro de cadera y el regreso a la guardia.")),
+            ("rodilla", tr("Técnica de rodilla al saco"), 58, 2, tr("Practica la mecánica sobre el saco, sin contacto con otra persona.")),
+            ("codo", tr("Trayectoria técnica de codo al pao"), 55, 2, tr("Trabaja la trayectoria con protecciones y supervisión.")),
+            ("clinche", tr("Equilibrio y control de clinch"), 61, 3, tr("Entrena la postura y el control deportivo con un compañero.")),
+        ),
+        "niveles": ("Principiante", "Intermedio", "Avanzado", "Competidor", "Experto", "Kru"),
+    },
+    "kung_fu": {
+        "nombre": tr("Kung-fu deportivo"),
+        "categoria": tr("Arte marcial tradicional y deportivo"),
+        "unidad": tr("puntos técnicos"),
+        "acciones": (
+            ("forma", tr("Forma tradicional"), 77, 2, tr("Coordina las posiciones y la secuencia de movimientos.")),
+            ("postura", tr("Posturas y equilibrio"), 84, 1, tr("Mantén la estabilidad y la alineación del cuerpo.")),
+            ("bloqueo", tr("Bloqueos técnicos"), 75, 1, tr("Practica defensas controladas y precisas.")),
+            ("sanda", tr("Desplazamiento de sanda"), 62, 2, tr("Trabaja el movimiento deportivo y la distancia.")),
+            ("coordinacion", tr("Coordinación y velocidad"), 68, 2, tr("Enlaza movimientos con ritmo y control.")),
+        ),
+        "niveles": ("Alumno", "Principiante", "Intermedio", "Avanzado", "Instructor", "Maestro"),
+    },
 }
 
 CAMPEONES = {
@@ -135,6 +174,33 @@ CAMPEONES = {
         "frase": tr("«Cada posición cuenta.»"),
         "retadores": (tr("Rafa Cid"), tr("Noa Benítez"), tr("Leo Vidal"), tr("Mina Torres")),
     },
+    "kickboxing": {
+        "nombre": tr("Sofía Roldán"),
+        "identidad": tr("Sofía Roldán"),
+        "procedencia": tr("Puerto Bravo"),
+        "logro": tr("Campeona de la Copa K-1 del Puerto; seis defensas de título."),
+        "estilo": tr("Distancia, combinaciones precisas y desplazamiento constante."),
+        "frase": tr("«La técnica abre el camino.»"),
+        "retadores": (tr("Damián Cruz"), tr("Eva Salvatierra"), tr("Nico Ferrán"), tr("Lara Montes")),
+    },
+    "muay_thai": {
+        "nombre": tr("Krit Sutham"),
+        "identidad": tr("Krit Sutham"),
+        "procedencia": tr("Bangkok, residente en Puerto Bravo"),
+        "logro": tr("Campeón del Circuito de los Ocho Miembros; cuatro defensas consecutivas."),
+        "estilo": tr("Ritmo, equilibrio, trabajo de clinch y control técnico."),
+        "frase": tr("«Respeto, paciencia y precisión.»"),
+        "retadores": (tr("Pim Araya"), tr("Mateo Ríos"), tr("Niran Costa"), tr("Lucía Pons")),
+    },
+    "kung_fu": {
+        "nombre": tr("Mei Lin Duarte"),
+        "identidad": tr("Mei Lin Duarte"),
+        "procedencia": tr("Monteferro"),
+        "logro": tr("Campeona del Festival de Artes del Dragón; vencedora en formas y sanda."),
+        "estilo": tr("Formas tradicionales, equilibrio y técnica deportiva controlada."),
+        "frase": tr("«La constancia pule cada movimiento.»"),
+        "retadores": (tr("Dario Wen"), tr("Aina Soler"), tr("Bruno Tan"), tr("Carla Xu")),
+    },
 }
 
 SEDE = "pb_centro_combate"
@@ -149,6 +215,9 @@ DIA_INICIAL = {
     "taekwondo": 5,
     "karate": 6,
     "jiu_jitsu": 7,
+    "kickboxing": 1,
+    "muay_thai": 2,
+    "kung_fu": 3,
 }
 
 
@@ -308,7 +377,7 @@ class DeportesMarciales(Subsistema):
             ))
         ops.append(Opcion(tr("Conocer a los campeones y sus retadores"),
                           lambda: self.p.app.decir(self.perfiles_campeones(), True),
-                          ayuda=tr("Biografías, títulos y estilos de los cinco campeones ficticios.")))
+                          ayuda=tr("Biografías, títulos y estilos de los campeones ficticios.")))
         ops.append(Opcion(tr("Consultar calendario de veladas"),
                           lambda: self.p.app.decir(self.calendario(), True),
                           ayuda=tr("Fechas de las veladas de lucha libre, judo, taekwondo, karate y jiu-jitsu brasileño.")))

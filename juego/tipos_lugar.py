@@ -34,7 +34,7 @@ TIPOS_DE_SERIE = frozenset((
     "hotel", "concesionario", "nautica", "estacion", "salida", "embarcadero", "muelle", "helipuerto", "tranvia", "tren", "aeropuerto",
     "pesca", "protectora", "feria", "tesoro", "empleo", "academia", "ong", "club", "proveedor", "exportacion", "contrabando",
     "taller_armas", "escondite", "bolera", "club_deportivo", "apuestas", "coto", "joyeria", "ring", "galeria", "casa_pareja",
-    "sede_banda", "base_rival", "pabellon_deportivo", "pabellon_marcial")) | frozenset(SERVICIOS)
+    "sede_banda", "base_rival", "pabellon_deportivo", "pabellon_marcial", "centro_nautico")) | frozenset(SERVICIOS)
 DE_LUGAR = ("surtido", "carta")      # lo que un tipo pone a sus lugares si ellos no dicen otra cosa
 
 

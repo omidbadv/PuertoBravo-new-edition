@@ -3,7 +3,7 @@
     "nombre": "Circuito Deportivo de Puerto Bravo",
     "autor": "Puerto Bravo",
     "version": "1.0",
-    "descripcion": "Cuatro recintos nuevos para baloncesto, voleibol y balonmano: una arena en Puerto Bravo, una pista de vóley junto a Playa Dorada y pabellones en San Lucero y Monteferro. Incluye gradas, carteleras y encuentros de clubes ficticios.",
+    "descripcion": "Recintos para baloncesto, voleibol, balonmano, fútbol sala y fútbol playa. Incluye ligas y clubes ficticios, entrenamiento individual, gradas y carteleras.",
     "formato": 2
   },
   "lugares": [
@@ -62,6 +62,34 @@
       "pos": 36,
       "sonido": "estadio_publico",
       "desc": "Un pabellón robusto construido por el sindicato minero para los vecinos de Monteferro. Su pista cubierta y sus gradas acogen partidos de la Liga Norte de Balonmano cuando juega como local el equipo de los Obreros. Se puede entrenar sin pertenecer a ningún club."
+    },
+    {
+      "id": "pb_pabellon_futsal",
+      "nombre": "Pabellón de Fútbol Sala del Puerto",
+      "tipo": "pabellon_deportivo",
+      "mapa": "puerto_bravo",
+      "bloque": [
+        7,
+        6
+      ],
+      "lado": "N",
+      "pos": 36,
+      "sonido": "estadio_publico",
+      "desc": "Pabellón cubierto de La Colina con pista reglamentaria de fútbol sala, porterías reducidas, vestuarios, marcador y gradas. Aquí juega la Liga de Fútbol Sala de Puerto Bravo. Se puede entrenar por cuenta propia y asistir a los partidos."
+    },
+    {
+      "id": "pb_campo_futbol_playa",
+      "nombre": "Estadio de Arena Playa Dorada",
+      "tipo": "pabellon_deportivo",
+      "mapa": "puerto_bravo",
+      "bloque": [
+        5,
+        1
+      ],
+      "lado": "N",
+      "pos": 36,
+      "sonido": "estadio_publico",
+      "desc": "Campo abierto sobre arena compacta junto a Playa Dorada, con porterías de fútbol playa, zonas de calentamiento, vestuarios y gradas bajas. Es la sede de la Copa de Fútbol Playa; también ofrece entrenamiento individual."
     }
   ]
 }
