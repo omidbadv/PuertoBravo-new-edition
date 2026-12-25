@@ -251,11 +251,12 @@ class DeportesMarciales(Subsistema):
 
     def calendario(self):
         lineas = [tr("Calendario del Centro de Combate. Cada disciplina tiene su propia jornada semanal:")]
-        for ident, dia_inicial in DIA_INICIAL.items():
+        for ident in DIA_INICIAL:
             proximo = self.proximo_evento(ident)
-            lineas.append(tr("{disciplina}: día {dia}, {hora}; campeón vigente: {campeon}.").format(
+            vigente = tr("Tú") if self.palmares(ident)["campeon"] else CAMPEONES[ident]["nombre"]
+            lineas.append(tr("{disciplina}: día {dia}, {hora}; campeón vigente: {campeon}; retador anunciado: {retador}.").format(
                 disciplina=DISCIPLINAS[ident]["nombre"], dia=proximo["dia"],
-                hora=_hora(HORA_EVENTO), campeon=self.nombre_rival(ident)))
+                hora=_hora(HORA_EVENTO), campeon=vigente, retador=proximo["rival"]))
         lineas.append(tr("Los títulos y las clasificaciones de estas veladas no se mezclan con el fútbol, el boxeo ni las MMA."))
         return "\n".join(lineas)
 
