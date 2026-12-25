@@ -1,0 +1,67 @@
+{
+  "info": {
+    "nombre": "Circuito Deportivo de Puerto Bravo",
+    "autor": "Puerto Bravo",
+    "version": "1.0",
+    "descripcion": "Cuatro recintos nuevos para baloncesto, voleibol y balonmano: una arena en Puerto Bravo, una pista de vóley junto a Playa Dorada y pabellones en San Lucero y Monteferro. Incluye gradas, carteleras y encuentros de clubes ficticios.",
+    "formato": 2
+  },
+  "lugares": [
+    {
+      "id": "pb_arena_bahia",
+      "nombre": "Arena Bahía Central",
+      "tipo": "monumento",
+      "mapa": "puerto_bravo",
+      "bloque": [
+        6,
+        6
+      ],
+      "lado": "N",
+      "pos": 36,
+      "sonido": "estadio_publico",
+      "desc": "Un pabellón cubierto de gran capacidad en el distrito de La Colina. La pista central acoge la Liga de Baloncesto de la Bahía; cuatro gradas rodean el parquet, con marcador electrónico, vestuarios y puestos de bebidas. Se puede entrenar por cuenta propia y asistir a los partidos como espectador."
+    },
+    {
+      "id": "pb_pista_voley",
+      "nombre": "Pabellón de Vóley Playa Dorada",
+      "tipo": "monumento",
+      "mapa": "puerto_bravo",
+      "bloque": [
+        5,
+        0
+      ],
+      "lado": "N",
+      "pos": 36,
+      "sonido": "estadio_publico",
+      "desc": "Un recinto abierto junto a la arena de Playa Dorada, con pista de vóley, gradas bajas, vestuarios y una pequeña tribuna cubierta. Aquí se disputa la Copa Vóley de Playa Dorada. También hay sesiones de práctica individual."
+    },
+    {
+      "id": "sl_pabellon_balmano",
+      "nombre": "Pabellón Universitario de San Lucero",
+      "tipo": "monumento",
+      "mapa": "san_lucero",
+      "bloque": [
+        5,
+        4
+      ],
+      "lado": "E",
+      "pos": 36,
+      "sonido": "estadio_publico",
+      "desc": "El pabellón de la universidad, con pista reglamentaria de balonmano, suelo de madera, porterías móviles, marcador y gradas para el público. Es la sede alterna de la Liga Norte de Balonmano y ofrece entrenamiento personal."
+    },
+    {
+      "id": "mf_pabellon_minero",
+      "nombre": "Pabellón Minero de Monteferro",
+      "tipo": "monumento",
+      "mapa": "monteferro",
+      "bloque": [
+        5,
+        3
+      ],
+      "lado": "N",
+      "pos": 36,
+      "sonido": "estadio_publico",
+      "desc": "Un pabellón robusto construido por el sindicato minero para los vecinos de Monteferro. Su pista cubierta y sus gradas acogen partidos de la Liga Norte de Balonmano cuando juega como local el equipo de los Obreros. Se puede entrenar sin pertenecer a ningún club."
+    }
+  ]
+}
