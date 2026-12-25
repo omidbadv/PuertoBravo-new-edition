@@ -1685,6 +1685,13 @@ class Mar(Mundo):
         self.lugares_todos = dict(self.lugares)
         self.casetes = [(float(x), float(y)) for x, y in c.get("casetes", [])]
         self.aparcados = []
+        # Estado requerido por los metodos heredados de Mundo.
+        self.ciudad_paquete = False
+        self.aparcados_diferidos = False
+        self.vida = None
+        self._datos = None
+        self._misiones_activas = []
+        self._gente_ciudad_pendiente = []
 
     def superficie(self, x, y):
         if x < 0 or y < 0 or x > self.ancho or y > self.alto:
