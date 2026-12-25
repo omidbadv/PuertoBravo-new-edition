@@ -1352,7 +1352,8 @@
         "Nerea Costa",
         "Pablo Ferrer",
         "Eva Soler"
-      ]
+      ],
+      "embarcacion": "ocho_con"
     },
     {
       "id": "faro_norte",
@@ -1370,7 +1371,8 @@
         "Bruno Pardo",
         "Clara Marín",
         "Leo Sanz"
-      ]
+      ],
+      "embarcacion": "cuatro_scull"
     },
     {
       "id": "remo_lucero",
@@ -1388,7 +1390,8 @@
         "Mara Gil",
         "Iker Montes",
         "Vera Costa"
-      ]
+      ],
+      "embarcacion": "cuatro_sin"
     },
     {
       "id": "olas_doradas",
@@ -1406,7 +1409,8 @@
         "Hugo Vidal",
         "Aina Ferrer",
         "Raúl Soler"
-      ]
+      ],
+      "embarcacion": "doble_scull"
     },
     {
       "id": "tecnica",
@@ -1845,6 +1849,65 @@
       "nombre": "Oleaje moderado",
       "factor_tiempo": 1.07,
       "detalle": "Las olas hacen trabajar más al timonel y a la tripulación."
+    },
+    {
+      "id": "remoergometro",
+      "tipo": "sesion",
+      "nombre": "Remoergómetro e intervalos",
+      "tripulantes_minimos": 1,
+      "duracion": 45,
+      "kilometros": 0,
+      "descripcion": "Trabajo en el ergómetro: potencia por palada, cadencia, intervalos y recuperación medible sin salir al agua."
+    },
+    {
+      "id": "erg_cadencia",
+      "tipo": "ejercicio",
+      "nombre": "Cadencia en el ergómetro",
+      "sesion": "remoergometro",
+      "habilidad": "ritmo",
+      "base": 78,
+      "ganancia": 3,
+      "ayuda": "Mantén una frecuencia de paladas constante y fácil de repetir."
+    },
+    {
+      "id": "erg_potencia",
+      "tipo": "ejercicio",
+      "nombre": "Potencia por palada",
+      "sesion": "remoergometro",
+      "habilidad": "tecnica",
+      "base": 63,
+      "ganancia": 4,
+      "ayuda": "Aplica la fuerza al inicio del impulso sin perder la secuencia."
+    },
+    {
+      "id": "erg_intervalos",
+      "tipo": "ejercicio",
+      "nombre": "Intervalos de intensidad",
+      "sesion": "remoergometro",
+      "habilidad": "resistencia",
+      "base": 54,
+      "ganancia": 5,
+      "ayuda": "Alterna periodos de esfuerzo y recuperación con un ritmo controlado."
+    },
+    {
+      "id": "erg_recuperar",
+      "tipo": "ejercicio",
+      "nombre": "Recuperación entre series",
+      "sesion": "remoergometro",
+      "habilidad": "resistencia",
+      "base": 75,
+      "ganancia": 2,
+      "ayuda": "Baja el ritmo para recuperar sin detenerte por completo."
+    },
+    {
+      "id": "erg_eficiencia",
+      "tipo": "ejercicio",
+      "nombre": "Eficiencia de la palada",
+      "sesion": "remoergometro",
+      "habilidad": "coordinacion",
+      "base": 69,
+      "ganancia": 3,
+      "ayuda": "Evita los movimientos innecesarios y conserva una trayectoria fluida."
     }
   ]
 }

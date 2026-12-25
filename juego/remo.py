@@ -212,9 +212,9 @@ class Remo:
                 oro=f["medallas"]["oro"], plata=f["medallas"]["plata"], bronce=f["medallas"]["bronce"],
                 titulos=p["titulos"], defensas=p["defensas"]),
         ]
-        if p.get("mejores_tiempos"):
+        if f.get("mejores_tiempos"):
             lineas.append(tr("Tus mejores marcas:"))
-            for clave, marca in sorted(p["mejores_tiempos"].items()):
+            for clave, marca in sorted(f["mejores_tiempos"].items()):
                 lineas.append(tr("{prueba}: {tiempo}.").format(prueba=clave.replace("_", " "), tiempo=self._tiempo(marca)))
         else:
             lineas.append(tr("Todavía no has registrado un tiempo oficial."))
@@ -223,8 +223,10 @@ class Remo:
     def equipos_txt(self):
         lineas = [tr("Equipos y tripulaciones ficticios del circuito de remo:")]
         for equipo in sorted(self.equipos(), key=lambda x: int(x.get("fuerza", 0)), reverse=True):
-            lineas.append(tr("{nombre}. Capitán o capitana: {capitan}. Procedencia: {procedencia}. Fuerza {fuerza}, técnica {tecnica}, resistencia {resistencia}, coordinación {coordinacion}. Estilo: {estilo} Remeros: {remeros}.").format(
+            barco = self._embarcacion(equipo.get("embarcacion", "doble_scull"))
+            lineas.append(tr("{nombre}. Capitán o capitana: {capitan}. Procedencia: {procedencia}. Embarcación habitual: {barco}. Fuerza {fuerza}, técnica {tecnica}, resistencia {resistencia}, coordinación {coordinacion}. Estilo: {estilo} Remeros: {remeros}.").format(
                 nombre=equipo["nombre"], capitan=equipo["capitan"], procedencia=equipo.get("procedencia", ""),
+                barco=barco["nombre"] if barco else tr("sin especificar"),
                 fuerza=equipo["fuerza"], tecnica=equipo["tecnica"], resistencia=equipo["resistencia"],
                 coordinacion=equipo["coordinacion"], estilo=equipo.get("estilo", ""),
                 remeros=", ".join(equipo.get("remadores", []))))
@@ -453,7 +455,8 @@ class Remo:
             "rivales": rivales, "tiempos_rivales": {},
         }
         for equipo in rivales:
-            part["tiempos_rivales"][equipo["id"]] = self._tiempo_equipo(equipo, barco, distancia, condicion, rng)
+            barco_rival = self._embarcacion(equipo.get("embarcacion", "doble_scull")) or barco
+            part["tiempos_rivales"][equipo["id"]] = self._tiempo_equipo(equipo, barco_rival, distancia, condicion, rng)
         self._actividad = part
         self.p.son("amb_mar", cat="interfaz", vol=0.2)
         self.p.app.decir(tr("Te alineas en la salida de {prueba}, a bordo de {barco}. {condicion}. La tripulación abierta ocupa los puestos restantes.").format(
@@ -463,7 +466,8 @@ class Remo:
     def _tiempo_equipo(self, equipo, barco, distancia, condicion, rng):
         fuerza = sum(float(equipo.get(k, 60)) for k in ("fuerza", "tecnica", "resistencia", "coordinacion")) / 4
         nivel = 1.16 - fuerza * 0.0021
-        return (distancia / 500.0) * 112.0 / max(0.75, float(barco.get("velocidad", 1.0))) * nivel \
+        estabilidad = 1.0 + (60.0 - float(barco.get("estabilidad", 60))) * 0.001
+        return (distancia / 500.0) * 112.0 / max(0.75, float(barco.get("velocidad", 1.0))) * nivel * estabilidad \
             * float(condicion.get("factor_tiempo", 1.0)) * rng.uniform(0.985, 1.025)
 
     def _mostrar_carrera(self):
@@ -513,11 +517,12 @@ class Remo:
             falta = max(0.0, 55.0 - (float(f["coordinacion"]) + float(maniobra.get("bono_coordinacion", 0))))
             sincronizacion += falta * 0.0012
         condicion = float(a["condicion"].get("factor_tiempo", 1.0))
+        estabilidad = 1.0 + (60.0 - float(barco.get("estabilidad", 60))) * 0.001
         factor = float(maniobra.get("factor_tiempo", 1.0))
         distancia_tramo = a["distancia"] / a["total"]
         ruido = a["rng"].uniform(0.985, 1.025)
         segundos = (distancia_tramo / 500.0) * 112.0 / max(0.75, float(barco.get("velocidad", 1.0))) \
-            * habilidad * fatiga * sincronizacion * condicion * factor * ruido
+            * habilidad * fatiga * sincronizacion * condicion * estabilidad * factor * ruido
         a["tiempo"] += segundos
         a["parciales"].append(segundos)
         coste = float(maniobra.get("fatiga", 0) or 0) * (1.0 - float(f["resistencia"]) / 250.0)
@@ -582,7 +587,7 @@ class Remo:
                 p["segundos"] += 1
                 f["medallas"]["plata"] += 1
                 resultado = tr("Medalla de plata. Terminas segundo, a {diferencia} del ganador.").format(
-                    diferencia=self._tiempo(tiempos[0][0] and a["tiempo"] - tiempos[0][0]))
+                    diferencia=self._tiempo(a["tiempo"] - tiempos[0][0]))
             elif puesto == 3:
                 p["terceros"] += 1
                 f["medallas"]["bronce"] += 1
@@ -650,7 +655,12 @@ class Remo:
         barco = next((x for x in self.embarcaciones() if x["id"] == "doble_scull"), self.embarcaciones()[0])
         condicion = rng.choice(self.condiciones()) if self.condiciones() else {"nombre": tr("Agua en calma"), "factor_tiempo": 1.0}
         equipos = self.equipos()
-        tiempos = [(self._tiempo_equipo(x, barco, prueba["distancia"], condicion, rng), x["nombre"]) for x in equipos]
+        tiempos = [
+            (self._tiempo_equipo(
+                x, self._embarcacion(x.get("embarcacion", "doble_scull")) or barco,
+                prueba["distancia"], condicion, rng), x["nombre"])
+            for x in equipos
+        ]
         tiempos.sort(key=lambda x: x[0])
         fases = []
         tramos = max(2, int(prueba.get("tramos", 4)))

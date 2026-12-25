@@ -254,6 +254,7 @@ ESQUEMAS = {
             c("tramos", tr("Número de tramos jugables"), "entero", minimo=2, maximo=12, si=lambda d: d.get("tipo") == "prueba"),
             c("procedencia", tr("Ciudad o procedencia"), si=lambda d: d.get("tipo") == "equipo"),
             c("capitan", tr("Capitán o capitana"), si=lambda d: d.get("tipo") == "equipo"),
+            c("embarcacion", tr("Embarcación habitual del equipo"), si=lambda d: d.get("tipo") == "equipo"),
             c("fuerza", tr("Fuerza del equipo"), "entero", minimo=1, maximo=100, si=lambda d: d.get("tipo") == "equipo"),
             c("tecnica", tr("Técnica del equipo"), "entero", minimo=1, maximo=100, si=lambda d: d.get("tipo") == "equipo"),
             c("resistencia", tr("Resistencia del equipo"), "entero", minimo=1, maximo=100, si=lambda d: d.get("tipo") == "equipo"),

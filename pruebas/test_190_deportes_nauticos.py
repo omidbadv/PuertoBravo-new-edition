@@ -99,12 +99,17 @@ def test_remo_tiene_una_flotilla_completa_tres_distancias_y_cinco_sesiones(robot
     assert len(remo.embarcaciones()) == 6
     assert len(remo.pruebas()) == 3
     assert len(remo.equipos()) == 4
-    assert len(remo.sesiones()) == 5
+    assert len(remo.sesiones()) == 6
     assert len(remo.condiciones()) == 5
-    assert len(remo.datos("ejercicio")) == 25
+    assert len(remo.datos("ejercicio")) == 30
     assert {x["distancia"] for x in remo.pruebas()} == {500, 1000, 2000}
     assert {x["id"] for x in remo.embarcaciones()} >= {
         "skiff", "doble_scull", "dos_sin", "cuatro_scull", "cuatro_sin", "ocho_con",
+    }
+    ids_embarcaciones = {x["id"] for x in remo.embarcaciones()}
+    assert all(x["embarcacion"] in ids_embarcaciones for x in remo.equipos())
+    assert {x["id"] for x in remo.sesiones()} >= {
+        "tecnica", "resistencia", "coordinacion", "equilibrio", "fuerza_seco", "remoergometro",
     }
 
 
@@ -166,6 +171,23 @@ def test_preparacion_en_seco_no_suma_kilometros_de_agua(robot):
     assert ficha["kilometros"] == 0
     assert ficha["sesiones_por_tipo"]["fuerza_seco"] == 1
 
+def test_remoergometro_mejora_ritmo_y_resistencia_sin_salir_al_agua(robot):
+    from juego.menus import Menu
+
+    p = robot.nueva_partida()
+    remo = p.sis.deportes_nauticos.remo
+    ritmo_antes = remo.progreso()["ritmo"]
+    remo.entrenar("remoergometro", "skiff")
+    for _ in range(5):
+        menu = robot.app.pila[-1]
+        assert isinstance(menu, Menu)
+        menu.opciones[0].accion()
+    ficha = remo.progreso()
+    assert ficha["entrenos_seco"] == 1
+    assert ficha["kilometros"] == 0
+    assert ficha["sesiones_por_tipo"]["remoergometro"] == 1
+    assert ficha["ritmo"] > ritmo_antes
+
 
 def test_regata_de_tres_tramos_registra_tiempo_clasificacion_y_medalla(robot):
     from juego.menus import Menu
@@ -190,6 +212,7 @@ def test_regata_de_tres_tramos_registra_tiempo_clasificacion_y_medalla(robot):
     assert ficha["mejores_tiempos"]["skiff_500"] > 0
     assert sum(ficha["medallas"].values()) in (0, 1)
     assert record["mejor_tiempo"] > 0
+    assert "skiff 500" in remo.ficha_txt()
 
 
 def test_el_ocho_se_desbloquea_al_alcanzar_el_nivel_ocho(robot):
