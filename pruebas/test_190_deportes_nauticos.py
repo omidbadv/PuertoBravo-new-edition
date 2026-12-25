@@ -286,3 +286,32 @@ def test_el_mod_nautico_se_incluye_en_fuente_y_compilacion():
     assert "data\\mods\\puerto_bravo_deportes_nauticos.json" in compilar
     from datos_por_proceso import de_serie
     assert "puerto_bravo_deportes_nauticos.json" in de_serie("mods")
+
+
+def test_regata_usa_la_hora_predeterminada_si_ocio_guarda_cero(robot):
+    from juego.menus import Menu
+
+    p = robot.nueva_partida()
+    remo = p.sis.deportes_nauticos.remo
+    prueba = remo.de("prueba", "sprint_500")
+    assert prueba is not None
+
+    tenia_hora = "hora" in prueba
+    hora_anterior = prueba.get("hora")
+    try:
+        # Cero se interpreta como hora predeterminada en el calendario y al inscribirse.
+        prueba["hora"] = 0
+        p.dia = max(1, int(prueba.get("dia", 2) or 2))
+        p.reloj = int(prueba.get("hora", 18 * 60) or 18 * 60)
+        p.cfg["deportes"] = True
+        p.j.dinero = 1000
+
+        remo.competir("sprint_500", "skiff")
+
+        assert isinstance(p.app.pila[-1], Menu)
+        assert remo._actividad is not None
+    finally:
+        if tenia_hora:
+            prueba["hora"] = hora_anterior
+        else:
+            prueba.pop("hora", None)
