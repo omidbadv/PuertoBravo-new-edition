@@ -241,6 +241,9 @@ class DeportesNauticos(Subsistema):
                     nombre=nombre, dia=evento["dia"], hora=_hora(evento["hora"])),
                 lambda d=disciplina: self.p.app.decir(self.calendario(d), True),
                 ayuda=tr("Consulta la fecha y el rival de la siguiente competición.")))
+        if ops:
+            from . import progresion_deportiva
+            ops.append(progresion_deportiva.opcion_resumen(self.p))
         return ops
 
     def calendario(self, disciplina=None):
@@ -355,7 +358,9 @@ class DeportesNauticos(Subsistema):
             resistencia = float(self.p.nivel("resistencia"))
         except (TypeError, ValueError, AttributeError):
             resistencia = 1.0
-        probabilidad = _limitar(base + (nivel - 1) * 1.7 + _limitar(resistencia, 0, 10) * 0.5, 15, 97)
+        from . import progresion_deportiva
+        probabilidad = _limitar(base + (nivel - 1) * 1.7 + _limitar(resistencia, 0, 10) * 0.5
+                                + progresion_deportiva.bono(self.p, disciplina), 15, 98)
         acierta = a["rng"].random() * 100 < probabilidad
         ganados = puntos if acierta else 0
         a["turno"] += 1
@@ -388,6 +393,12 @@ class DeportesNauticos(Subsistema):
         f["sesiones"] += 1
         f["aciertos"] += int(a["aciertos"])
         f["intentos"] += int(a["turno"])
+        from . import progresion_deportiva
+        atributo = progresion_deportiva.DISCIPLINAS[d][1]
+        mejoras = {atributo: 1.5}
+        mejoras["tecnica"] = mejoras.get("tecnica", 0.0) + 1.0
+        progresion_deportiva.registrar_actividad(
+            self.p, d, "entrenamiento", puntos=a["puntos"], xp=a["xp"], mejoras=mejoras)
         resumen = tr("Entrenamiento completado de {nombre}: {puntos} {unidad}, {aciertos} aciertos de {intentos}. "
                      "Experiencia ganada: {xp}. Nivel {nivel}; categoría actual: {grado}.").format(
             nombre=DISCIPLINAS[d]["nombre"], puntos=a["puntos"], unidad=DISCIPLINAS[d]["unidad"],
@@ -406,7 +417,9 @@ class DeportesNauticos(Subsistema):
         datos = DISCIPLINAS[d]
         f = self.progreso(d)
         record = self.palmares(d)
+        from . import progresion_deportiva
         marca_rival = a["rng"].randint(8, 15)
+        a["puntos"] += int(round(progresion_deportiva.bono(self.p, d) * 0.15))
         gana = int(a["puntos"]) >= marca_rival
         record["participaciones"] += 1
         record["mejor_marca"] = max(record["mejor_marca"], int(a["puntos"]))
@@ -439,6 +452,11 @@ class DeportesNauticos(Subsistema):
             aciertos=a["aciertos"], intentos=a["turno"], xp=18 + int(a["puntos"]) * 4)
         self._actividad = None
         self._menu_actividad = None
+        progresion_deportiva.registrar_actividad(
+            self.p, d, "competicion", resultado="gana" if gana else "pierde",
+            puntos=a["puntos"], xp=18 + int(a["puntos"]) * 2,
+            titulo=bool(gana and not a["defendiendo"]),
+            mejoras={progresion_deportiva.DISCIPLINAS[d][1]: 1.5, "tecnica": 1.0, "resistencia": 0.5})
         self.p.cambiar_animo(2 if gana else -1)
         self.p.pasar_horas(1.5)
         self.p.app.decir(resumen, True)

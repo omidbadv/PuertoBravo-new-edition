@@ -244,7 +244,8 @@ class EstadoDeportes(Estado):
               ("progreso_marcial", "dp_progreso_marcial", {}),  # técnica, grado y marcas personales
               ("palmares_marcial", "dp_palmares_marcial", {}),  # títulos personales, separados de los campeones ficticios
               ("progreso_nautico", "dp_progreso_nautico", {}),  # experiencia y marcas individuales de remo y motonáutica
-              ("palmares_nautico", "dp_palmares_nautico", {}))  # títulos y resultados náuticos personales
+              ("palmares_nautico", "dp_palmares_nautico", {}),  # títulos y resultados náuticos personales
+              ("carrera_deportiva", "dp_carrera_deportiva", {}))  # carrera transversal de todas las disciplinas
 
 
 class EstadoMetas(Estado):

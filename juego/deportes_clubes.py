@@ -279,6 +279,9 @@ class DeportesClubes(Subsistema):
                        ayuda=tr("Entra como espectador. La escena se narra por sonido y texto, con ambiente de grada, "
                                 "presentación de los equipos, jugadas y marcador final.")),
             ))
+        if ops:
+            from . import progresion_deportiva
+            ops.append(progresion_deportiva.opcion_resumen(self.p))
         return ops
 
     # ------------------------------------------------------------------ entrenamiento personal
@@ -348,7 +351,9 @@ class DeportesClubes(Subsistema):
             forma = float(self.p.nivel("resistencia"))
         except (TypeError, ValueError, AttributeError):
             forma = 1.0
-        probabilidad = _limitar(base + (nivel - 1) * 2.2 + _limitar(forma, 0, 10) * 0.8, 20, 94)
+        from . import progresion_deportiva
+        probabilidad = _limitar(base + (nivel - 1) * 2.2 + _limitar(forma, 0, 10) * 0.8
+                                + progresion_deportiva.bono(self.p, deporte), 20, 96)
         acierta = sesion["rng"].random() * 100 < probabilidad
         ganados = puntos if acierta else 0
         sesion["turno"] += 1
@@ -383,6 +388,13 @@ class DeportesClubes(Subsistema):
         f["aciertos"] = int(f.get("aciertos", 0)) + int(sesion["aciertos"])
         f["intentos"] = int(f.get("intentos", 0)) + int(sesion["turno"])
         f["ultimo_dia"] = int(self.p.dia)
+        from . import progresion_deportiva
+        atributo = progresion_deportiva.DISCIPLINAS[deporte][1]
+        mejoras = {atributo: 2.0}
+        mejoras["coordinacion"] = mejoras.get("coordinacion", 0.0) + 1.2
+        progresion_deportiva.registrar_actividad(
+            self.p, deporte, "entrenamiento", puntos=sesion["puntos"],
+            xp=sesion["xp"], mejoras=mejoras)
         resumen = tr("Sesión completada de {deporte}: {puntos} puntos, {aciertos} aciertos de {intentos}. "
                      "Experiencia ganada: {xp}. Tu nivel personal es {nivel}.").format(
                          deporte=DEPORTES_NUEVOS[deporte]["nombre"], puntos=sesion["puntos"],

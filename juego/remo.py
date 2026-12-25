@@ -323,7 +323,9 @@ class Remo:
         f = self.progreso()
         habilidad = ejercicio.get("habilidad", "tecnica")
         base = float(ejercicio.get("base", 65) or 65)
+        from . import progresion_deportiva
         prob = base + (float(f.get(habilidad, 35)) - 35) * 0.25
+        prob += progresion_deportiva.bono(self.p, "remo", habilidad) 
         if habilidad == "resistencia":
             try:
                 prob += max(0, float(self.p.nivel("resistencia"))) * 0.4
@@ -379,6 +381,10 @@ class Remo:
             f["entrenos_seco"] += 1
         f["sesiones_por_tipo"][a["sesion"]] = int(f["sesiones_por_tipo"].get(a["sesion"], 0)) + 1
         f["embarcacion_preferida"] = a["embarcacion"]
+        from . import progresion_deportiva
+        progresion_deportiva.registrar_actividad(
+            self.p, "remo", "entrenamiento", puntos=a["puntos"], xp=a["xp"],
+            mejoras={"ritmo": 2.0, "resistencia": 1.5, "tecnica": 1.0})
         barco = self._embarcacion(a["embarcacion"])
         resultado = tr("Entrenamiento de {sesion} completado con {barco}. Cinco ejercicios, {aciertos} correctos. Experiencia: {xp}. Nivel: {nivel}. Distancia de la sesión: {km} kilómetros.").format(
             sesion=a["sesion_nombre"], barco=barco["nombre"], aciertos=a["aciertos"],
@@ -512,7 +518,9 @@ class Remo:
         barco = self._embarcacion(a["embarcacion"])
         media = sum(float(f.get(k, 35)) for k in ("tecnica", "resistencia", "coordinacion", "equilibrio")) / 4
         bono = float(maniobra.get("bono_tecnica", 0) or 0) * 0.35
+        from . import progresion_deportiva
         habilidad = max(0.7, min(1.2, 1.12 - (media + bono) * 0.0017))
+        habilidad *= max(0.94, 1.0 - progresion_deportiva.bono(self.p, "remo", "ritmo") * 0.004)
         fatiga = 1.0 + a["fatiga"] * 0.0028
         sincronizacion = 1.0
         if int(barco.get("tripulantes", 1)) > 1:
@@ -596,6 +604,14 @@ class Remo:
                 resultado = tr("Medalla de bronce. Terminas tercero.")
             else:
                 resultado = tr("Terminas en el puesto {puesto}. La experiencia y el tiempo oficial quedan registrados.").format(puesto=puesto)
+        from . import progresion_deportiva
+        progresion_deportiva.registrar_actividad(
+            self.p, "remo", "competicion",
+            resultado="gana" if puesto == 1 else "pierde",
+            puntos=max(1, 6 - puesto), xp=22 + int(a["distancia"] / 100),
+            marca=a["tiempo"], menor=True,
+            titulo=bool(puesto == 1 and not defendia),
+            mejoras={"ritmo": 1.5, "resistencia": 1.0, "tecnica": 1.0})
         if puesto <= 3:
             p["podios"] += 1
             f["podios"] += 1

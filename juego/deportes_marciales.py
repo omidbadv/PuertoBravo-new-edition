@@ -406,6 +406,9 @@ class DeportesMarciales(Subsistema):
                     lambda d=ident: self.p.app.decir(self.calendario(), True),
                     ayuda=tr("La jornada aún no ha llegado. Consulta el calendario para conocer la programación.")
                 ))
+        if ops:
+            from . import progresion_deportiva
+            ops.append(progresion_deportiva.opcion_resumen(self.p))
         return ops
 
     # ------------------------------------------------------------------ entrenamiento personal
@@ -467,7 +470,9 @@ class DeportesMarciales(Subsistema):
             resistencia = float(self.p.nivel("resistencia"))
         except (TypeError, ValueError, AttributeError):
             resistencia = 1.0
-        prob = _limitar(base + (nivel - 1) * 2 + _limitar(resistencia, 0, 10) * 0.6, 18, 96)
+        from . import progresion_deportiva
+        prob = _limitar(base + (nivel - 1) * 2 + _limitar(resistencia, 0, 10) * 0.6
+                        + progresion_deportiva.bono(self.p, d), 18, 97)
         ok = s["rng"].random() * 100 < prob
         ganados = puntos if ok else 0
         s["turno"] += 1
@@ -499,6 +504,12 @@ class DeportesMarciales(Subsistema):
         f["sesiones"] = int(f["sesiones"]) + 1
         f["aciertos"] = int(f["aciertos"]) + int(s["aciertos"])
         f["intentos"] = int(f["intentos"]) + int(s["turno"])
+        from . import progresion_deportiva
+        atributo = progresion_deportiva.DISCIPLINAS[d][1]
+        mejoras = {atributo: 2.0}
+        mejoras["coordinacion"] = mejoras.get("coordinacion", 0.0) + 1.0
+        progresion_deportiva.registrar_actividad(
+            self.p, d, "entrenamiento", puntos=s["puntos"], xp=s["xp"], mejoras=mejoras)
         resumen = tr("Sesión completada de {nombre}: {puntos} {unidad}, {aciertos} aciertos de {intentos}. "
                      "Experiencia ganada: {xp}. Tu nivel es {nivel}; tu grado actual: {grado}.").format(
             nombre=DISCIPLINAS[d]["nombre"], puntos=s["puntos"], unidad=DISCIPLINAS[d]["unidad"], aciertos=s["aciertos"],
@@ -567,7 +578,9 @@ class DeportesMarciales(Subsistema):
         self._menu_combate = None
         _, nombre, base, puntos, ayuda = accion
         nivel = int(self.progreso(d)["nivel"])
-        prob = _limitar(base + (nivel - 1) * 1.8, 15, 95)
+        from . import progresion_deportiva
+        prob = _limitar(base + (nivel - 1) * 1.8
+                        + progresion_deportiva.bono(self.p, d), 15, 97)
         ok = c["rng"].random() * 100 < prob
         c["turno"] += 1
         c["aciertos"] += int(ok)
@@ -592,7 +605,9 @@ class DeportesMarciales(Subsistema):
         d = c["disciplina"]
         record = self.palmares(d)
         f = self.progreso(d)
+        from . import progresion_deportiva
         fuerza_rival = 6 + c["rng"].randint(0, 8) + (3 if c["campeon_defiende"] else 0)
+        c["puntos"] += int(round(progresion_deportiva.bono(self.p, d, "tecnica") * 0.15))
         jugador_gana = c["puntos"] >= fuerza_rival
         record["participaciones"] += 1
         f["xp"] += 18 + c["puntos"] * 4
@@ -623,6 +638,11 @@ class DeportesMarciales(Subsistema):
             intentos=c["turno"], xp=18 + c["puntos"] * 4)
         self._combate = None
         self._menu_combate = None
+        progresion_deportiva.registrar_actividad(
+            self.p, d, "competicion", resultado="gana" if jugador_gana else "pierde",
+            puntos=c["puntos"], xp=18 + c["puntos"] * 2,
+            titulo=bool(jugador_gana and not c["campeon_defiende"]),
+            mejoras={progresion_deportiva.DISCIPLINAS[d][1]: 1.5, "tactica": 1.0})
         self.p.cambiar_animo(2 if jugador_gana else -1)
         self.p.pasar_horas(1.5)
         self.p.app.decir(resumen, True)
