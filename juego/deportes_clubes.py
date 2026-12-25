@@ -6,7 +6,6 @@ j.deportes.progreso_personal y solo cambia al entrenar por cuenta propia.
 No hay fichajes, plantillas del jugador ni puntos personales en las tablas
 de los clubes. Los deportes que ya tiene el juego no se vuelven a registrar.
 """
-import math
 import random
 
 from . import contenido
@@ -412,7 +411,7 @@ class DeportesClubes(Subsistema):
             })
         for indice in range(len(CRUCES)):
             dia = inicio + indice * ciclo
-            if dia >= self.p.dia:
+            if dia > self.p.dia or (dia == self.p.dia and self.p.reloj <= liga["hora"] + liga["duracion"]):
                 break
             a, b = CRUCES[indice]
             resultado = self._simular(liga_id, temporada, indice)
@@ -475,7 +474,7 @@ class DeportesClubes(Subsistema):
             prob_a = _limitar(0.5 + diferencia / 150.0, 0.28, 0.72)
             while sets_a < 3 and sets_b < 3:
                 gana_a = rng.random() < prob_a
-                limite = 15 if sets_a == 2 or sets_b == 2 else 25
+                limite = 15 if sets_a == 2 and sets_b == 2 else 25
                 perdedor = rng.randint(limite - 7, limite - 1)
                 ganador = limite + (1 if perdedor == limite - 1 else 0)
                 x, y = (ganador, perdedor) if gana_a else (perdedor, ganador)
