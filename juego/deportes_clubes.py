@@ -237,7 +237,7 @@ class DeportesClubes(Subsistema):
                       mejor=f["mejor_puntuacion"], sesiones=f["sesiones"],
                       aciertos=f["aciertos"], intentos=f["intentos"])
 
-    def menu_lugar(self, l):
+    def menu_lugar(self, p, l):
         """Abre el menú base; oficios_jugados.en_menu añade después las acciones deportivas."""
         if not self.activo():
             self.p.app.decir(tr("Las instalaciones deportivas están cerradas."), True)
