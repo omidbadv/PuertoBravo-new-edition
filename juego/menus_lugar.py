@@ -95,6 +95,8 @@ def lugar(p, l):
         f = p.sis.sedes.menu_lugar
     if l.tipo == "pabellon_deportivo":
         f = p.sis.deportes_clubes.menu_lugar
+    if l.tipo == "pabellon_marcial":
+        f = p.sis.deportes_marciales.menu_lugar
     from . import iglesias
     if f is None and iglesias.es_suyo(p, l):                     # una iglesia o la congregación (iglesias.py, menus_iglesia.py)
         from . import menus_iglesia
