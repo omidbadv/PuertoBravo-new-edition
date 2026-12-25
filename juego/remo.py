@@ -110,6 +110,10 @@ class Remo:
     def _hora(self, minutos):
         return f"{int(minutos) // 60:02d}:{int(minutos) % 60:02d}"
 
+    def _hora_prueba(self, prueba):
+        """Hora común para calendario, inscripción y salida; cero usa el valor predeterminado."""
+        return int(prueba.get("hora", 18 * 60) or 18 * 60)
+
     def _fecha_evento(self, prueba):
         dia = max(1, int(self.p.dia))
         inicial = max(1, int(prueba.get("dia", 1) or 1))
@@ -118,7 +122,7 @@ class Remo:
             fecha = inicial
         else:
             fecha = inicial + ((dia - inicial + ciclo - 1) // ciclo) * ciclo
-        hora = int(prueba.get("hora", 18 * 60) or 18 * 60)
+        hora = self._hora_prueba(prueba)
         duracion = int(prueba.get("duracion", 60) or 60)
         if fecha == dia and self.p.reloj > hora + duracion:
             fecha += ciclo
@@ -129,17 +133,17 @@ class Remo:
         if not pruebas:
             return {"dia": 5, "hora": 19 * 60, "nombre": tr("Regata de la Costa"),
                     "distancia": 2000, "id": "regata_2000", "duracion": 90}
-        return min(pruebas, key=lambda x: (self._fecha_evento(x), int(x.get("hora", 0))))
+        return min(pruebas, key=lambda x: (self._fecha_evento(x), self._hora_prueba(x)))
 
     def calendario(self):
-        pruebas = sorted(self.pruebas(), key=lambda x: (self._fecha_evento(x), int(x.get("hora", 0))))
+        pruebas = sorted(self.pruebas(), key=lambda x: (self._fecha_evento(x), self._hora_prueba(x)))
         if not pruebas:
             return tr("Todavía no hay regatas configuradas.")
         lineas = [tr("Calendario de remo. Las pruebas se repiten según su ciclo:")]
         for prueba in pruebas:
             lineas.append(tr("{nombre}: día {dia}, a las {hora}; {distancia} metros. Inscripción: {precio} euros.").format(
                 nombre=prueba["nombre"], dia=self._fecha_evento(prueba),
-                hora=self._hora(prueba.get("hora", 0)), distancia=prueba["distancia"],
+                hora=self._hora(self._hora_prueba(prueba)), distancia=prueba["distancia"],
                 precio=prueba.get("inscripcion", 0)))
         return "\n".join(lineas)
 
@@ -159,7 +163,7 @@ class Remo:
                    ayuda=tr("Perfiles de equipos y remeros ficticios del circuito de Puerto Bravo.")),
         ]
         hoy = [x for x in self.pruebas() if self._fecha_evento(x) == self.p.dia
-               and int(x.get("hora", 0)) - 90 <= self.p.reloj <= int(x.get("hora", 0)) + int(x.get("duracion", 60))]
+               and self._hora_prueba(x) - 90 <= self.p.reloj <= self._hora_prueba(x) + int(x.get("duracion", 60))]
 
         if hoy:
             for prueba in hoy:
@@ -176,7 +180,7 @@ class Remo:
             siguiente = self.proximo_evento()
             ops.append(Opcion(
                 tr("Próxima regata: día {dia}, {hora}").format(
-                    dia=self._fecha_evento(siguiente), hora=self._hora(siguiente.get("hora", 0))),
+                    dia=self._fecha_evento(siguiente), hora=self._hora(self._hora_prueba(siguiente))),
                 lambda: self.p.app.decir(self.calendario(), True),
                 ayuda=tr("No hay una regata dentro del horario de hoy. Consulta aquí las próximas fechas.")))
         return ops
@@ -415,7 +419,7 @@ class Remo:
             self.p.app.decir(tr("Las regatas están desactivadas en las opciones deportivas."), True)
             return
         pruebas = [x for x in self.pruebas() if self._fecha_evento(x) == self.p.dia
-                   and int(x.get("hora", 0)) - 90 <= self.p.reloj <= int(x.get("hora", 0)) + int(x.get("duracion", 60))]
+                   and self._hora_prueba(x) - 90 <= self.p.reloj <= self._hora_prueba(x) + int(x.get("duracion", 60))]
         if not pruebas:
             self.p.app.decir(self.calendario(), True)
             return
@@ -435,7 +439,7 @@ class Remo:
             self.p.app.decir(tr("La regata o la embarcación no están disponibles para ti."), True)
             return
         fecha = self._fecha_evento(prueba)
-        hora = int(prueba.get("hora", 18 * 60))
+        hora = self._hora_prueba(prueba)
         if fecha != self.p.dia or not hora - 90 <= self.p.reloj <= hora + int(prueba.get("duracion", 60)):
             self.p.app.decir(tr("La próxima edición de {nombre} es el día {dia}, a las {hora}.").format(
                 nombre=prueba["nombre"], dia=fecha, hora=self._hora(hora)), True)
@@ -639,7 +643,7 @@ class Remo:
             self.p.app.decir(tr("Las regatas están desactivadas en las opciones deportivas."), True)
             return
         pruebas = [x for x in self.pruebas() if self._fecha_evento(x) == self.p.dia
-                   and int(x.get("hora", 0)) - 90 <= self.p.reloj <= int(x.get("hora", 0)) + int(x.get("duracion", 60))]
+                   and self._hora_prueba(x) - 90 <= self.p.reloj <= self._hora_prueba(x) + int(x.get("duracion", 60))]
         if not pruebas:
             self.p.app.decir(self.calendario(), True)
             return
@@ -657,7 +661,7 @@ class Remo:
         if prueba is None:
             return
         fecha = self._fecha_evento(prueba)
-        hora = int(prueba.get("hora", 18 * 60))
+        hora = self._hora_prueba(prueba)
         if fecha != self.p.dia or not hora - 90 <= self.p.reloj <= hora + int(prueba.get("duracion", 60)):
             self.p.app.decir(tr("La próxima regata es el día {dia}, a las {hora}.").format(
                 dia=fecha, hora=self._hora(hora)), True)
