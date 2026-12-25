@@ -17,7 +17,7 @@ def test_solo_se_aniaden_disciplinas_que_no_existian():
     assert not (set(DM.DISCIPLINAS) & {"boxeo", "mma", "ring_calle", "lucha_clandestina"})
 
 
-def test_las_cinco_disciplinas_tienen_campeones_y_retadores_ficticios():
+def test_las_ocho_disciplinas_tienen_campeones_y_retadores_ficticios():
     assert set(DM.CAMPEONES) == set(DM.DISCIPLINAS)
     for ident, campeon in DM.CAMPEONES.items():
         assert campeon["nombre"]

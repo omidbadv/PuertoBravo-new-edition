@@ -1,4 +1,4 @@
-"""Deportes nuevos para Puerto Bravo: baloncesto, voleibol y balonmano.
+"""Deportes nuevos para Puerto Bravo: baloncesto, voleibol, balonmano, fútbol sala y fútbol playa.
 
 Los clubes y las ligas de este módulo son ficción y sirven únicamente para los
 partidos de espectadores. La progresión del protagonista vive en

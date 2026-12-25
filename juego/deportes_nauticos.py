@@ -220,7 +220,7 @@ class DeportesNauticos(Subsistema):
                    ayuda=tr("Consulta perfiles y rivales ficticios del circuito náutico.")),
         ]
         evento = self.proximo_evento(disciplina)
-        if evento["dia"] == self.p.dia and self.p.reloj <= evento["hora"] + datos["duracion"]:
+        if evento["dia"] == self.p.dia and datos["hora"] - 90 <= self.p.reloj <= evento["hora"] + datos["duracion"]:
             ops.append(Opcion(
                 tr("Competir hoy: {nombre} contra {rival}").format(nombre=nombre, rival=evento["rival"]),
                 lambda d=disciplina: self.competir(d),
@@ -448,8 +448,13 @@ class DeportesNauticos(Subsistema):
 
     def _escena_competicion(self, disciplina):
         datos = DISCIPLINAS[disciplina]
-        vigente = tr("Tú") if self.palmares(disciplina)["campeon"] else datos["campeon"]["nombre"]
-        rival = self.nombre_rival(disciplina)
+        record = self.palmares(disciplina)
+        if record["campeon"]:
+            vigente = tr("Tú")
+            rival = self.nombre_rival(disciplina)
+        else:
+            vigente = datos["campeon"]["nombre"]
+            rival = datos["campeon"]["retadores"][0]
         titulo = tr("{nombre}: {campeon} contra {rival}").format(
             nombre=datos["nombre"], campeon=vigente, rival=rival)
         rng = random.Random(f"{getattr(self.j, 'semilla', 0)}:{self.p.dia}:{disciplina}:grada")

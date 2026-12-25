@@ -26,6 +26,8 @@ def test_las_sedes_abren_opciones_accesibles_de_entrenamiento_y_competicion(robo
     from juego import menus_lugar
 
     p = robot.nueva_partida()
+    p.dia = 1
+    p.reloj = 18 * 60
     local = p.lugares["pb_circuito_motonautico"]
     p.j.x, p.j.y = local.x, local.y
     menus_lugar.lugar(p, local)

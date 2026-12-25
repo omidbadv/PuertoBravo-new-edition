@@ -5,7 +5,10 @@ Este módulo añade únicamente disciplinas ausentes del juego:
 - judo;
 - taekwondo;
 - karate deportivo;
-- jiu-jitsu brasileño.
+- jiu-jitsu brasileño;
+- kickboxing;
+- muay thai (también conocido como Thai boxing);
+- kung-fu deportivo.
 
 Boxeo y MMA ya existen en el gimnasio y no se duplican aquí.
 Los campeones son personajes ficticios del mundo del juego.
