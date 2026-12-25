@@ -239,8 +239,10 @@ class DeportesMarciales(Subsistema):
     def perfiles_campeones(self):
         lineas = [tr("Campeones oficiales del Centro de Combate de Puerto Bravo:")]
         for ident, datos in CAMPEONES.items():
-            lineas.append(tr("{disciplina}: {nombre}, de {procedencia}. {logro} Estilo: {estilo}").format(
-                disciplina=DISCIPLINAS[ident]["nombre"], nombre=datos["nombre"],
+            vigente = tr("Tú") if self.palmares(ident)["campeon"] else datos["nombre"]
+            lineas.append(tr("{disciplina}: campeón vigente, {vigente}. Campeón de origen: {nombre}, de {procedencia}. "
+                             "{logro} Estilo: {estilo}").format(
+                disciplina=DISCIPLINAS[ident]["nombre"], vigente=vigente, nombre=datos["nombre"],
                 procedencia=datos["procedencia"], logro=datos["logro"], estilo=datos["estilo"]))
             lineas.append(tr("Frase característica: {frase} Retadores: {retadores}.").format(
                 frase=datos["frase"], retadores=", ".join(datos["retadores"])))
@@ -511,7 +513,7 @@ class DeportesMarciales(Subsistema):
         d = c["disciplina"]
         record = self.palmares(d)
         f = self.progreso(d)
-        fuerza_rival = 23 + c["rng"].randint(0, 10) + (3 if c["campeon_defiende"] else 0)
+        fuerza_rival = 6 + c["rng"].randint(0, 8) + (3 if c["campeon_defiende"] else 0)
         jugador_gana = c["puntos"] >= fuerza_rival
         record["participaciones"] += 1
         f["xp"] += 18 + c["puntos"] * 4
@@ -577,7 +579,6 @@ class DeportesMarciales(Subsistema):
             puntos = rng.randint(0, 4)
             fases.append(tr("Fase {n}: {accion}. El marcador suma {puntos} puntos.").format(
                 n=n, accion=accion, puntos=puntos))
-        total = sum(rng.randint(12, 35) for _ in range(2))
         ganador = campeon if rng.random() < 0.55 else rival
 
         def acabar():
