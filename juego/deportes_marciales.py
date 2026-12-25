@@ -404,8 +404,8 @@ class DeportesMarciales(Subsistema):
         s["xp"] += 8 + ganados * 3 if ok else 4
         if ok:
             self.p.son("campana_ring", cat="interfaz", vol=0.25)
-            self.p.app.decir(tr("Ejecución correcta: {nombre}. Obtienes {puntos} puntos técnicos.").format(
-                nombre=nombre, puntos=ganados), True)
+            self.p.app.decir(tr("Ejecución correcta: {nombre}. Obtienes {puntos} {unidad}.").format(
+                nombre=nombre, puntos=ganados, unidad=DISCIPLINAS[d]["unidad"]), True)
         else:
             self.p.son("silbato_arbitro", cat="interfaz", vol=0.25)
             self.p.app.decir(tr("La ejecución no puntúa esta vez: {nombre}. La práctica mejora tu control.").format(nombre=nombre), True)
@@ -427,9 +427,9 @@ class DeportesMarciales(Subsistema):
         f["sesiones"] = int(f["sesiones"]) + 1
         f["aciertos"] = int(f["aciertos"]) + int(s["aciertos"])
         f["intentos"] = int(f["intentos"]) + int(s["turno"])
-        resumen = tr("Sesión completada de {nombre}: {puntos} puntos técnicos, {aciertos} aciertos de {intentos}. "
+        resumen = tr("Sesión completada de {nombre}: {puntos} {unidad}, {aciertos} aciertos de {intentos}. "
                      "Experiencia ganada: {xp}. Tu nivel es {nivel}; tu grado actual: {grado}.").format(
-            nombre=DISCIPLINAS[d]["nombre"], puntos=s["puntos"], aciertos=s["aciertos"],
+            nombre=DISCIPLINAS[d]["nombre"], puntos=s["puntos"], unidad=DISCIPLINAS[d]["unidad"], aciertos=s["aciertos"],
             intentos=s["turno"], xp=s["xp"], nivel=f["nivel"], grado=self.grado(d))
         self._sesion = None
         self._menu_sesion = None
@@ -501,10 +501,13 @@ class DeportesMarciales(Subsistema):
         c["aciertos"] += int(ok)
         c["puntos"] += puntos if ok else 0
         self.p.son("estadio_canticos" if ok else "silbato_arbitro", cat="interfaz", vol=0.25)
+        if d == "lucha_libre":
+            resultado = tr("La grada responde con entusiasmo.") if ok else tr("El público no conecta con la secuencia.")
+        else:
+            resultado = tr("La acción puntúa.") if ok else tr("La acción no puntúa.")
         self.p.app.decir(
             tr("Fase {n}: {accion}. {resultado}").format(
-                n=c["turno"], accion=nombre,
-                resultado=tr("La acción puntúa.") if ok else tr("La acción no puntúa.")), True)
+                n=c["turno"], accion=nombre, resultado=resultado), True)
         if c["turno"] >= c["total"]:
             self._terminar_velada()
         else:
