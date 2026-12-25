@@ -65,26 +65,40 @@ def test_el_progreso_personal_se_guarda_en_un_campo_aparte():
     assert recuperado.liga == original.liga
 
 
-def test_entrenar_suma_puntos_y_experiencia_sin_unirse_a_clubes(robot):
+import pytest
+
+
+@pytest.mark.parametrize("deporte", sorted(DC.DEPORTES_NUEVOS))
+def test_entrenar_suma_puntos_y_experiencia_sin_unirse_a_clubes(robot, deporte):
     from juego.menus import Menu
 
     p = robot.nueva_partida()
     dp = p.sis.deportes_clubes
     liga_antes = copy.deepcopy(p.j.deportes.liga)
-    dp.entrenar("baloncesto")
+    dp.entrenar(deporte)
 
     for _ in range(5):
         menu = robot.app.pila[-1]
         assert isinstance(menu, Menu)
         menu.opciones[0].accion()
 
-    ficha = p.j.deportes.progreso_personal["baloncesto"]
+    ficha = p.j.deportes.progreso_personal[deporte]
     assert ficha["sesiones"] == 1
     assert ficha["intentos"] == 5
     assert ficha["xp"] > 0
     assert ficha["nivel"] >= 1
     assert p.j.deportes.liga == liga_antes
     assert not any(k in ficha for k in ("club", "equipo", "liga", "plantilla"))
+
+
+def test_las_tres_ligas_producen_marcadores_y_fases_de_partido(robot):
+    p = robot.nueva_partida()
+    dp = p.sis.deportes_clubes
+    for liga_id in DC.LIGAS:
+        resultado = dp._simular(liga_id, temporada=0, indice=0)
+        assert resultado["ganador"] in (resultado["a"], resultado["b"])
+        assert resultado["marcador_a"] != resultado["marcador_b"]
+        assert resultado["segmentos"]
 
 
 def test_ver_un_partido_no_cambia_la_ficha_deportiva_personal_ni_la_liga_del_futbol(robot):
