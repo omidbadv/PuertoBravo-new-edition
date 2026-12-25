@@ -454,6 +454,9 @@ class DeportesMarciales(Subsistema):
             return
         if not self.p.pagar(INSCRIPCION):
             return
+        if self.p.reloj < HORA_EVENTO:
+            self.p.son("pasan_horas", cat="interfaz")
+            self.p.pasar_horas((HORA_EVENTO - self.p.reloj) / 60.0)
         rival = self.nombre_rival(disciplina)
         campeon = bool(self.palmares(disciplina)["campeon"])
         semilla = getattr(self.j, "semilla", 0)
@@ -563,6 +566,9 @@ class DeportesMarciales(Subsistema):
             return
         if not self.p.pagar(ENTRADA):
             return
+        if self.p.reloj < HORA_EVENTO:
+            self.p.son("pasan_horas", cat="interfaz")
+            self.p.pasar_horas((HORA_EVENTO - self.p.reloj) / 60.0)
         self._escena_velada(disciplina, evento)
 
     def _escena_velada(self, disciplina, evento):
