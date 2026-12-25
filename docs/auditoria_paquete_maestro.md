@@ -143,7 +143,7 @@ La integración del paquete de 200 minijuegos se prepara en la rama de desarroll
 - Los juegos numéricos usan \`EntradaTexto\`; los de selección usan \`Menu\`; Duelo de Reflejos y Reloj Ciego utilizan temporización monotónica real. Los efectos de audio del paquete se asignan a sonidos existentes.
 - El catálogo contiene 200 registros: seis motores generales compartidos y cinco juegos con lógica propia. No se presentan como 200 implementaciones de motor independientes.
 
-Se añadieron \`pruebas/test_minijuegos_extra.py\` y \`docs/minijuegos_integracion.md\`. La prueba aislada de compatibilidad simuló la interfaz de la partida y completó los 200 ciclos de juego; los 15 módulos Python compilan sin errores de sintaxis y el ZIP supera su comprobación CRC.
+Se añadieron \`pruebas/test_minijuegos_extra.py\` y \`docs/minijuegos_integracion.md\`. La prueba aislada de compatibilidad simuló la interfaz de la partida: importó las 200 clases, confirmó que sus identificadores coinciden con los 200 registros del catálogo y construyó e inició las 200 clases. Esto no equivale a completar una partida de principio a fin para cada juego. Los 15 módulos Python compilan sin errores de sintaxis y el ZIP supera su comprobación CRC.
 
 **Entrega del recurso:** el código de la rama espera el archivo \`data/datos/minijuegos_fuente.zip\`. Se preparó \`PuertoBravo_minijuegos_instalacion.zip\`, que contiene ese archivo en su ruta de destino y un LEEME. El recurso binario se entrega aparte para copiarlo a la carpeta raíz del proyecto; todavía no está comprometido como blob binario en GitHub.
 
