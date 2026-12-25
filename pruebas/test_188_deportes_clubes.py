@@ -36,6 +36,8 @@ def test_los_pabellones_abren_un_menu_con_entrenamiento_y_partidos(robot):
     from juego import menus_lugar
 
     p = robot.nueva_partida()
+    p.dia = 2
+    p.reloj = 18 * 60
     l = p.lugares["pb_arena_bahia"]
     p.j.x, p.j.y = l.x, l.y
     menus_lugar.lugar(p, l)
