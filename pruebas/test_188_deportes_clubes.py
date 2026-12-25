@@ -32,6 +32,20 @@ def test_las_cuatro_sedes_se_cargan_en_sus_ciudades():
     assert mapas["puerto_bravo"].lugares["pb_arena_bahia"].nombre == "Arena Bahía Central"
 
 
+def test_los_pabellones_abren_un_menu_con_entrenamiento_y_partidos(robot):
+    from juego import menus_lugar
+
+    p = robot.nueva_partida()
+    l = p.lugares["pb_arena_bahia"]
+    p.j.x, p.j.y = l.x, l.y
+    menus_lugar.lugar(p, l)
+    menu = robot.app.pila[-1]
+    textos = [o.texto for o in menu.opciones]
+    assert any("Entrenamiento individual de baloncesto" in t for t in textos)
+    assert any("Cartelera y clubes" in t for t in textos)
+    assert any("Asistir al partido" in t for t in textos)
+
+
 def test_el_progreso_personal_se_guarda_en_un_campo_aparte():
     original = EstadoDeportes()
     original.progreso_personal = {
