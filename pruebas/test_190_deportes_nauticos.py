@@ -204,17 +204,40 @@ def test_regata_de_tres_tramos_registra_tiempo_clasificacion_y_medalla(robot):
     remo = p.sis.deportes_nauticos.remo
     prueba = remo.de("prueba", "sprint_500")
     assert prueba is not None, "La prueba sprint_500 debe estar configurada en los datos de remo"
-    # El calendario es dato del juego: no se debe duplicar aquí el día y la hora.
-    # Así la regata se inicia aunque el calendario se ajuste en ocio.json.
-    p.dia = max(1, int(prueba.get("dia", 2) or 2))
-    p.reloj = int(prueba.get("hora", 18 * 60) or 18 * 60)
+
+    # El calendario es dato del juego: la fecha y la hora se obtienen del
+    # mismo cálculo que usan la inscripción y la competición.
+    p.dia = remo._fecha_evento(prueba)
+    p.reloj = remo._hora_prueba(prueba)
     p.cfg["deportes"] = True
     p.j.dinero = 1000
+
+    tramos = int(prueba.get("tramos", 4) or 4)
+    assert tramos == 3, f"Se esperaban 3 tramos, pero la prueba tiene {tramos}"
+
     remo.competir("sprint_500", "skiff")
-    for _ in range(3):
+
+    assert remo._actividad is not None, (
+        "La regata no se inició. Mensaje: " + robot.dicho()
+    )
+    assert remo._actividad["total"] == tramos
+
+    for etapa in range(tramos):
         menu = robot.app.pila[-1]
-        assert isinstance(menu, Menu)
-        menu.opciones[0].accion()
+        assert isinstance(menu, Menu), (
+            f"La regata terminó antes de la etapa {etapa + 1}. "
+            f"Actividad: {remo._actividad}. Mensaje: {robot.dicho()}"
+        )
+        maniobra = next(
+            (o for o in menu.opciones if o.texto != "Abandonar la regata"),
+            None,
+        )
+        assert maniobra is not None, (
+            f"No hay maniobras disponibles en la etapa {etapa + 1}: "
+            f"{[o.texto for o in menu.opciones]}"
+        )
+        maniobra.accion()
+
     ficha = remo.progreso()
     record = remo.palmares()
     assert record["participaciones"] == 1
