@@ -11,6 +11,10 @@ import unicodedata
 import zipfile
 
 
+_ZIP_REGIONAL = None
+_RUTA_ZIP_REGIONAL = None
+
+
 def _lista(valor):
     return valor if isinstance(valor, list) else []
 
@@ -34,13 +38,21 @@ def _entradas_indices(carpeta, mundo):
 
 def _leer_archivo_ciudad(carpeta, archivo, mundo):
     """Lee primero el archivo suelto y, si falta, el miembro del paquete regional."""
+    global _ZIP_REGIONAL, _RUTA_ZIP_REGIONAL
     ruta = os.path.join(carpeta, archivo)
     if os.path.isfile(ruta):
         return mundo._leer_json(ruta)
     relativo = archivo.replace("\\", "/")
     paquete = os.path.join(carpeta, "paquete_provincias_turcas.zip")
-    with zipfile.ZipFile(paquete, "r") as z:
-        contenido = z.read(relativo)
+    try:
+        if _ZIP_REGIONAL is None or _RUTA_ZIP_REGIONAL != paquete:
+            if _ZIP_REGIONAL is not None:
+                _ZIP_REGIONAL.close()
+            _ZIP_REGIONAL = zipfile.ZipFile(paquete, "r")
+            _RUTA_ZIP_REGIONAL = paquete
+        contenido = _ZIP_REGIONAL.read(relativo)
+    except (OSError, zipfile.BadZipFile, KeyError) as e:
+        raise ValueError(f"No se pudo leer el archivo regional {archivo}: {e}") from e
     return json.loads(contenido.decode("utf-8-sig"))
 
 
