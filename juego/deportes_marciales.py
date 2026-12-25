@@ -353,7 +353,7 @@ class DeportesMarciales(Subsistema):
         return {"disciplina": disciplina, "dia": dia, "hora": HORA_EVENTO,
                 "sede": SEDE, "rival": self.nombre_rival(disciplina)}
 
-    def menu_lugar(self, l):
+    def menu_lugar(self, p, l):
         if not self.activo():
             self.p.app.decir(tr("El centro deportivo está cerrado."), True)
             return
