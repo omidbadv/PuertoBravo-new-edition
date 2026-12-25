@@ -3,6 +3,7 @@
 El índice y la geometría ligera se leen al arrancar. La población y las misiones
 se conservan en archivos separados y se leen solo cuando una localidad las pide.
 """
+import json
 import math
 import os
 import re
