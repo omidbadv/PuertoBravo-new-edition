@@ -194,7 +194,7 @@ class DeportesNauticos(Subsistema):
         return {"dia": dia, "hora": datos["hora"], "sede": datos["sede"],
                 "rival": self.nombre_rival(disciplina)}
 
-    def menu_lugar(self, l):
+    def menu_lugar(self, p, l):
         if not self.activo():
             self.p.app.decir(tr("El centro náutico está cerrado."), True)
             return
@@ -360,7 +360,7 @@ class DeportesNauticos(Subsistema):
             resistencia = 1.0
         from . import progresion_deportiva
         probabilidad = _limitar(base + (nivel - 1) * 1.7 + _limitar(resistencia, 0, 10) * 0.5
-                                + progresion_deportiva.bono(self.p, disciplina), 15, 98)
+                                + progresion_deportiva.bono(self.p, a["disciplina"]), 15, 98)
         acierta = a["rng"].random() * 100 < probabilidad
         ganados = puntos if acierta else 0
         a["turno"] += 1
