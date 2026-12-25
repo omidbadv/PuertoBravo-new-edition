@@ -25,6 +25,7 @@ from . import azar_comun
 from . import contenido
 from .ajustes import Ajustes
 from .menus import Menu, Opcion, SALIDAS
+from . import progresion_deportiva
 
 AJ = Ajustes("ocio", {
     "punteria_paso": 0.08, "punteria_tolerancia": 0.07, "punteria_ping": 0.32, "barrido_velocidad": 0.75, "barrido_tolerancia": 0.07,
@@ -299,6 +300,18 @@ def terminar(p, ctx, resultado, puntos=0.0, texto=""):
         t = apuntar_record(p, ctx["record"], puntos, menor=ctx.get("record_menor", False))
         if t:
             partes.append(t)
+    if resultado != "abandona":
+        disciplina = g
+        if g == "pruebas":
+            prueba = ctx.get("prueba") or {}
+            disciplinas = progresion_deportiva.PRUEBAS.get(prueba.get("id"), ())
+        else:
+            disciplinas = (disciplina,) if disciplina in progresion_deportiva.DISCIPLINAS else ()
+        for disciplina in disciplinas:
+            marca = puntos if ctx.get("record") and (g != "pruebas" or len(disciplinas) == 1 or disciplina == "triatlon") else None
+            progresion_deportiva.registrar_actividad(
+                p, disciplina, "competicion", resultado=resultado, puntos=puntos,
+                marca=marca, menor=ctx.get("record_menor", False))
     partes.append(tr("Tienes {v}.").format(v=euros(p.j.dinero)))
     app.son("mision_ok" if resultado in ("gana", "solo") else "mision_fallo" if resultado in ("pierde", "abandona") else "menu_ok", vol=0.6)
     p.decir(" ".join(x for x in partes if x), True)
@@ -345,6 +358,7 @@ def opciones(p, l):
     ops = []
     for g in juegos_en(p, l):
         ops.append(Opcion(_titulo_juego(p, l, g), _entrar(p, l, g), ayuda=g.get("ayuda", "")))
+    ops.extend(progresion_deportiva.opciones_lugar(p, l))
     for lic in licencias_aqui(p, l):
         ops.append(Opcion((lambda lic=lic: licencia_txt(p, lic) + ". " + tr("Sacarla: {v}").format(v=euros(precio_licencia(p, lic)))), (lambda lic=lic: sacar_licencia(p, lic)),
                           ayuda=lic.get("desc", "")))

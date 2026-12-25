@@ -22,6 +22,7 @@ from .subsistemas import Subsistema, registrar
 from .menus import Menu, Opcion
 from .formato import euros
 from . import ocio
+from . import progresion_deportiva
 from .encuentros import dia_semana
 
 AJ = Ajustes("deportes", {
@@ -82,7 +83,8 @@ class Deportes(Subsistema):
     def forma(self):
         """De 0 a 100: tu resistencia y cómo estás de ánimo."""
         p = self.p
-        return max(5.0, min(95.0, 30 + p.nivel("resistencia") * 6 + (p.j.animo - 50) / 5.0))
+        return max(5.0, min(95.0, 30 + p.nivel("resistencia") * 6 + (p.j.animo - 50) / 5.0
+                            + progresion_deportiva.bono(p, "futbol", "tecnica") * 0.5))
 
     def _ganar(self, animo, horas):
         p = self.p
@@ -150,6 +152,8 @@ class Deportes(Subsistema):
             st.liga["jugados"] = int(st.liga.get("jugados", 0)) + 1
             st.liga["ultimo"] = p.dia
         p.j.stats["partidos_futbol"] = p.j.stats.get("partidos_futbol", 0) + 1
+        resultado = "gana" if a > b else "empate" if a == b else "pierde"
+        progresion_deportiva.registrar_actividad(p, "futbol", "competicion", resultado=resultado, puntos=a)
         p.app.decir(AJ.frase("frases_final_futbol", a=a, b=b, como=como), True)
 
     def liga_txt(self):
@@ -191,10 +195,13 @@ class Deportes(Subsistema):
         p, st = self.p, self.st()
         if quedan <= 0:
             st.surf = int(st.surf) + cogidas
+            progresion_deportiva.registrar_actividad(
+                p, "surf", "competicion", resultado="solo", puntos=cogidas, marca=cogidas)
             self._ganar(AJ.entero("surf_animo") + cogidas, AJ.entero("surf_horas"))
             return p.app.decir(AJ.frase("frases_final_surf", n=cogidas, t=total), True)
         p.son("olas_casco", cat="ambiente", vol=0.6)
-        habil = min(40, int(st.surf)) + self.forma() * 0.5
+        habil = min(40, int(st.surf)) + self.forma() * 0.5 \
+                + progresion_deportiva.bono(p, "surf") * 0.8
 
         def hacer(que):
             def g():
@@ -220,6 +227,8 @@ class Deportes(Subsistema):
         if not p.pagar(AJ.entero("clase_caballo")):
             return ""
         st.equitacion = int(st.equitacion) + 1
+        progresion_deportiva.registrar_actividad(
+            p, "equitacion", "entrenamiento", xp=14, mejoras={"equilibrio": 2.5, "tecnica": 1.5})
         self._ganar(4, 1)
         return tr("Una clase de equitación: cada vez te sientes más segur[o|a] encima del caballo. Llevas {n}.").format(n=st.equitacion)
 
@@ -244,6 +253,8 @@ class Deportes(Subsistema):
         c["forma"] = min(100, int(c["forma"]) + 10)
         c["carino"] = min(100, int(c["carino"]) + 5)
         c["ultimo"] = p.dia
+        progresion_deportiva.registrar_actividad(
+            p, "equitacion", "entrenamiento", xp=8, mejoras={"equilibrio": 1.5, "resistencia": 1.0})
         self._ganar(AJ.entero("paseo_animo"), AJ.entero("paseo_horas"))
         return AJ.frase("frases_paseo", n=c["n"])
 
@@ -294,15 +305,18 @@ class Deportes(Subsistema):
                     p.app.decir(t, True)
             return g
         if l.id in FUTBOL:
+            ops.extend(progresion_deportiva.opciones_disciplina(p, "futbol"))
             ops.append(Opcion(tr("Jugar un partido de fútbol con amigos"), lambda: self.partido(), ayuda=tr("Jugada a jugada: chutar, pasar o regatear. Sale mejor cuanto más en forma estás.")))
             if self.hay_partido_liga():
                 ops.append(Opcion(tr("Jugar el partido de la liga del barrio"), lambda: self.partido(liga=True), ayuda=tr("Hoy es sábado: hay partido. Cuenta para la clasificación.")))
             ops.append(Opcion(lambda: self.liga_txt() if self.st().liga else tr("Apuntarte a la liga del barrio: {e}").format(e=euros(AJ.entero("liga_inscripcion"))),
                               decir(self.apuntarse), ayuda=tr("Un partido cada sábado por la mañana, aquí. Se lleva la cuenta de los puntos.")))
         if l.id in SURF:
+            ops.extend(progresion_deportiva.opciones_disciplina(p, "surf"))
             ops.append(Opcion(tr("Alquilar una tabla de surf: {e}").format(e=euros(AJ.entero("tabla_precio"))), lambda: self.surf(),
                               ayuda=tr("Ola a ola: remar y ponerte de pie, girar o esperar. En verano y con levante hay más olas.")))
         if l.id in CABALLO_COMPRA or l.get("cuadra_caballos"):           # el hipódromo, o una cuadra de los datos o de un mod
+            ops.extend(progresion_deportiva.opciones_disciplina(p, "equitacion"))
             ops.append(Opcion(tr("Una clase de equitación: {e}").format(e=euros(AJ.entero("clase_caballo"))), decir(self.clase_caballo),
                               ayuda=tr("Con tres clases ya puedes tener caballo propio.")))
             if not self.st().caballo:
@@ -312,6 +326,8 @@ class Deportes(Subsistema):
             c = self.st().caballo
             ops.append(Opcion(tr("Montar a {n} por el campo. Forma {f}").format(n=c["n"], f=c["forma"]), decir(self.montar),
                               ayuda=tr("Un paseo a caballo: sube tu ánimo y su forma. Si lo dejas días sin salir, la pierde.")))
+        if ops:
+            ops.append(progresion_deportiva.opcion_resumen(p))
         return ops
 
 

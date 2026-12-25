@@ -313,7 +313,7 @@ SECCIONES_MENTE_VIDA = ("mente", "voces_interiores", "pensamientos", "estres", "
 # puede quitar un truco ("disponible": false) o cambiar sus cantidades y textos, pero no añadir código
 SECCIONES_TRUCOS = ("ajustes_trucos", "categorias_trucos", "trucos", "armas_trucos")
 SECCIONES_OCIO = ("ocio", "juegos_ocio", "rivales_ocio", "zonas_dardos", "palos_golf", "hoyos_golf", "mesas_poquer", "caballos", "presas_caza",
-                  "licencias_ocio", "pruebas_deportivas", "caza_encargos", "encargos_caza", "rastreo_caza", "caza_mayor", "caza_furtiva")      # y lo de la caza que va aparte
+                  "licencias_ocio", "pruebas_deportivas", "caza_encargos", "encargos_caza", "rastreo_caza", "caza_mayor", "caza_furtiva", "remo")      # y lo de la caza que va aparte
 # Contenido para adultos de la noche con alguien: cada archivo y sus secciones. Los mods las suman o las sustituyen por id.
 ARCHIVOS_PRIVADOS = (("escenas_privadas.json", ("escenas_privadas", "acuerdos_privados", "momentos_privados")),
                      ("relatos_privados.json", ("relatos_privados",)),

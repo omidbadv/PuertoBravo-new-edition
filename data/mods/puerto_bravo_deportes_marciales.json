@@ -1,0 +1,25 @@
+{
+  "info": {
+    "nombre": "Centro de Combate de Puerto Bravo",
+    "autor": "Puerto Bravo",
+    "version": "1.0",
+    "descripcion": "Nuevo recinto para lucha libre profesional, judo, taekwondo, karate deportivo y jiu-jitsu brasileño. Incluye campeones ficticios, retadores, entrenamiento individual, veladas deportivas y espectáculo de lucha libre.",
+    "formato": 2
+  },
+  "lugares": [
+    {
+      "id": "pb_centro_combate",
+      "nombre": "Centro de Combate de Puerto Bravo",
+      "tipo": "pabellon_marcial",
+      "mapa": "puerto_bravo",
+      "bloque": [
+        7,
+        7
+      ],
+      "lado": "N",
+      "pos": 36,
+      "sonido": "lugar_gimnasio",
+      "desc": "Un moderno complejo deportivo de La Colina, levantado junto a la avenida del Sol. En el ala principal hay un cuadrilátero elevado, focos de espectáculo y gradas para las veladas de lucha libre profesional. En el ala norte se extienden varios tatamis para judo y jiu-jitsu brasileño; al otro lado hay zonas delimitadas para taekwondo y karate deportivo. Cuenta con vestuarios, recepción, sala de arbitraje y primeros auxilios. Se puede entrenar individualmente, competir en jornadas programadas o asistir como espectador."
+    }
+  ]
+}
