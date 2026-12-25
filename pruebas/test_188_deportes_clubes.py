@@ -18,7 +18,7 @@ def test_solo_se_registran_los_deportes_que_faltaban():
     })
 
 
-def test_las_cuatro_sedes_se_cargan_en_sus_ciudades():
+def test_las_seis_sedes_se_cargan_en_sus_ciudades():
     from juego import mundo
 
     datos = mundo.cargar_datos()
