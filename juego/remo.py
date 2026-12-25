@@ -164,7 +164,8 @@ class Remo:
         if hoy:
             for prueba in hoy:
                 ops.append(Opcion(
-                    tr("Inscribirte en {nombre}").format(nombre=prueba["nombre"]),
+                    tr("Inscribirte en {nombre}: {precio} euros").format(
+                        nombre=prueba["nombre"], precio=prueba.get("inscripcion", 0)),
                     lambda ident=prueba["id"]: self.menu_inscripcion(ident),
                     ayuda=tr("Elige la embarcación y participa en una regata con parciales, fatiga, condiciones del agua y clasificación final.")))
                 ops.append(Opcion(
@@ -399,7 +400,8 @@ class Remo:
                 modalidad=tr("Scull") if b.get("modalidad") == "scull" else tr("Remo de punta"),
                 descripcion=b.get("descripcion", ""))) for b in self.disponibles()]
         self.p.app.abrir(Menu(self.p.app,
-            tr("Elige embarcación para {nombre}, {distancia} metros").format(nombre=prueba["nombre"], distancia=prueba["distancia"]),
+            tr("Elige embarcación para {nombre}, {distancia} metros. Inscripción: {precio} euros.").format(
+                nombre=prueba["nombre"], distancia=prueba["distancia"], precio=prueba.get("inscripcion", 0)),
             ops))
 
     def menu_competir(self):
@@ -626,7 +628,8 @@ class Remo:
             self.p.app.decir(self.calendario(), True)
             return
         self.p.app.abrir(Menu(self.p.app, tr("Regatas que puedes escuchar hoy"), [
-            Opcion(tr("{nombre}, {distancia} metros").format(nombre=x["nombre"], distancia=x["distancia"]),
+            Opcion(tr("{nombre}, {distancia} metros: entrada {precio} euros").format(
+                        nombre=x["nombre"], distancia=x["distancia"], precio=x.get("entrada", 0)),
                    lambda ident=x["id"]: self.ver_regata(ident))
             for x in pruebas]))
 

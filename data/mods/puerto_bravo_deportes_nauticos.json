@@ -3,7 +3,7 @@
     "nombre": "Circuito Náutico y Club de Remo de Puerto Bravo",
     "autor": "Puerto Bravo",
     "version": "1.0",
-    "descripcion": "Dos instalaciones náuticas nuevas: circuito de carreras de lanchas y club de remo deportivo. Incluye entrenamiento individual, competiciones periódicas, campeones ficticios y pruebas narradas por sonido.",
+    "descripcion": "Instalaciones náuticas de Puerto Bravo: circuito de carreras de lanchas y club completo de remo deportivo. El club presta skiff, dobles, pares, cuatros y ochos; dispone de remoergómetros, gimnasio, sesiones en agua y en seco, regatas de 500, 1.000 y 2.000 metros, equipos rivales, condiciones meteorológicas, clasificación sonora y palmarés individual.",
     "formato": 2
   },
   "lugares": [
@@ -33,7 +33,7 @@
       "lado": "N",
       "pos": 36,
       "sonido": "amb_mar",
-      "desc": "Club junto al espigón del puerto deportivo, con embarcadero de entrenamiento, almacén de remos, vestuarios, gimnasio de resistencia y gradas de salida. Se practican skiff, doble scull y pruebas de tripulación; puedes entrenar sin comprar una barca."
+      "desc": "Club de Remo Puerto Bravo, junto al espigón y la bocana del puerto. Tiene hangares para skiff, dobles, pares, cuatros y ochos, embarcadero de entrenamiento, almacén de remos, remoergómetros, gimnasio de fuerza, vestuarios, circuito balizado, línea de salida y gradas. Aquí se entrena por técnica, resistencia, equilibrio, sincronización y trabajo en seco, y se celebran regatas de 500, 1.000 y 2.000 metros. El material y la tripulación abierta los presta el club: no necesitas comprar una barca ni fichar por un equipo."
     }
   ]
 }

@@ -93,6 +93,14 @@ def test_una_regata_o_carrera_registra_palmares_sin_alterar_otras_ramas(robot):
 
 
 
+def test_calendario_general_incluye_lanchas_y_regatas_de_remo(robot):
+    p = robot.nueva_partida()
+    texto = p.sis.deportes_nauticos.calendario()
+    assert "Carreras de lanchas" in texto
+    assert "Calendario de remo" in texto
+    assert "Regata Clásica de la Costa" in texto
+
+
 def test_remo_tiene_una_flotilla_completa_tres_distancias_y_cinco_sesiones(robot):
     p = robot.nueva_partida()
     remo = p.sis.deportes_nauticos.remo
