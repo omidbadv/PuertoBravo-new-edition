@@ -70,121 +70,929 @@
       "vel_correr": 4.2,
       "vel_bici": 10.5,
       "vel_nadar": 1.5,
-      "frases_amigo_viene": ["{n} llega en un rato, frotándose las manos: «A ver qué sabes hacer».", "{n} aparece con prisa: «Me ha pillado cerca. Vamos a ello».", "{n} llega riéndose: «Te vas a acordar de esta»."],
-      "frases_amigo_no": ["{n} no puede venir ahora: está liado.", "{n} no contesta. Otro día será."],
-      "frases_pareja_gana": ["{n} se ríe: «Te he ganado, y lo sabes».", "{n} te da un codazo cariñoso: «La próxima me dejas ganar a mí, ¿eh? Ah, no, que he ganado yo»."],
-      "frases_pareja_pierde": ["{n} te mira de reojo: «Has tenido suerte».", "{n} aplaude: «Vale, vale, eres buen[o|a]. Pero la revancha es mía»."],
-      "frases_rival_gana": ["{n} recoge el dinero sin mirarte: «Otro día será».", "{n} sonríe: «Ha estado bien. Para mí»."],
-      "frases_rival_pierde": ["{n} suelta el dinero de mala gana: «Revancha cuando quieras».", "{n} te da la mano: «Bien jugado»."],
-      "frases_record": ["¡Nuevo récord personal!", "¡Es tu mejor marca!"],
-      "frases_record_circuito": ["¡Y es el récord de la prueba! Tu nombre sustituye al de {quien} en el tablón.", "¡Récord de la prueba! Mejoras la marca que tenía {quien}."],
-      "frases_caballos_salida": ["¡Se abren los cajones y salen todos a la vez!", "¡Y comienza la carrera! Buena salida de {a}.", "¡Salen! {a} se coloca en cabeza desde el principio."],
-      "frases_caballos_medio": ["A mitad de carrera, {a} manda, seguido de {b}. {c} va tercero.", "Pasan por la mitad: {a} en cabeza, {b} le pisa los talones y {c} aguanta."],
-      "frases_caballos_final": ["¡Entran en la recta final! {a} y {b} se lo juegan, {c} remonta por fuera.", "¡Última curva! {a} aprieta, {b} no se rinde, ¡y cuidado con {c}!"],
-      "frases_caballos_meta": ["¡Y cruza la meta {a}! Segundo, {b}; tercero, {c}.", "¡Gana {a}! Por detrás, {b} y {c}."],
-      "frases_caza_licencia": ["Un guarda del coto te para: «Su licencia, por favor». No la tienes en regla.", "Aparece el guarda con su perro: «¿Licencia? Ya me lo imaginaba»."],
-      "frases_caza_veda": ["El guarda te alcanza: «Eso está en veda. Lo sabe usted de sobra».", "«Fuera de temporada», dice el guarda mientras saca el talonario."],
-      "frases_caza_protegida": ["El guarda se pone serio: «Esa especie está protegida. Esto le va a salir caro».", "«¿Sabe lo que acaba de hacer? Está protegida», dice el guarda, furioso."],
-      "frases_caza_sin_guarda": ["Nadie te ha visto. Esta vez."],
-      "frases_triatlon_transicion": ["Transición: sales del {de} y te preparas para el {a}. Pulsa Intro para cambiar rápido.", "Llegas al final del tramo de {de}. ¡Intro para pasar al de {a}!"],
-      "estaciones": ["otoño", "invierno", "primavera", "verano"],
-      "tipos_venta_caza": ["taberna", "empenos"],
-      "troneras": ["la tronera de la esquina derecha del fondo", "la tronera de la esquina izquierda del fondo", "la tronera del centro, a la derecha", "la tronera del centro, a la izquierda", "la tronera de la esquina derecha, cerca de ti", "la tronera de la esquina izquierda, cerca de ti"]
+      "frases_amigo_viene": [
+        "{n} llega en un rato, frotándose las manos: «A ver qué sabes hacer».",
+        "{n} aparece con prisa: «Me ha pillado cerca. Vamos a ello».",
+        "{n} llega riéndose: «Te vas a acordar de esta»."
+      ],
+      "frases_amigo_no": [
+        "{n} no puede venir ahora: está liado.",
+        "{n} no contesta. Otro día será."
+      ],
+      "frases_pareja_gana": [
+        "{n} se ríe: «Te he ganado, y lo sabes».",
+        "{n} te da un codazo cariñoso: «La próxima me dejas ganar a mí, ¿eh? Ah, no, que he ganado yo»."
+      ],
+      "frases_pareja_pierde": [
+        "{n} te mira de reojo: «Has tenido suerte».",
+        "{n} aplaude: «Vale, vale, eres buen[o|a]. Pero la revancha es mía»."
+      ],
+      "frases_rival_gana": [
+        "{n} recoge el dinero sin mirarte: «Otro día será».",
+        "{n} sonríe: «Ha estado bien. Para mí»."
+      ],
+      "frases_rival_pierde": [
+        "{n} suelta el dinero de mala gana: «Revancha cuando quieras».",
+        "{n} te da la mano: «Bien jugado»."
+      ],
+      "frases_record": [
+        "¡Nuevo récord personal!",
+        "¡Es tu mejor marca!"
+      ],
+      "frases_record_circuito": [
+        "¡Y es el récord de la prueba! Tu nombre sustituye al de {quien} en el tablón.",
+        "¡Récord de la prueba! Mejoras la marca que tenía {quien}."
+      ],
+      "frases_caballos_salida": [
+        "¡Se abren los cajones y salen todos a la vez!",
+        "¡Y comienza la carrera! Buena salida de {a}.",
+        "¡Salen! {a} se coloca en cabeza desde el principio."
+      ],
+      "frases_caballos_medio": [
+        "A mitad de carrera, {a} manda, seguido de {b}. {c} va tercero.",
+        "Pasan por la mitad: {a} en cabeza, {b} le pisa los talones y {c} aguanta."
+      ],
+      "frases_caballos_final": [
+        "¡Entran en la recta final! {a} y {b} se lo juegan, {c} remonta por fuera.",
+        "¡Última curva! {a} aprieta, {b} no se rinde, ¡y cuidado con {c}!"
+      ],
+      "frases_caballos_meta": [
+        "¡Y cruza la meta {a}! Segundo, {b}; tercero, {c}.",
+        "¡Gana {a}! Por detrás, {b} y {c}."
+      ],
+      "frases_caza_licencia": [
+        "Un guarda del coto te para: «Su licencia, por favor». No la tienes en regla.",
+        "Aparece el guarda con su perro: «¿Licencia? Ya me lo imaginaba»."
+      ],
+      "frases_caza_veda": [
+        "El guarda te alcanza: «Eso está en veda. Lo sabe usted de sobra».",
+        "«Fuera de temporada», dice el guarda mientras saca el talonario."
+      ],
+      "frases_caza_protegida": [
+        "El guarda se pone serio: «Esa especie está protegida. Esto le va a salir caro».",
+        "«¿Sabe lo que acaba de hacer? Está protegida», dice el guarda, furioso."
+      ],
+      "frases_caza_sin_guarda": [
+        "Nadie te ha visto. Esta vez."
+      ],
+      "frases_triatlon_transicion": [
+        "Transición: sales del {de} y te preparas para el {a}. Pulsa Intro para cambiar rápido.",
+        "Llegas al final del tramo de {de}. ¡Intro para pasar al de {a}!"
+      ],
+      "estaciones": [
+        "otoño",
+        "invierno",
+        "primavera",
+        "verano"
+      ],
+      "tipos_venta_caza": [
+        "taberna",
+        "empenos"
+      ],
+      "troneras": [
+        "la tronera de la esquina derecha del fondo",
+        "la tronera de la esquina izquierda del fondo",
+        "la tronera del centro, a la derecha",
+        "la tronera del centro, a la izquierda",
+        "la tronera de la esquina derecha, cerca de ti",
+        "la tronera de la esquina izquierda, cerca de ti"
+      ]
     }
   ],
   "juegos_ocio": [
-    {"id": "billar", "nombre": "Billar", "tipos": ["bar", "taberna"], "precio": 2, "apuestas": [10, 50, 100], "desafio": false,
-     "ayuda": "Una partida de bola ocho contra alguien del local, un amigo o quien va contigo. Apuntas con un tono: suena del lado hacia el que tienes que girar el taco, más agudo cuanto más cerca, y da un toque doble cuando estás bien. Luego eliges la fuerza."},
-    {"id": "dardos", "nombre": "Dardos", "tipos": ["bar", "taberna"], "precio": 0, "apuestas": [5, 20, 50], "desafio": true,
-     "ayuda": "Cinco rondas de tres dardos. Eliges a qué zona tiras, apuntas a un lado o a otro con el tono y fijas la altura cuando suena el toque doble. Gana quien sume más."},
-    {"id": "pulsos", "nombre": "Pulsos", "tipos": ["taberna"], "precio": 0, "apuestas": [10, 50, 200], "desafio": false,
-     "ayuda": "Un pulso sobre la mesa. Pulsa Intro a la vez que el golpe del ritmo para empujar; si pulsas a destiempo, pierdes fuerza. Lo que hayas entrenado en el gimnasio te ayuda."},
-    {"id": "poquer", "nombre": "Póquer, Texas hold'em", "tipos": ["casino", "taberna"], "precio": 0, "apuestas": [], "desafio": false,
-     "ayuda": "Texas hold'em contra varios jugadores, cada uno con su carácter: hay quien va de farol. Dos cartas tuyas y cinco en la mesa; ciegas, igualar, subir y retirarse, todo dicho por el lector."},
-    {"id": "bolos", "nombre": "Bolos", "tipos": ["bolera"], "precio": 8, "apuestas": [0, 10, 50], "desafio": true,
-     "ayuda": "Cinco tiradas de dos bolas. Apuntas con el tono hacia el centro de los bolos y eliges la fuerza. Un pleno, los diez de una vez, suma diez de más; un semipleno, cinco."},
-    {"id": "golf", "nombre": "Golf", "tipos": [], "lugares": ["golf"], "precio": 60, "apuestas": [0, 50, 200], "desafio": true,
-     "ayuda": "Una vuelta por los hoyos del campo. En cada golpe eliges palo, apuntas con el tono hacia la bandera y fijas la fuerza. El viento desvía la bola: la N te dice cuánto y cómo compensarlo."},
-    {"id": "tenis", "nombre": "Tenis", "tipos": ["club_deportivo"], "precio": 15, "apuestas": [0, 20, 100], "desafio": false,
-     "ayuda": "Un partido corto. La pelota se oye venir: el golpe del rival, el bote y, justo después, tu golpe. Pulsa la flecha del lado por el que llega: izquierda, revés; derecha, derechazo; arriba, volea por el centro."},
-    {"id": "caballos", "nombre": "Apuestas de caballos", "tipos": ["apuestas", "casino"], "precio": 0, "apuestas": [5, 20, 100, 500], "desafio": false,
-     "ayuda": "Las carreras del día con sus cuotas. Apuestas a ganador o a colocado, entre los dos primeros, y la oyes en directo en el hipódromo o por la radio en la casa de apuestas."},
-    {"id": "caza", "nombre": "Caza", "tipos": ["coto"], "precio": 0, "apuestas": [], "desafio": false,
-     "ayuda": "Una jornada de caza de oído: crujidos, pasos y reclamos. Con licencia y en temporada; si no, el guarda te multa."},
-    {"id": "pruebas", "nombre": "Carreras deportivas", "tipos": ["club_deportivo"], "precio": 0, "apuestas": [], "desafio": true,
-     "ayuda": "Carreras a pie, en bici, a nado en el mar y triatlón. Se avanza pulsando a ritmo las flechas izquierda y derecha, con premios para los tres primeros y récords."}
+    {
+      "id": "billar",
+      "nombre": "Billar",
+      "tipos": [
+        "bar",
+        "taberna"
+      ],
+      "precio": 2,
+      "apuestas": [
+        10,
+        50,
+        100
+      ],
+      "desafio": false,
+      "ayuda": "Una partida de bola ocho contra alguien del local, un amigo o quien va contigo. Apuntas con un tono: suena del lado hacia el que tienes que girar el taco, más agudo cuanto más cerca, y da un toque doble cuando estás bien. Luego eliges la fuerza."
+    },
+    {
+      "id": "dardos",
+      "nombre": "Dardos",
+      "tipos": [
+        "bar",
+        "taberna"
+      ],
+      "precio": 0,
+      "apuestas": [
+        5,
+        20,
+        50
+      ],
+      "desafio": true,
+      "ayuda": "Cinco rondas de tres dardos. Eliges a qué zona tiras, apuntas a un lado o a otro con el tono y fijas la altura cuando suena el toque doble. Gana quien sume más."
+    },
+    {
+      "id": "pulsos",
+      "nombre": "Pulsos",
+      "tipos": [
+        "taberna"
+      ],
+      "precio": 0,
+      "apuestas": [
+        10,
+        50,
+        200
+      ],
+      "desafio": false,
+      "ayuda": "Un pulso sobre la mesa. Pulsa Intro a la vez que el golpe del ritmo para empujar; si pulsas a destiempo, pierdes fuerza. Lo que hayas entrenado en el gimnasio te ayuda."
+    },
+    {
+      "id": "poquer",
+      "nombre": "Póquer, Texas hold'em",
+      "tipos": [
+        "casino",
+        "taberna"
+      ],
+      "precio": 0,
+      "apuestas": [],
+      "desafio": false,
+      "ayuda": "Texas hold'em contra varios jugadores, cada uno con su carácter: hay quien va de farol. Dos cartas tuyas y cinco en la mesa; ciegas, igualar, subir y retirarse, todo dicho por el lector."
+    },
+    {
+      "id": "bolos",
+      "nombre": "Bolos",
+      "tipos": [
+        "bolera"
+      ],
+      "precio": 8,
+      "apuestas": [
+        0,
+        10,
+        50
+      ],
+      "desafio": true,
+      "ayuda": "Cinco tiradas de dos bolas. Apuntas con el tono hacia el centro de los bolos y eliges la fuerza. Un pleno, los diez de una vez, suma diez de más; un semipleno, cinco."
+    },
+    {
+      "id": "golf",
+      "nombre": "Golf",
+      "tipos": [],
+      "lugares": [
+        "golf"
+      ],
+      "precio": 60,
+      "apuestas": [
+        0,
+        50,
+        200
+      ],
+      "desafio": true,
+      "ayuda": "Una vuelta por los hoyos del campo. En cada golpe eliges palo, apuntas con el tono hacia la bandera y fijas la fuerza. El viento desvía la bola: la N te dice cuánto y cómo compensarlo."
+    },
+    {
+      "id": "tenis",
+      "nombre": "Tenis",
+      "tipos": [
+        "club_deportivo"
+      ],
+      "precio": 15,
+      "apuestas": [
+        0,
+        20,
+        100
+      ],
+      "desafio": false,
+      "ayuda": "Un partido corto. La pelota se oye venir: el golpe del rival, el bote y, justo después, tu golpe. Pulsa la flecha del lado por el que llega: izquierda, revés; derecha, derechazo; arriba, volea por el centro."
+    },
+    {
+      "id": "caballos",
+      "nombre": "Apuestas de caballos",
+      "tipos": [
+        "apuestas",
+        "casino"
+      ],
+      "precio": 0,
+      "apuestas": [
+        5,
+        20,
+        100,
+        500
+      ],
+      "desafio": false,
+      "ayuda": "Las carreras del día con sus cuotas. Apuestas a ganador o a colocado, entre los dos primeros, y la oyes en directo en el hipódromo o por la radio en la casa de apuestas."
+    },
+    {
+      "id": "caza",
+      "nombre": "Caza",
+      "tipos": [
+        "coto"
+      ],
+      "precio": 0,
+      "apuestas": [],
+      "desafio": false,
+      "ayuda": "Una jornada de caza de oído: crujidos, pasos y reclamos. Con licencia y en temporada; si no, el guarda te multa."
+    },
+    {
+      "id": "pruebas",
+      "nombre": "Carreras deportivas",
+      "tipos": [
+        "club_deportivo"
+      ],
+      "precio": 0,
+      "apuestas": [],
+      "desafio": true,
+      "ayuda": "Carreras a pie, en bici, a nado en el mar y triatlón. Se avanza pulsando a ritmo las flechas izquierda y derecha, con premios para los tres primeros y récords."
+    }
   ],
   "rivales_ocio": [
-    {"id": "paco", "nombre": "Paco el Taxista", "genero": "h", "caracter": "prudente", "habilidad": 45, "farol": 5, "agresividad": 20, "juegos": [], "saludo": "Paco deja el palillo en el cenicero: «Venga, pero sin prisas»."},
-    {"id": "marta", "nombre": "Marta la Pelirroja", "genero": "m", "caracter": "agresiva", "habilidad": 65, "farol": 25, "agresividad": 70, "juegos": [], "saludo": "Marta se arremanga: «A mí no me tiembla el pulso»."},
-    {"id": "rocco", "nombre": "Rocco", "genero": "h", "caracter": "farolero", "habilidad": 55, "farol": 60, "agresividad": 60, "juegos": [], "saludo": "Rocco sonríe enseñando un diente de oro: «Hoy estoy de suerte, te lo aviso»."},
-    {"id": "nieves", "nombre": "Doña Nieves", "genero": "m", "caracter": "experta", "habilidad": 80, "farol": 15, "agresividad": 40, "juegos": [], "saludo": "Doña Nieves se ajusta las gafas: «Juego desde antes de que tú nacieras»."},
-    {"id": "chema", "nombre": "Chema el Estibador", "genero": "h", "caracter": "bruto", "habilidad": 50, "farol": 10, "agresividad": 85, "juegos": ["pulsos", "dardos", "billar", "poquer"], "fuerza": 85, "saludo": "Chema hace crujir los nudillos: «¿Tú? ¿Contra mí?»."},
-    {"id": "lucas", "nombre": "Lucas el Estudiante", "genero": "h", "caracter": "novato", "habilidad": 25, "farol": 35, "agresividad": 30, "juegos": [], "saludo": "Lucas se pone colorado: «Es que no juego mucho, ¿eh?»."},
-    {"id": "elena", "nombre": "Elena Ruiz", "genero": "m", "caracter": "calculadora", "habilidad": 75, "farol": 20, "agresividad": 35, "juegos": ["poquer", "golf", "tenis", "billar"], "saludo": "Elena te mide de arriba abajo: «Cuando quieras»."},
-    {"id": "tono", "nombre": "Toño Belmonte", "genero": "h", "caracter": "fanfarrón", "habilidad": 60, "farol": 50, "agresividad": 75, "juegos": ["poquer", "golf"], "saludo": "Toño Belmonte enciende un puro: «A ver si te quito ese dinero»."},
-    {"id": "sara", "nombre": "Sara la Atleta", "genero": "m", "caracter": "competitiva", "habilidad": 70, "farol": 0, "agresividad": 50, "juegos": ["pruebas", "tenis", "bolos"], "saludo": "Sara estira los gemelos: «Que gane el mejor»."},
-    {"id": "julian", "nombre": "Julián el Cartero", "genero": "h", "caracter": "constante", "habilidad": 55, "farol": 0, "agresividad": 30, "juegos": ["pruebas", "bolos", "dardos"], "saludo": "Julián se ata bien las zapatillas: «Yo a mi ritmo»."},
-    {"id": "irene", "nombre": "Irene Mar", "genero": "m", "caracter": "competitiva", "habilidad": 78, "farol": 0, "agresividad": 50, "juegos": ["pruebas", "tenis"], "saludo": "Irene se ajusta las gafas de nadar: «Nos vemos en la meta»."},
-    {"id": "tomas", "nombre": "Tomás el Abuelo", "genero": "h", "caracter": "veterano", "habilidad": 40, "farol": 10, "agresividad": 15, "juegos": ["dardos", "bolos", "billar", "pruebas"], "saludo": "Tomás se ríe con ganas: «A mi edad, lo importante es participar. Y ganar»."}
+    {
+      "id": "paco",
+      "nombre": "Paco el Taxista",
+      "genero": "h",
+      "caracter": "prudente",
+      "habilidad": 45,
+      "farol": 5,
+      "agresividad": 20,
+      "juegos": [],
+      "saludo": "Paco deja el palillo en el cenicero: «Venga, pero sin prisas»."
+    },
+    {
+      "id": "marta",
+      "nombre": "Marta la Pelirroja",
+      "genero": "m",
+      "caracter": "agresiva",
+      "habilidad": 65,
+      "farol": 25,
+      "agresividad": 70,
+      "juegos": [],
+      "saludo": "Marta se arremanga: «A mí no me tiembla el pulso»."
+    },
+    {
+      "id": "rocco",
+      "nombre": "Rocco",
+      "genero": "h",
+      "caracter": "farolero",
+      "habilidad": 55,
+      "farol": 60,
+      "agresividad": 60,
+      "juegos": [],
+      "saludo": "Rocco sonríe enseñando un diente de oro: «Hoy estoy de suerte, te lo aviso»."
+    },
+    {
+      "id": "nieves",
+      "nombre": "Doña Nieves",
+      "genero": "m",
+      "caracter": "experta",
+      "habilidad": 80,
+      "farol": 15,
+      "agresividad": 40,
+      "juegos": [],
+      "saludo": "Doña Nieves se ajusta las gafas: «Juego desde antes de que tú nacieras»."
+    },
+    {
+      "id": "chema",
+      "nombre": "Chema el Estibador",
+      "genero": "h",
+      "caracter": "bruto",
+      "habilidad": 50,
+      "farol": 10,
+      "agresividad": 85,
+      "juegos": [
+        "pulsos",
+        "dardos",
+        "billar",
+        "poquer"
+      ],
+      "fuerza": 85,
+      "saludo": "Chema hace crujir los nudillos: «¿Tú? ¿Contra mí?»."
+    },
+    {
+      "id": "lucas",
+      "nombre": "Lucas el Estudiante",
+      "genero": "h",
+      "caracter": "novato",
+      "habilidad": 25,
+      "farol": 35,
+      "agresividad": 30,
+      "juegos": [],
+      "saludo": "Lucas se pone colorado: «Es que no juego mucho, ¿eh?»."
+    },
+    {
+      "id": "elena",
+      "nombre": "Elena Ruiz",
+      "genero": "m",
+      "caracter": "calculadora",
+      "habilidad": 75,
+      "farol": 20,
+      "agresividad": 35,
+      "juegos": [
+        "poquer",
+        "golf",
+        "tenis",
+        "billar"
+      ],
+      "saludo": "Elena te mide de arriba abajo: «Cuando quieras»."
+    },
+    {
+      "id": "tono",
+      "nombre": "Toño Belmonte",
+      "genero": "h",
+      "caracter": "fanfarrón",
+      "habilidad": 60,
+      "farol": 50,
+      "agresividad": 75,
+      "juegos": [
+        "poquer",
+        "golf"
+      ],
+      "saludo": "Toño Belmonte enciende un puro: «A ver si te quito ese dinero»."
+    },
+    {
+      "id": "sara",
+      "nombre": "Sara la Atleta",
+      "genero": "m",
+      "caracter": "competitiva",
+      "habilidad": 70,
+      "farol": 0,
+      "agresividad": 50,
+      "juegos": [
+        "pruebas",
+        "tenis",
+        "bolos"
+      ],
+      "saludo": "Sara estira los gemelos: «Que gane el mejor»."
+    },
+    {
+      "id": "julian",
+      "nombre": "Julián el Cartero",
+      "genero": "h",
+      "caracter": "constante",
+      "habilidad": 55,
+      "farol": 0,
+      "agresividad": 30,
+      "juegos": [
+        "pruebas",
+        "bolos",
+        "dardos"
+      ],
+      "saludo": "Julián se ata bien las zapatillas: «Yo a mi ritmo»."
+    },
+    {
+      "id": "irene",
+      "nombre": "Irene Mar",
+      "genero": "m",
+      "caracter": "competitiva",
+      "habilidad": 78,
+      "farol": 0,
+      "agresividad": 50,
+      "juegos": [
+        "pruebas",
+        "tenis"
+      ],
+      "saludo": "Irene se ajusta las gafas de nadar: «Nos vemos en la meta»."
+    },
+    {
+      "id": "tomas",
+      "nombre": "Tomás el Abuelo",
+      "genero": "h",
+      "caracter": "veterano",
+      "habilidad": 40,
+      "farol": 10,
+      "agresividad": 15,
+      "juegos": [
+        "dardos",
+        "bolos",
+        "billar",
+        "pruebas"
+      ],
+      "saludo": "Tomás se ríe con ganas: «A mi edad, lo importante es participar. Y ganar»."
+    }
   ],
   "zonas_dardos": [
-    {"id": "diana", "nombre": "la diana, el centro", "puntos": 50, "tolerancia": 0.05},
-    {"id": "anillo", "nombre": "el anillo de la diana", "puntos": 25, "tolerancia": 0.09},
-    {"id": "triple", "nombre": "el triple veinte", "puntos": 60, "tolerancia": 0.035},
-    {"id": "veinte", "nombre": "el veinte", "puntos": 20, "tolerancia": 0.16}
+    {
+      "id": "diana",
+      "nombre": "la diana, el centro",
+      "puntos": 50,
+      "tolerancia": 0.05
+    },
+    {
+      "id": "anillo",
+      "nombre": "el anillo de la diana",
+      "puntos": 25,
+      "tolerancia": 0.09
+    },
+    {
+      "id": "triple",
+      "nombre": "el triple veinte",
+      "puntos": 60,
+      "tolerancia": 0.035
+    },
+    {
+      "id": "veinte",
+      "nombre": "el veinte",
+      "puntos": 20,
+      "tolerancia": 0.16
+    }
   ],
   "palos_golf": [
-    {"id": "madera", "nombre": "Madera 1", "metros": 230, "precision": 0.8},
-    {"id": "hierro5", "nombre": "Hierro 5", "metros": 170, "precision": 1.0},
-    {"id": "hierro9", "nombre": "Hierro 9", "metros": 120, "precision": 1.15},
-    {"id": "cuna", "nombre": "Cuña", "metros": 70, "precision": 1.3},
-    {"id": "putter", "nombre": "Putter", "metros": 25, "precision": 1.5, "green": true}
+    {
+      "id": "madera",
+      "nombre": "Madera 1",
+      "metros": 230,
+      "precision": 0.8
+    },
+    {
+      "id": "hierro5",
+      "nombre": "Hierro 5",
+      "metros": 170,
+      "precision": 1
+    },
+    {
+      "id": "hierro9",
+      "nombre": "Hierro 9",
+      "metros": 120,
+      "precision": 1.15
+    },
+    {
+      "id": "cuna",
+      "nombre": "Cuña",
+      "metros": 70,
+      "precision": 1.3
+    },
+    {
+      "id": "putter",
+      "nombre": "Putter",
+      "metros": 25,
+      "precision": 1.5,
+      "green": true
+    }
   ],
   "hoyos_golf": [
-    {"id": "h1", "nombre": "Hoyo 1, La Bajada", "par": 4, "metros": 340, "agua": false, "desc": "Una calle ancha que baja hacia el mar. Para empezar con calma."},
-    {"id": "h2", "nombre": "Hoyo 2, El Estanque", "par": 3, "metros": 150, "agua": true, "desc": "Un par tres corto con un estanque delante del green. Si te quedas corto, al agua."},
-    {"id": "h3", "nombre": "Hoyo 3, Los Pinos", "par": 5, "metros": 470, "agua": false, "desc": "El más largo: una calle entre pinos que dobla hacia la derecha."},
-    {"id": "h4", "nombre": "Hoyo 4, El Mirador", "par": 4, "metros": 300, "agua": false, "desc": "Sube hacia el mirador de la bahía. Aquí el viento sopla fuerte."},
-    {"id": "h5", "nombre": "Hoyo 5, La Ría", "par": 4, "metros": 360, "agua": true, "desc": "Un arroyo cruza la calle a mitad de camino. Los poderosos cierran aquí sus tratos."},
-    {"id": "h6", "nombre": "Hoyo 6, El Regreso", "par": 3, "metros": 180, "agua": false, "desc": "Un par tres largo de vuelta a la casa club."}
+    {
+      "id": "h1",
+      "nombre": "Hoyo 1, La Bajada",
+      "par": 4,
+      "metros": 340,
+      "agua": false,
+      "desc": "Una calle ancha que baja hacia el mar. Para empezar con calma."
+    },
+    {
+      "id": "h2",
+      "nombre": "Hoyo 2, El Estanque",
+      "par": 3,
+      "metros": 150,
+      "agua": true,
+      "desc": "Un par tres corto con un estanque delante del green. Si te quedas corto, al agua."
+    },
+    {
+      "id": "h3",
+      "nombre": "Hoyo 3, Los Pinos",
+      "par": 5,
+      "metros": 470,
+      "agua": false,
+      "desc": "El más largo: una calle entre pinos que dobla hacia la derecha."
+    },
+    {
+      "id": "h4",
+      "nombre": "Hoyo 4, El Mirador",
+      "par": 4,
+      "metros": 300,
+      "agua": false,
+      "desc": "Sube hacia el mirador de la bahía. Aquí el viento sopla fuerte."
+    },
+    {
+      "id": "h5",
+      "nombre": "Hoyo 5, La Ría",
+      "par": 4,
+      "metros": 360,
+      "agua": true,
+      "desc": "Un arroyo cruza la calle a mitad de camino. Los poderosos cierran aquí sus tratos."
+    },
+    {
+      "id": "h6",
+      "nombre": "Hoyo 6, El Regreso",
+      "par": 3,
+      "metros": 180,
+      "agua": false,
+      "desc": "Un par tres largo de vuelta a la casa club."
+    }
   ],
   "mesas_poquer": [
-    {"id": "casino_baja", "nombre": "Mesa de ciegas bajas", "tipos": ["casino"], "ciega": 5, "entrada": 200, "rivales": 4},
-    {"id": "casino_alta", "nombre": "Mesa de ciegas altas", "tipos": ["casino"], "ciega": 50, "entrada": 2000, "rivales": 5},
-    {"id": "trastienda", "nombre": "La partida de la trastienda", "tipos": ["taberna"], "ciega": 10, "entrada": 300, "rivales": 3, "desc": "Humo, una lámpara baja y gente que no pregunta de dónde sale el dinero."}
+    {
+      "id": "casino_baja",
+      "nombre": "Mesa de ciegas bajas",
+      "tipos": [
+        "casino"
+      ],
+      "ciega": 5,
+      "entrada": 200,
+      "rivales": 4
+    },
+    {
+      "id": "casino_alta",
+      "nombre": "Mesa de ciegas altas",
+      "tipos": [
+        "casino"
+      ],
+      "ciega": 50,
+      "entrada": 2000,
+      "rivales": 5
+    },
+    {
+      "id": "trastienda",
+      "nombre": "La partida de la trastienda",
+      "tipos": [
+        "taberna"
+      ],
+      "ciega": 10,
+      "entrada": 300,
+      "rivales": 3,
+      "desc": "Humo, una lámpara baja y gente que no pregunta de dónde sale el dinero."
+    }
   ],
   "caballos": [
-    {"id": "relampago", "nombre": "Relámpago", "velocidad": 82, "regularidad": 60},
-    {"id": "duquesa", "nombre": "Duquesa", "velocidad": 78, "regularidad": 85},
-    {"id": "trueno_negro", "nombre": "Trueno Negro", "velocidad": 88, "regularidad": 40},
-    {"id": "brisa_marina", "nombre": "Brisa Marina", "velocidad": 70, "regularidad": 75},
-    {"id": "pinguino", "nombre": "Pingüino", "velocidad": 60, "regularidad": 90},
-    {"id": "sultan", "nombre": "Sultán", "velocidad": 80, "regularidad": 70},
-    {"id": "faraona", "nombre": "La Faraona", "velocidad": 75, "regularidad": 65},
-    {"id": "cohete", "nombre": "Cohete", "velocidad": 85, "regularidad": 50},
-    {"id": "abuelo_pepe", "nombre": "Abuelo Pepe", "velocidad": 55, "regularidad": 80},
-    {"id": "gitana", "nombre": "Gitana", "velocidad": 77, "regularidad": 72}
+    {
+      "id": "relampago",
+      "nombre": "Relámpago",
+      "velocidad": 82,
+      "regularidad": 60
+    },
+    {
+      "id": "duquesa",
+      "nombre": "Duquesa",
+      "velocidad": 78,
+      "regularidad": 85
+    },
+    {
+      "id": "trueno_negro",
+      "nombre": "Trueno Negro",
+      "velocidad": 88,
+      "regularidad": 40
+    },
+    {
+      "id": "brisa_marina",
+      "nombre": "Brisa Marina",
+      "velocidad": 70,
+      "regularidad": 75
+    },
+    {
+      "id": "pinguino",
+      "nombre": "Pingüino",
+      "velocidad": 60,
+      "regularidad": 90
+    },
+    {
+      "id": "sultan",
+      "nombre": "Sultán",
+      "velocidad": 80,
+      "regularidad": 70
+    },
+    {
+      "id": "faraona",
+      "nombre": "La Faraona",
+      "velocidad": 75,
+      "regularidad": 65
+    },
+    {
+      "id": "cohete",
+      "nombre": "Cohete",
+      "velocidad": 85,
+      "regularidad": 50
+    },
+    {
+      "id": "abuelo_pepe",
+      "nombre": "Abuelo Pepe",
+      "velocidad": 55,
+      "regularidad": 80
+    },
+    {
+      "id": "gitana",
+      "nombre": "Gitana",
+      "velocidad": 77,
+      "regularidad": 72
+    }
   ],
   "presas_caza": [
-    {"id": "conejo", "nombre": "conejo", "plural": "conejos", "estaciones": ["otoño", "invierno"], "prob": 40, "distancia": 35, "oido": 40, "tamano": 25, "carne": 9, "piel": 2, "kg": 0.8, "riesgo_sanitario": 2, "sonido": "caza_crujido", "mapas": []},
-    {"id": "perdiz", "nombre": "perdiz", "genero": "m", "plural": "perdices", "estaciones": ["otoño", "invierno"], "prob": 30, "distancia": 40, "oido": 55, "tamano": 20, "carne": 12, "piel": 0, "kg": 0.3, "riesgo_sanitario": 1, "sonido": "caza_crujido", "responde_reclamo": true, "mapas": []},
-    {"id": "jabali", "nombre": "jabalí", "plural": "jabalíes", "estaciones": ["otoño", "invierno", "primavera"], "prob": 18, "distancia": 60, "oido": 50, "tamano": 70, "carne": 160, "piel": 40, "kg": 45, "embiste": 30, "dano": 20, "lesion": "herida", "trofeo": 40, "batida": true, "riesgo_sanitario": 8, "sonido": "jabali_grunido", "mapas": []},
-    {"id": "ciervo", "nombre": "ciervo", "plural": "ciervos", "estaciones": ["otoño", "invierno"], "prob": 10, "distancia": 80, "oido": 70, "tamano": 80, "carne": 260, "piel": 90, "kg": 55, "embiste": 8, "dano": 15, "lesion": "costillas", "trofeo": 100, "batida": true, "riesgo_sanitario": 3, "sonido": "caza_pasos", "responde_reclamo": true, "mapas": ["fuentefria"]},
-    {"id": "lince", "nombre": "lince", "plural": "linces", "estaciones": [], "protegida": true, "prob": 4, "distancia": 55, "oido": 85, "tamano": 40, "carne": 0, "piel": 0, "sonido": "caza_pasos", "mapas": []},
-    {"id": "jabali_rey", "nombre": "jabalí rey", "plural": "jabalíes reyes", "desc": "Un macho viejo y solitario de más de ciento cuarenta kilos, con unos colmillos de leyenda. Herido, no huye: embiste.", "estaciones": ["otoño", "invierno"], "jefe": true, "espera": 14, "prob": 1, "distancia": 90, "oido": 80, "tamano": 85, "carne": 300, "piel": 70, "kg": 80, "embiste": 50, "dano": 30, "lesion": "herida", "trofeo": 120, "riesgo_sanitario": 8, "sonido": "jabali_grunido", "mapas": []},
-    {"id": "lobo_alfa", "nombre": "lobo alfa", "plural": "lobos alfa", "desc": "El macho que guía la manada de la sierra, de unos cincuenta kilos: listo, rápido y casi invisible. Solo se permite cazarlo en invierno, para mantener la manada a raya.", "estaciones": ["invierno"], "jefe": true, "espera": 21, "prob": 1, "distancia": 100, "oido": 90, "tamano": 50, "carne": 0, "piel": 220, "kg": 0, "embiste": 10, "dano": 18, "lesion": "herida", "trofeo": 80, "sonido": "lobo_aullido", "mapas": ["fuentefria"]},
-    {"id": "oso_pardo", "nombre": "oso pardo", "plural": "osos pardos", "desc": "Un macho enorme, de más de doscientos kilos, que baja de la sierra en primavera y en otoño. Herido es lo más peligroso del monte.", "estaciones": ["primavera", "otoño"], "jefe": true, "espera": 28, "prob": 1, "distancia": 110, "oido": 75, "tamano": 95, "carne": 250, "piel": 400, "kg": 90, "embiste": 40, "dano": 40, "lesion": "costillas", "trofeo": 250, "riesgo_sanitario": 10, "sonido": "caza_oso", "mapas": ["fuentefria"]}
+    {
+      "id": "conejo",
+      "nombre": "conejo",
+      "plural": "conejos",
+      "estaciones": [
+        "otoño",
+        "invierno"
+      ],
+      "prob": 40,
+      "distancia": 35,
+      "oido": 40,
+      "tamano": 25,
+      "carne": 9,
+      "piel": 2,
+      "kg": 0.8,
+      "riesgo_sanitario": 2,
+      "sonido": "caza_crujido",
+      "mapas": []
+    },
+    {
+      "id": "perdiz",
+      "nombre": "perdiz",
+      "genero": "m",
+      "plural": "perdices",
+      "estaciones": [
+        "otoño",
+        "invierno"
+      ],
+      "prob": 30,
+      "distancia": 40,
+      "oido": 55,
+      "tamano": 20,
+      "carne": 12,
+      "piel": 0,
+      "kg": 0.3,
+      "riesgo_sanitario": 1,
+      "sonido": "caza_crujido",
+      "responde_reclamo": true,
+      "mapas": []
+    },
+    {
+      "id": "jabali",
+      "nombre": "jabalí",
+      "plural": "jabalíes",
+      "estaciones": [
+        "otoño",
+        "invierno",
+        "primavera"
+      ],
+      "prob": 18,
+      "distancia": 60,
+      "oido": 50,
+      "tamano": 70,
+      "carne": 160,
+      "piel": 40,
+      "kg": 45,
+      "embiste": 30,
+      "dano": 20,
+      "lesion": "herida",
+      "trofeo": 40,
+      "batida": true,
+      "riesgo_sanitario": 8,
+      "sonido": "jabali_grunido",
+      "mapas": []
+    },
+    {
+      "id": "ciervo",
+      "nombre": "ciervo",
+      "plural": "ciervos",
+      "estaciones": [
+        "otoño",
+        "invierno"
+      ],
+      "prob": 10,
+      "distancia": 80,
+      "oido": 70,
+      "tamano": 80,
+      "carne": 260,
+      "piel": 90,
+      "kg": 55,
+      "embiste": 8,
+      "dano": 15,
+      "lesion": "costillas",
+      "trofeo": 100,
+      "batida": true,
+      "riesgo_sanitario": 3,
+      "sonido": "caza_pasos",
+      "responde_reclamo": true,
+      "mapas": [
+        "fuentefria"
+      ]
+    },
+    {
+      "id": "lince",
+      "nombre": "lince",
+      "plural": "linces",
+      "estaciones": [],
+      "protegida": true,
+      "prob": 4,
+      "distancia": 55,
+      "oido": 85,
+      "tamano": 40,
+      "carne": 0,
+      "piel": 0,
+      "sonido": "caza_pasos",
+      "mapas": []
+    },
+    {
+      "id": "jabali_rey",
+      "nombre": "jabalí rey",
+      "plural": "jabalíes reyes",
+      "desc": "Un macho viejo y solitario de más de ciento cuarenta kilos, con unos colmillos de leyenda. Herido, no huye: embiste.",
+      "estaciones": [
+        "otoño",
+        "invierno"
+      ],
+      "jefe": true,
+      "espera": 14,
+      "prob": 1,
+      "distancia": 90,
+      "oido": 80,
+      "tamano": 85,
+      "carne": 300,
+      "piel": 70,
+      "kg": 80,
+      "embiste": 50,
+      "dano": 30,
+      "lesion": "herida",
+      "trofeo": 120,
+      "riesgo_sanitario": 8,
+      "sonido": "jabali_grunido",
+      "mapas": []
+    },
+    {
+      "id": "lobo_alfa",
+      "nombre": "lobo alfa",
+      "plural": "lobos alfa",
+      "desc": "El macho que guía la manada de la sierra, de unos cincuenta kilos: listo, rápido y casi invisible. Solo se permite cazarlo en invierno, para mantener la manada a raya.",
+      "estaciones": [
+        "invierno"
+      ],
+      "jefe": true,
+      "espera": 21,
+      "prob": 1,
+      "distancia": 100,
+      "oido": 90,
+      "tamano": 50,
+      "carne": 0,
+      "piel": 220,
+      "kg": 0,
+      "embiste": 10,
+      "dano": 18,
+      "lesion": "herida",
+      "trofeo": 80,
+      "sonido": "lobo_aullido",
+      "mapas": [
+        "fuentefria"
+      ]
+    },
+    {
+      "id": "oso_pardo",
+      "nombre": "oso pardo",
+      "plural": "osos pardos",
+      "desc": "Un macho enorme, de más de doscientos kilos, que baja de la sierra en primavera y en otoño. Herido es lo más peligroso del monte.",
+      "estaciones": [
+        "primavera",
+        "otoño"
+      ],
+      "jefe": true,
+      "espera": 28,
+      "prob": 1,
+      "distancia": 110,
+      "oido": 75,
+      "tamano": 95,
+      "carne": 250,
+      "piel": 400,
+      "kg": 90,
+      "embiste": 40,
+      "dano": 40,
+      "lesion": "costillas",
+      "trofeo": 250,
+      "riesgo_sanitario": 10,
+      "sonido": "caza_oso",
+      "mapas": [
+        "fuentefria"
+      ]
+    }
   ],
   "licencias_ocio": [
-    {"id": "caza", "nombre": "Licencia de caza", "precio": 180, "dias": 28, "tipos": ["comisaria", "armeria"], "desc": "Te deja cazar en los cotos, en temporada, durante cuatro semanas."},
-    {"id": "caza_mayor", "nombre": "Permiso de caza mayor", "precio": 350, "dias": 28, "tipos": ["comisaria"], "requiere": "caza", "desc": "Además de la licencia: para el jabalí, el ciervo y los animales jefe, y para salir de batida. Sin él, una pieza de caza mayor es una multa.", "presas": ["jabali", "ciervo", "jabali_rey", "lobo_alfa", "oso_pardo"]}
+    {
+      "id": "caza",
+      "nombre": "Licencia de caza",
+      "precio": 180,
+      "dias": 28,
+      "tipos": [
+        "comisaria",
+        "armeria"
+      ],
+      "desc": "Te deja cazar en los cotos, en temporada, durante cuatro semanas."
+    },
+    {
+      "id": "caza_mayor",
+      "nombre": "Permiso de caza mayor",
+      "precio": 350,
+      "dias": 28,
+      "tipos": [
+        "comisaria"
+      ],
+      "requiere": "caza",
+      "desc": "Además de la licencia: para el jabalí, el ciervo y los animales jefe, y para salir de batida. Sin él, una pieza de caza mayor es una multa.",
+      "presas": [
+        "jabali",
+        "ciervo",
+        "jabali_rey",
+        "lobo_alfa",
+        "oso_pardo"
+      ]
+    }
   ],
   "pruebas_deportivas": [
-    {"id": "carrera_10k", "nombre": "Carrera popular de diez kilómetros", "tipos": ["club_deportivo"], "inscripcion": 15, "tramos": [{"modo": "correr", "metros": 10000}], "rivales": 5, "premios": [300, 150, 60], "record": 1950, "record_de": "Irene Mar"},
-    {"id": "bici_vuelta", "nombre": "Vuelta ciclista a la comarca, veinte kilómetros", "tipos": ["club_deportivo"], "inscripcion": 25, "tramos": [{"modo": "bici", "metros": 20000}], "rivales": 5, "premios": [400, 200, 80], "record": 1900, "record_de": "Sara la Atleta"},
-    {"id": "travesia", "nombre": "Travesía a nado de la bahía, mil quinientos metros", "tipos": [], "lugares": ["pistas_playa"], "inscripcion": 20, "tramos": [{"modo": "nadar", "metros": 1500}], "rivales": 4, "premios": [350, 170, 70], "record": 1100, "record_de": "Irene Mar"},
-    {"id": "triatlon", "nombre": "Triatlón de Puerto Bravo", "tipos": [], "lugares": ["pistas_playa", "club_deportivo_pb"], "inscripcion": 50, "tramos": [{"modo": "nadar", "metros": 750}, {"modo": "bici", "metros": 20000}, {"modo": "correr", "metros": 5000}], "rivales": 5, "premios": [900, 450, 200], "record": 3900, "record_de": "Sara la Atleta"}
+    {
+      "id": "carrera_10k",
+      "nombre": "Carrera popular de diez kilómetros",
+      "tipos": [
+        "club_deportivo"
+      ],
+      "inscripcion": 15,
+      "tramos": [
+        {
+          "modo": "correr",
+          "metros": 10000
+        }
+      ],
+      "rivales": 5,
+      "premios": [
+        300,
+        150,
+        60
+      ],
+      "record": 1950,
+      "record_de": "Irene Mar"
+    },
+    {
+      "id": "bici_vuelta",
+      "nombre": "Vuelta ciclista a la comarca, veinte kilómetros",
+      "tipos": [
+        "club_deportivo"
+      ],
+      "inscripcion": 25,
+      "tramos": [
+        {
+          "modo": "bici",
+          "metros": 20000
+        }
+      ],
+      "rivales": 5,
+      "premios": [
+        400,
+        200,
+        80
+      ],
+      "record": 1900,
+      "record_de": "Sara la Atleta"
+    },
+    {
+      "id": "travesia",
+      "nombre": "Travesía a nado de la bahía, mil quinientos metros",
+      "tipos": [],
+      "lugares": [
+        "pistas_playa"
+      ],
+      "inscripcion": 20,
+      "tramos": [
+        {
+          "modo": "nadar",
+          "metros": 1500
+        }
+      ],
+      "rivales": 4,
+      "premios": [
+        350,
+        170,
+        70
+      ],
+      "record": 1100,
+      "record_de": "Irene Mar"
+    },
+    {
+      "id": "triatlon",
+      "nombre": "Triatlón de Puerto Bravo",
+      "tipos": [],
+      "lugares": [
+        "pistas_playa",
+        "club_deportivo_pb"
+      ],
+      "inscripcion": 50,
+      "tramos": [
+        {
+          "modo": "nadar",
+          "metros": 750
+        },
+        {
+          "modo": "bici",
+          "metros": 20000
+        },
+        {
+          "modo": "correr",
+          "metros": 5000
+        }
+      ],
+      "rivales": 5,
+      "premios": [
+        900,
+        450,
+        200
+      ],
+      "record": 3900,
+      "record_de": "Sara la Atleta"
+    }
   ],
   "caza_encargos": [
     {
@@ -420,6 +1228,623 @@
       "frases_pillado_medicinas": [
         "El veterinario oficial rastrea el lote hasta ti: lo pierdes todo."
       ]
+    }
+  ],
+  "remo": [
+    {
+      "id": "skiff",
+      "tipo": "embarcacion",
+      "nombre": "Skiff individual",
+      "nivel": 1,
+      "tripulantes": 1,
+      "modalidad": "scull",
+      "estabilidad": 48,
+      "velocidad": 1,
+      "descripcion": "Embarcación individual de scull. Ligera y sensible a cada corrección."
+    },
+    {
+      "id": "doble_scull",
+      "tipo": "embarcacion",
+      "nombre": "Doble scull",
+      "nivel": 2,
+      "tripulantes": 2,
+      "modalidad": "scull",
+      "estabilidad": 60,
+      "velocidad": 1.04,
+      "descripcion": "Dos remeros, cada uno con dos remos. Exige coordinar la entrada y la salida de las palas."
+    },
+    {
+      "id": "dos_sin",
+      "tipo": "embarcacion",
+      "nombre": "Dos sin timonel",
+      "nivel": 3,
+      "tripulantes": 2,
+      "modalidad": "punta",
+      "estabilidad": 54,
+      "velocidad": 1.03,
+      "descripcion": "Dos remeros con un remo cada uno. La dirección y el ritmo dependen de la coordinación."
+    },
+    {
+      "id": "cuatro_scull",
+      "tipo": "embarcacion",
+      "nombre": "Cuatro scull",
+      "nivel": 4,
+      "tripulantes": 4,
+      "modalidad": "scull",
+      "estabilidad": 68,
+      "velocidad": 1.07,
+      "descripcion": "Cuatro remeros con dos remos cada uno. Potente y estable en recorridos largos."
+    },
+    {
+      "id": "cuatro_sin",
+      "tipo": "embarcacion",
+      "nombre": "Cuatro sin timonel",
+      "nivel": 5,
+      "tripulantes": 4,
+      "modalidad": "punta",
+      "estabilidad": 64,
+      "velocidad": 1.09,
+      "descripcion": "Cuatro remeros de remo de punta. La sincronización de la tripulación es decisiva."
+    },
+    {
+      "id": "ocho_con",
+      "tipo": "embarcacion",
+      "nombre": "Ocho con timonel",
+      "nivel": 8,
+      "tripulantes": 8,
+      "modalidad": "punta",
+      "estabilidad": 84,
+      "velocidad": 1.13,
+      "descripcion": "Ocho remeros y un timonel. La mayor embarcación del club, desbloqueada al alcanzar nivel ocho."
+    },
+    {
+      "id": "sprint_500",
+      "tipo": "prueba",
+      "nombre": "Sprint de la Bahía",
+      "distancia": 500,
+      "dia": 2,
+      "hora": 1080,
+      "ciclo": 7,
+      "duracion": 60,
+      "inscripcion": 26,
+      "entrada": 12,
+      "tramos": 3
+    },
+    {
+      "id": "copa_1000",
+      "tipo": "prueba",
+      "nombre": "Copa de los Mil Metros",
+      "distancia": 1000,
+      "dia": 4,
+      "hora": 1080,
+      "ciclo": 7,
+      "duracion": 75,
+      "inscripcion": 32,
+      "entrada": 14,
+      "tramos": 4
+    },
+    {
+      "id": "regata_2000",
+      "tipo": "prueba",
+      "nombre": "Regata Clásica de la Costa",
+      "distancia": 2000,
+      "dia": 6,
+      "hora": 1140,
+      "ciclo": 7,
+      "duracion": 95,
+      "inscripcion": 40,
+      "entrada": 16,
+      "tramos": 6
+    },
+    {
+      "id": "mareas",
+      "tipo": "equipo",
+      "nombre": "Mareas del Puerto",
+      "procedencia": "Puerto Bravo",
+      "capitan": "Lucía Rivas",
+      "fuerza": 86,
+      "tecnica": 85,
+      "resistencia": 83,
+      "coordinacion": 88,
+      "estilo": "Salida potente y cadencia alta; muy difíciles en los primeros quinientos metros.",
+      "remadores": [
+        "Álvaro Gil",
+        "Nerea Costa",
+        "Pablo Ferrer",
+        "Eva Soler"
+      ]
+    },
+    {
+      "id": "faro_norte",
+      "tipo": "equipo",
+      "nombre": "Club Faro Norte",
+      "procedencia": "Puerto Bravo",
+      "capitan": "Mateo Leal",
+      "fuerza": 78,
+      "tecnica": 82,
+      "resistencia": 80,
+      "coordinacion": 76,
+      "estilo": "Técnica limpia y cambios de ritmo muy precisos.",
+      "remadores": [
+        "Inés Vidal",
+        "Bruno Pardo",
+        "Clara Marín",
+        "Leo Sanz"
+      ]
+    },
+    {
+      "id": "remo_lucero",
+      "tipo": "equipo",
+      "nombre": "Remo San Lucero",
+      "procedencia": "San Lucero",
+      "capitan": "Nadia Beltrán",
+      "fuerza": 82,
+      "tecnica": 78,
+      "resistencia": 88,
+      "coordinacion": 81,
+      "estilo": "Resistencia sobresaliente: suelen remontar en la segunda mitad.",
+      "remadores": [
+        "Dani Roca",
+        "Mara Gil",
+        "Iker Montes",
+        "Vera Costa"
+      ]
+    },
+    {
+      "id": "olas_doradas",
+      "tipo": "equipo",
+      "nombre": "Olas Doradas",
+      "procedencia": "Playa Dorada",
+      "capitan": "Tomás Navarro",
+      "fuerza": 76,
+      "tecnica": 86,
+      "resistencia": 75,
+      "coordinacion": 84,
+      "estilo": "Gran coordinación en aguas movidas y excelentes giros de boya.",
+      "remadores": [
+        "Sofía Leal",
+        "Hugo Vidal",
+        "Aina Ferrer",
+        "Raúl Soler"
+      ]
+    },
+    {
+      "id": "tecnica",
+      "tipo": "sesion",
+      "nombre": "Técnica de palada",
+      "tripulantes_minimos": 1,
+      "duracion": 45,
+      "kilometros": 2,
+      "descripcion": "Trabajo en el agua sobre entrada, apoyo, extracción y regreso de la pala."
+    },
+    {
+      "id": "resistencia",
+      "tipo": "sesion",
+      "nombre": "Resistencia de fondo",
+      "tripulantes_minimos": 1,
+      "duracion": 60,
+      "kilometros": 5,
+      "descripcion": "Recorrido continuo y controlado para mejorar la resistencia y sostener la cadencia."
+    },
+    {
+      "id": "coordinacion",
+      "tipo": "sesion",
+      "nombre": "Sincronización de tripulación",
+      "tripulantes_minimos": 2,
+      "duracion": 50,
+      "kilometros": 3,
+      "descripcion": "Práctica en pareja o tripulación abierta: todas las palas entran y salen a la vez."
+    },
+    {
+      "id": "equilibrio",
+      "tipo": "sesion",
+      "nombre": "Equilibrio y control del casco",
+      "tripulantes_minimos": 1,
+      "duracion": 35,
+      "kilometros": 1,
+      "descripcion": "Ejercicios de estabilidad, dirección y correcciones pequeñas del casco."
+    },
+    {
+      "id": "fuerza_seco",
+      "tipo": "sesion",
+      "nombre": "Preparación física en seco",
+      "tripulantes_minimos": 1,
+      "duracion": 40,
+      "kilometros": 0,
+      "descripcion": "Trabajo de piernas, espalda, abdomen y movilidad antes de entrar al agua."
+    },
+    {
+      "id": "entrada",
+      "tipo": "ejercicio",
+      "nombre": "Entrada limpia de la pala",
+      "sesion": "tecnica",
+      "habilidad": "tecnica",
+      "base": 74,
+      "ganancia": 3,
+      "ayuda": "Introduce la pala sin salpicar y con el ángulo correcto."
+    },
+    {
+      "id": "apoyo",
+      "tipo": "ejercicio",
+      "nombre": "Apoyo firme en el agua",
+      "sesion": "tecnica",
+      "habilidad": "tecnica",
+      "base": 68,
+      "ganancia": 3,
+      "ayuda": "Transmite la fuerza sin que la pala resbale."
+    },
+    {
+      "id": "extraccion",
+      "tipo": "ejercicio",
+      "nombre": "Extracción al final de la palada",
+      "sesion": "tecnica",
+      "habilidad": "tecnica",
+      "base": 70,
+      "ganancia": 2,
+      "ayuda": "Saca la pala al terminar el impulso, sin frenar el casco."
+    },
+    {
+      "id": "regreso",
+      "tipo": "ejercicio",
+      "nombre": "Regreso relajado de la pala",
+      "sesion": "tecnica",
+      "habilidad": "ritmo",
+      "base": 78,
+      "ganancia": 2,
+      "ayuda": "Recupera la posición con suavidad y prepara la siguiente entrada."
+    },
+    {
+      "id": "cadena",
+      "tipo": "ejercicio",
+      "nombre": "Cadena de piernas y tronco",
+      "sesion": "tecnica",
+      "habilidad": "coordinacion",
+      "base": 58,
+      "ganancia": 4,
+      "ayuda": "Coordina piernas, tronco y brazos en una secuencia continua."
+    },
+    {
+      "id": "fondo_ritmo",
+      "tipo": "ejercicio",
+      "nombre": "Cadencia constante",
+      "sesion": "resistencia",
+      "habilidad": "resistencia",
+      "base": 72,
+      "ganancia": 3,
+      "ayuda": "Mantén la misma cadencia durante todo el tramo."
+    },
+    {
+      "id": "fondo_respira",
+      "tipo": "ejercicio",
+      "nombre": "Respiración acompasada",
+      "sesion": "resistencia",
+      "habilidad": "resistencia",
+      "base": 77,
+      "ganancia": 2,
+      "ayuda": "Evita acelerar la respiración al subir el ritmo."
+    },
+    {
+      "id": "fondo_piernas",
+      "tipo": "ejercicio",
+      "nombre": "Impulso de piernas",
+      "sesion": "resistencia",
+      "habilidad": "resistencia",
+      "base": 67,
+      "ganancia": 4,
+      "ayuda": "Empieza el impulso con las piernas y conserva la espalda estable."
+    },
+    {
+      "id": "fondo_tronco",
+      "tipo": "ejercicio",
+      "nombre": "Apertura controlada del tronco",
+      "sesion": "resistencia",
+      "habilidad": "tecnica",
+      "base": 60,
+      "ganancia": 3,
+      "ayuda": "Aprovecha el tronco sin balancearte en exceso."
+    },
+    {
+      "id": "fondo_final",
+      "tipo": "ejercicio",
+      "nombre": "Mantener la técnica con cansancio",
+      "sesion": "resistencia",
+      "habilidad": "resistencia",
+      "base": 50,
+      "ganancia": 5,
+      "ayuda": "Conserva una palada limpia aunque aumente la fatiga."
+    },
+    {
+      "id": "sync_entrada",
+      "tipo": "ejercicio",
+      "nombre": "Entrada sincronizada",
+      "sesion": "coordinacion",
+      "habilidad": "coordinacion",
+      "base": 75,
+      "ganancia": 3,
+      "ayuda": "Haz entrar todas las palas al mismo tiempo."
+    },
+    {
+      "id": "sync_ritmo",
+      "tipo": "ejercicio",
+      "nombre": "Cadencia de la tripulación",
+      "sesion": "coordinacion",
+      "habilidad": "ritmo",
+      "base": 70,
+      "ganancia": 3,
+      "ayuda": "Escucha el compás y ajusta la frecuencia a la persona que marca el ritmo."
+    },
+    {
+      "id": "sync_voces",
+      "tipo": "ejercicio",
+      "nombre": "Señales del timonel",
+      "sesion": "coordinacion",
+      "habilidad": "coordinacion",
+      "base": 79,
+      "ganancia": 2,
+      "ayuda": "Responde a las indicaciones y conserva la trayectoria."
+    },
+    {
+      "id": "sync_recuperar",
+      "tipo": "ejercicio",
+      "nombre": "Recuperación conjunta",
+      "sesion": "coordinacion",
+      "habilidad": "coordinacion",
+      "base": 66,
+      "ganancia": 4,
+      "ayuda": "Todas las palas vuelven a la posición a la vez."
+    },
+    {
+      "id": "sync_acelerar",
+      "tipo": "ejercicio",
+      "nombre": "Aceleración coordinada",
+      "sesion": "coordinacion",
+      "habilidad": "tecnica",
+      "base": 55,
+      "ganancia": 4,
+      "ayuda": "Sube la frecuencia sin que la tripulación pierda el compás."
+    },
+    {
+      "id": "eq_casco",
+      "tipo": "ejercicio",
+      "nombre": "Equilibrio del casco",
+      "sesion": "equilibrio",
+      "habilidad": "equilibrio",
+      "base": 72,
+      "ganancia": 3,
+      "ayuda": "Evita movimientos bruscos que hagan oscilar la embarcación."
+    },
+    {
+      "id": "eq_direccion",
+      "tipo": "ejercicio",
+      "nombre": "Corrección de dirección",
+      "sesion": "equilibrio",
+      "habilidad": "equilibrio",
+      "base": 75,
+      "ganancia": 2,
+      "ayuda": "Corrige el rumbo con movimientos pequeños."
+    },
+    {
+      "id": "eq_oleaje",
+      "tipo": "ejercicio",
+      "nombre": "Lectura del oleaje",
+      "sesion": "equilibrio",
+      "habilidad": "tecnica",
+      "base": 62,
+      "ganancia": 3,
+      "ayuda": "Acompaña el movimiento del agua y no luches contra cada ola."
+    },
+    {
+      "id": "eq_paladas",
+      "tipo": "ejercicio",
+      "nombre": "Paladas equilibradas",
+      "sesion": "equilibrio",
+      "habilidad": "tecnica",
+      "base": 68,
+      "ganancia": 3,
+      "ayuda": "Aplica la misma presión en ambos lados."
+    },
+    {
+      "id": "eq_estabilidad",
+      "tipo": "ejercicio",
+      "nombre": "Estabilidad al recuperar",
+      "sesion": "equilibrio",
+      "habilidad": "equilibrio",
+      "base": 58,
+      "ganancia": 4,
+      "ayuda": "Mantén el casco estable durante el regreso de las palas."
+    },
+    {
+      "id": "seco_piernas",
+      "tipo": "ejercicio",
+      "nombre": "Fuerza de piernas",
+      "sesion": "fuerza_seco",
+      "habilidad": "resistencia",
+      "base": 72,
+      "ganancia": 3,
+      "ayuda": "Fortalece el impulso inicial que transmite la fuerza al carro y al remo."
+    },
+    {
+      "id": "seco_espalda",
+      "tipo": "ejercicio",
+      "nombre": "Resistencia de espalda",
+      "sesion": "fuerza_seco",
+      "habilidad": "resistencia",
+      "base": 63,
+      "ganancia": 4,
+      "ayuda": "Mantén una postura sólida durante esfuerzos repetidos."
+    },
+    {
+      "id": "seco_abdomen",
+      "tipo": "ejercicio",
+      "nombre": "Estabilidad abdominal",
+      "sesion": "fuerza_seco",
+      "habilidad": "equilibrio",
+      "base": 70,
+      "ganancia": 3,
+      "ayuda": "Estabiliza el tronco para que la fuerza llegue a la pala."
+    },
+    {
+      "id": "seco_movilidad",
+      "tipo": "ejercicio",
+      "nombre": "Movilidad de hombros",
+      "sesion": "fuerza_seco",
+      "habilidad": "tecnica",
+      "base": 82,
+      "ganancia": 2,
+      "ayuda": "Mejora el recorrido de los brazos sin cargar los hombros."
+    },
+    {
+      "id": "seco_circuito",
+      "tipo": "ejercicio",
+      "nombre": "Circuito de fuerza y recuperación",
+      "sesion": "fuerza_seco",
+      "habilidad": "resistencia",
+      "base": 54,
+      "ganancia": 5,
+      "ayuda": "Alterna esfuerzos breves y recuperación controlada."
+    },
+    {
+      "id": "salida_explosiva",
+      "tipo": "maniobra",
+      "nombre": "Salida potente",
+      "fase": "salida",
+      "factor_tiempo": 0.91,
+      "fatiga": 13,
+      "recupera": 0,
+      "bono_tecnica": 2,
+      "bono_coordinacion": 2,
+      "ayuda": "Acelera con una secuencia fuerte, pero no gastes toda la reserva."
+    },
+    {
+      "id": "salida_controlada",
+      "tipo": "maniobra",
+      "nombre": "Salida progresiva",
+      "fase": "salida",
+      "factor_tiempo": 0.96,
+      "fatiga": 7,
+      "recupera": 1,
+      "bono_tecnica": 1,
+      "bono_coordinacion": 1,
+      "ayuda": "Prioriza una salida limpia y gana velocidad de forma gradual."
+    },
+    {
+      "id": "palada_larga",
+      "tipo": "maniobra",
+      "nombre": "Palada larga y eficaz",
+      "fase": "todas",
+      "factor_tiempo": 0.98,
+      "fatiga": 7,
+      "recupera": 1,
+      "bono_tecnica": 2,
+      "bono_coordinacion": 1,
+      "ayuda": "Alarga la palada manteniendo el apoyo firme."
+    },
+    {
+      "id": "cadencia_alta",
+      "tipo": "maniobra",
+      "nombre": "Cadencia alta",
+      "fase": "todas",
+      "factor_tiempo": 0.91,
+      "fatiga": 15,
+      "recupera": 0,
+      "bono_tecnica": 1,
+      "bono_coordinacion": 3,
+      "ayuda": "Aumenta la frecuencia. Es rápida, pero consume más energía."
+    },
+    {
+      "id": "palada_tecnica",
+      "tipo": "maniobra",
+      "nombre": "Palada técnica",
+      "fase": "todas",
+      "factor_tiempo": 0.94,
+      "fatiga": 5,
+      "recupera": 1,
+      "bono_tecnica": 4,
+      "bono_coordinacion": 2,
+      "ayuda": "Reduce el desperdicio de fuerza y conserva la dirección."
+    },
+    {
+      "id": "remada_sincronizada",
+      "tipo": "maniobra",
+      "nombre": "Remada sincronizada",
+      "fase": "todas",
+      "factor_tiempo": 0.92,
+      "fatiga": 9,
+      "recupera": 0,
+      "bono_tecnica": 3,
+      "bono_coordinacion": 7,
+      "ayuda": "La tripulación se mueve como una unidad."
+    },
+    {
+      "id": "corregir_oleaje",
+      "tipo": "maniobra",
+      "nombre": "Corregir rumbo y oleaje",
+      "fase": "medio",
+      "factor_tiempo": 1.01,
+      "fatiga": 4,
+      "recupera": 1,
+      "bono_tecnica": 3,
+      "bono_coordinacion": 1,
+      "ayuda": "Estabiliza el casco y corrige la trayectoria ante la corriente."
+    },
+    {
+      "id": "recuperar_ritmo",
+      "tipo": "maniobra",
+      "nombre": "Recuperar energía",
+      "fase": "medio",
+      "factor_tiempo": 1.06,
+      "fatiga": 0,
+      "recupera": 8,
+      "bono_tecnica": 2,
+      "bono_coordinacion": 1,
+      "ayuda": "Baja un poco la cadencia para recuperar fuerzas."
+    },
+    {
+      "id": "sprint_final",
+      "tipo": "maniobra",
+      "nombre": "Sprint de llegada",
+      "fase": "final",
+      "factor_tiempo": 0.86,
+      "fatiga": 20,
+      "recupera": 0,
+      "bono_tecnica": 0,
+      "bono_coordinacion": 4,
+      "ayuda": "Vacía la reserva en el último tramo y busca la línea de meta."
+    },
+    {
+      "id": "calma",
+      "tipo": "condicion",
+      "nombre": "Agua en calma",
+      "factor_tiempo": 1,
+      "detalle": "El agua está tranquila y la visibilidad es buena."
+    },
+    {
+      "id": "corriente_favorable",
+      "tipo": "condicion",
+      "nombre": "Corriente favorable",
+      "factor_tiempo": 0.96,
+      "detalle": "La corriente ayuda a mantener la velocidad si sigues bien el eje del recorrido."
+    },
+    {
+      "id": "viento_frontal",
+      "tipo": "condicion",
+      "nombre": "Viento de frente",
+      "factor_tiempo": 1.08,
+      "detalle": "El viento frena las embarcaciones en los tramos abiertos."
+    },
+    {
+      "id": "viento_cruzado",
+      "tipo": "condicion",
+      "nombre": "Viento cruzado",
+      "factor_tiempo": 1.05,
+      "detalle": "El viento lateral obliga a mantener la dirección y el equilibrio."
+    },
+    {
+      "id": "oleaje",
+      "tipo": "condicion",
+      "nombre": "Oleaje moderado",
+      "factor_tiempo": 1.07,
+      "detalle": "Las olas hacen trabajar más al timonel y a la tripulación."
     }
   ]
 }

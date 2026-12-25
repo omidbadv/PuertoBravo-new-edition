@@ -10,6 +10,7 @@ from . import contenido
 from .ciudad_viva import Escena
 from .i18n import tr
 from .menus import Menu, Opcion
+from .remo import Remo
 from .subsistemas import Subsistema, registrar
 
 
@@ -93,6 +94,7 @@ class DeportesNauticos(Subsistema):
         super().__init__(p)
         self._actividad = None
         self._menu_actividad = None
+        self.remo = Remo(self)
 
     def activo(self):
         try:
@@ -177,6 +179,8 @@ class DeportesNauticos(Subsistema):
         return DISCIPLINAS[disciplina]["campeon"]["nombre"]
 
     def proximo_evento(self, disciplina):
+        if disciplina == "remo":
+            return self.remo.proximo_evento()
         datos = DISCIPLINAS[disciplina]
         hoy = max(1, int(self.p.dia))
         inicio = datos["dia"]
@@ -204,6 +208,8 @@ class DeportesNauticos(Subsistema):
         if l is None or not self.activo():
             return []
         disciplina = SEDE_EN_DISCIPLINA.get(getattr(l, "id", ""))
+        if disciplina == "remo":
+            return self.remo.opciones_lugar(l)
         if disciplina is None:
             return []
         datos = DISCIPLINAS[disciplina]
@@ -238,16 +244,23 @@ class DeportesNauticos(Subsistema):
         return ops
 
     def calendario(self, disciplina=None):
-        ids = (disciplina,) if disciplina in DISCIPLINAS else tuple(DISCIPLINAS)
+        if disciplina == "remo":
+            return self.remo.calendario()
+        ids = (disciplina,) if disciplina == "motonautica" else ("motonautica",)
         lineas = [tr("Calendario de competiciones náuticas:")]
         for ident in ids:
             evento = self.proximo_evento(ident)
             lineas.append(tr("{nombre}: día {dia}, {hora}; rival anunciado: {rival}.").format(
                 nombre=DISCIPLINAS[ident]["nombre"], dia=evento["dia"],
                 hora=_hora(evento["hora"]), rival=evento["rival"]))
+        if disciplina is None:
+            lineas.append(self.remo.calendario())
         return "\n".join(lineas)
 
     def entrenar(self, disciplina):
+        if disciplina == "remo":
+            self.remo.menu_entrenar()
+            return
         if not self.activo() or disciplina not in DISCIPLINAS:
             self.p.app.decir(tr("Ese entrenamiento náutico no está disponible."), True)
             return
@@ -264,6 +277,9 @@ class DeportesNauticos(Subsistema):
         self._mostrar_fase()
 
     def competir(self, disciplina):
+        if disciplina == "remo":
+            self.remo.menu_competir()
+            return
         if not self.activo() or disciplina not in DISCIPLINAS:
             return
         if self._actividad is not None:
@@ -428,6 +444,9 @@ class DeportesNauticos(Subsistema):
         self.p.app.decir(resumen, True)
 
     def ver_competicion(self, disciplina):
+        if disciplina == "remo":
+            self.remo.menu_espectador()
+            return
         if not self.activo() or disciplina not in DISCIPLINAS:
             return
         datos = DISCIPLINAS[disciplina]

@@ -36,11 +36,26 @@ def test_las_sedes_abren_opciones_accesibles_de_entrenamiento_y_competicion(robo
     assert any("Conocer al campeón" in t for t in textos)
     assert any("Próxima competición" in t for t in textos)
 
+def test_el_club_de_remo_muestra_menu_completo_y_regatas_del_dia(robot):
+    from juego import menus_lugar
+
+    p = robot.nueva_partida()
+    p.dia = 2
+    p.reloj = 18 * 60
+    local = p.lugares["pb_club_remo"]
+    p.j.x, p.j.y = local.x, local.y
+    menus_lugar.lugar(p, local)
+    textos = [o.texto for o in robot.app.pila[-1].opciones]
+    assert any("Entrenar remo: elegir embarcación y sesión" in t for t in textos)
+    assert any("Conocer las embarcaciones y modalidades" in t for t in textos)
+    assert any("Inscribirte en Sprint de la Bahía" in t for t in textos)
+    assert any("Escuchar la regata: Sprint de la Bahía" in t for t in textos)
+
 
 def test_el_entrenamiento_guarda_progreso_individual_sin_mezclarlo_con_los_deportes(robot):
     from juego.menus import Menu
 
-    for disciplina in sorted(DN.DISCIPLINAS):
+    for disciplina in ("motonautica",):
         p = robot.nueva_partida()
         dp = p.sis.deportes_nauticos
         progreso_clubes = copy.deepcopy(p.j.deportes.progreso_personal)
@@ -76,6 +91,143 @@ def test_una_regata_o_carrera_registra_palmares_sin_alterar_otras_ramas(robot):
     assert p.j.deportes.progreso_nautico["motonautica"]["xp"] > 0
     assert p.j.deportes.progreso_marcial == progreso_marcial
 
+
+
+def test_remo_tiene_una_flotilla_completa_tres_distancias_y_cinco_sesiones(robot):
+    p = robot.nueva_partida()
+    remo = p.sis.deportes_nauticos.remo
+    assert len(remo.embarcaciones()) == 6
+    assert len(remo.pruebas()) == 3
+    assert len(remo.equipos()) == 4
+    assert len(remo.sesiones()) == 5
+    assert len(remo.condiciones()) == 5
+    assert len(remo.datos("ejercicio")) == 25
+    assert {x["distancia"] for x in remo.pruebas()} == {500, 1000, 2000}
+    assert {x["id"] for x in remo.embarcaciones()} >= {
+        "skiff", "doble_scull", "dos_sin", "cuatro_scull", "cuatro_sin", "ocho_con",
+    }
+
+
+def test_menu_del_club_de_remo_muestra_sesiones_calendario_y_flotilla(robot):
+    from juego import menus_lugar
+
+    p = robot.nueva_partida()
+    p.dia = 1
+    p.reloj = 18 * 60
+    local = p.lugares["pb_club_remo"]
+    p.j.x, p.j.y = local.x, local.y
+    menus_lugar.lugar(p, local)
+    textos = [o.texto for o in robot.app.pila[-1].opciones]
+    assert any("Entrenar remo: elegir embarcación y sesión" in t for t in textos)
+    assert any("Conocer las embarcaciones y modalidades" in t for t in textos)
+    assert any("Consultar tu ficha, marcas y palmarés de remo" in t for t in textos)
+    assert any("Consultar el calendario de regatas" in t for t in textos)
+    assert any("Conocer los equipos, capitanes y campeones" in t for t in textos)
+
+
+def test_entrenamiento_de_remo_mejora_atributos_y_registra_kilometros(robot):
+    from juego.menus import Menu
+
+    p = robot.nueva_partida()
+    remo = p.sis.deportes_nauticos.remo
+    progreso_otros = copy.deepcopy(p.j.deportes.progreso_personal)
+    progreso_marcial = copy.deepcopy(p.j.deportes.progreso_marcial)
+    tecnica_antes = remo.progreso()["tecnica"]
+    remo.entrenar("tecnica", "skiff")
+    for _ in range(5):
+        menu = robot.app.pila[-1]
+        assert isinstance(menu, Menu)
+        menu.opciones[0].accion()
+    ficha = remo.progreso()
+    assert ficha["sesiones"] == 1
+    assert ficha["entrenos_agua"] == 1
+    assert ficha["kilometros"] == 2.0
+    assert ficha["kilometros_entrenamiento"] == 2.0
+    assert ficha["sesiones_por_tipo"]["tecnica"] == 1
+    assert ficha["intentos"] == 5
+    assert ficha["xp"] > 0
+    assert ficha["tecnica"] > tecnica_antes
+    assert p.j.deportes.progreso_personal == progreso_otros
+    assert p.j.deportes.progreso_marcial == progreso_marcial
+
+
+def test_preparacion_en_seco_no_suma_kilometros_de_agua(robot):
+    from juego.menus import Menu
+
+    p = robot.nueva_partida()
+    remo = p.sis.deportes_nauticos.remo
+    remo.entrenar("fuerza_seco", "skiff")
+    for _ in range(5):
+        menu = robot.app.pila[-1]
+        assert isinstance(menu, Menu)
+        menu.opciones[0].accion()
+    ficha = remo.progreso()
+    assert ficha["entrenos_seco"] == 1
+    assert ficha["kilometros"] == 0
+    assert ficha["sesiones_por_tipo"]["fuerza_seco"] == 1
+
+
+def test_regata_de_tres_tramos_registra_tiempo_clasificacion_y_medalla(robot):
+    from juego.menus import Menu
+
+    p = robot.nueva_partida()
+    p.dia = 2
+    p.reloj = 18 * 60
+    p.j.dinero = 1000
+    remo = p.sis.deportes_nauticos.remo
+    remo.competir("sprint_500", "skiff")
+    for _ in range(3):
+        menu = robot.app.pila[-1]
+        assert isinstance(menu, Menu)
+        menu.opciones[0].accion()
+    ficha = remo.progreso()
+    record = remo.palmares()
+    assert record["participaciones"] == 1
+    assert record["victorias"] + record["derrotas"] == 1
+    assert record["podios"] in (0, 1)
+    assert ficha["kilometros_competicion"] == 0.5
+    assert ficha["kilometros"] == 0.5
+    assert ficha["mejores_tiempos"]["skiff_500"] > 0
+    assert sum(ficha["medallas"].values()) in (0, 1)
+    assert record["mejor_tiempo"] > 0
+
+
+def test_el_ocho_se_desbloquea_al_alcanzar_el_nivel_ocho(robot):
+    p = robot.nueva_partida()
+    remo = p.sis.deportes_nauticos.remo
+    assert "ocho_con" not in {x["id"] for x in remo.disponibles()}
+    remo.progreso()["xp"] = 7 * 180
+    assert remo.nivel() == 8
+    assert "ocho_con" in {x["id"] for x in remo.disponibles()}
+
+
+def test_los_datos_antiguos_de_remo_reciben_campos_nuevos_sin_perder_marcas(robot):
+    p = robot.nueva_partida()
+    dp = p.j.deportes
+    dp.progreso_nautico = {"remo": {"xp": 180, "nivel": 2, "sesiones": 3, "puntos": 8}}
+    dp.palmares_nautico = {"remo": {"participaciones": 2, "victorias": 1, "derrotas": 1, "titulos": 1}}
+    remo = p.sis.deportes_nauticos.remo
+    texto = remo.ficha_txt()
+    assert "Entrenamientos: 3" in texto
+    assert "victorias: 1" in texto.lower()
+    assert dp.progreso_nautico["remo"]["xp"] == 180
+    assert dp.palmares_nautico["remo"]["titulos"] == 1
+
+
+def test_los_campos_especificos_de_remo_se_guardan_en_el_estado():
+    original = EstadoDeportes()
+    original.progreso_nautico = {
+        "remo": {"xp": 540, "sesiones": 4, "tecnica": 70, "kilometros": 8.5,
+                 "mejores_tiempos": {"doble_scull_1000": 244.2}},
+    }
+    original.palmares_nautico = {
+        "remo": {"participaciones": 3, "victorias": 1, "medallas": {"oro": 1}},
+    }
+    guardado = original.a_dict()
+    recuperado = EstadoDeportes()
+    recuperado.de_dict(guardado)
+    assert recuperado.progreso_nautico == original.progreso_nautico
+    assert recuperado.palmares_nautico == original.palmares_nautico
 
 def test_el_estado_nautico_se_guarda_en_campos_separados():
     original = EstadoDeportes()
