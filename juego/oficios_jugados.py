@@ -256,7 +256,7 @@ def extras(p, l):
     if l is None or not hasattr(p, "sis"):
         return []
     return (p.sis.acciones_lugar.opciones_lugar(l)               # las acciones escritas en los datos y en los mods (acciones_lugar.py)
-            + p.sis.oficios.opciones_lugar(l) + p.sis.deportes.opciones_lugar(l) + p.sis.deportes_clubes.opciones_lugar(l) + p.sis.alquileres.opciones_lugar(l)
+            + p.sis.oficios.opciones_lugar(l) + p.sis.deportes.opciones_lugar(l) + p.sis.deportes_clubes.opciones_lugar(l) + p.sis.deportes_marciales.opciones_lugar(l) + p.sis.alquileres.opciones_lugar(l)
             + p.sis.conservera.opciones_lugar(l)                 # el ahumadero, en la pescadería y en tu local con cocina (conservera.py)
             + p.sis.bosque.opciones_lugar(l)                     # tu parcela forestal, en la cooperativa del campo (bosque.py)
             + p.sis.agua_campo.opciones_lugar(l) + p.sis.certificacion_campo.opciones_lugar(l)   # el agua, el tiempo y los sellos, en la cooperativa del campo
