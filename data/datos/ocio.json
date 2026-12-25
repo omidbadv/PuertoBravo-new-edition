@@ -1816,6 +1816,42 @@
       "ayuda": "Vacía la reserva en el último tramo y busca la línea de meta."
     },
     {
+      "id": "salida_individual_controlada",
+      "tipo": "maniobra",
+      "nombre": "Salida controlada de skiff",
+      "fase": "salida",
+      "factor_tiempo": 0.96,
+      "fatiga": 7,
+      "recupera": 1,
+      "bono_tecnica": 2,
+      "bono_coordinacion": 0,
+      "ayuda": "Acelera de forma progresiva y mantiene estable el casco de la embarcación individual."
+    },
+    {
+      "id": "palada_sostenida_individual",
+      "tipo": "maniobra",
+      "nombre": "Palada sostenida de skiff",
+      "fase": "medio",
+      "factor_tiempo": 0.96,
+      "fatiga": 6,
+      "recupera": 2,
+      "bono_tecnica": 3,
+      "bono_coordinacion": 0,
+      "ayuda": "Mantén una palada regular y eficiente para conservar la velocidad sin agotar la reserva."
+    },
+    {
+      "id": "sprint_final_individual",
+      "tipo": "maniobra",
+      "nombre": "Sprint final individual",
+      "fase": "final",
+      "factor_tiempo": 0.9,
+      "fatiga": 15,
+      "recupera": 0,
+      "bono_tecnica": 2,
+      "bono_coordinacion": 0,
+      "ayuda": "Aumenta la frecuencia de palada en el último tramo sin perder el control del skiff."
+    },
+    {
       "id": "calma",
       "tipo": "condicion",
       "nombre": "Agua en calma",
