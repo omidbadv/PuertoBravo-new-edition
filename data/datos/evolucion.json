@@ -15205,5 +15205,155 @@
         "Te sienta mal: {remedio} lleva lo mismo que lo que ya te has tomado hoy. No se deben juntar; mira siempre el prospecto."
       ]
     }
+  ],
+  "deportes": [
+    {
+      "id": "general",
+      "colectivas_jugadas": 5,
+      "colectivas_animo": 6,
+      "colectivas_horas": 1,
+      "colectivas_rival_pct": 45,
+      "colectivas_practica": 1.5,
+      "colectivas_practica_max": 15,
+      "colectivas_habilidad_factor": 0.2,
+      "colectivas_enfoque_factor": 0.1,
+      "colectivas_racha_max": 5,
+      "colectivas_racha_bono": 0.8,
+      "colectivas_fatiga_max": 85,
+      "colectivas_fatiga_resistencia": 0.18,
+      "colectivas_fatiga_factor": 0.28,
+      "colectivas_ventaja_max": 20,
+      "colectivas_ventaja_base": 8,
+      "colectivas_ventaja_tactica": 0.05,
+      "colectivas_impulso_min": -8,
+      "colectivas_impulso_max": 12,
+      "colectivas_impulso_preparacion": 3,
+      "colectivas_impulso_acierto": 4,
+      "colectivas_impulso_fallo": 4,
+      "colectivas_esfuerzo_intenso": 12,
+      "colectivas_esfuerzo_preparacion": 4,
+      "colectivas_esfuerzo_defensivo": 6,
+      "colectivas_esfuerzo_normal": 8,
+      "colectivas_resistencia_divisor": 250,
+      "colectivas_precision_fallo_min": 3,
+      "colectivas_precision_fallo_max": 6,
+      "colectivas_precision_rival_min": -2,
+      "colectivas_precision_rival_max": 1,
+      "colectivas_beisbol_jonron_pct": 12,
+      "colectivas_beisbol_rival_factor": 0.3,
+      "colectivas_beisbol_rival_max_pct": 35,
+      "colectivas_contra_bonus": 10,
+      "colectivas_tactica_contra_factor": 0.08,
+      "colectivas_mejora_min": 1,
+      "colectivas_mejora_max": 4,
+      "colectivas_mejora_acierto": 1,
+      "colectivas_mejora_fallo": 1,
+      "colectivas_acierto_alto": 0.75,
+      "colectivas_acierto_bajo": 0.25,
+      "colectivas_arco_viento_frontal": -8,
+      "colectivas_arco_viento_lateral": -6,
+      "colectivas_arco_distancia": -10,
+      "colectivas_arco_presion_final": -4,
+      "colectivas_arco_compensar_frontal": 8,
+      "colectivas_arco_compensar_lateral": 6,
+      "jugadas_baloncesto": [
+        "Recibes el balón en la frontal; un defensor te cierra el paso.",
+        "Tu compañero te encuentra libre en la esquina.",
+        "Robas el balón y sales rápido al contraataque.",
+        "Quedan pocos segundos de posesión; hay que decidir."
+      ],
+      "jugadas_voleibol": [
+        "El rival manda el balón al fondo de tu campo.",
+        "El saque viene flotando hacia tu zona.",
+        "Tu equipo recibe y prepara el ataque.",
+        "El balón queda alto junto a la red."
+      ],
+      "jugadas_balonmano": [
+        "Recibes cerca de la línea de nueve metros; la defensa se cierra.",
+        "El pivote pide el balón entre dos defensores.",
+        "Recuperas el balón y el equipo sale al contraataque.",
+        "El portero rival se adelanta un paso."
+      ],
+      "jugadas_badminton": [
+        "El volante viene alto hacia el fondo de la pista.",
+        "Tu rival se acerca a la red y deja espacio atrás.",
+        "El intercambio se alarga; busca un hueco.",
+        "El volante cae cerca de la línea lateral."
+      ],
+      "frases_acierto_colectivo": [
+        "¡Buena jugada! Sumas {puntos} al marcador.",
+        "¡Punto para ti! Añades {puntos} al marcador."
+      ],
+      "frases_fallo_colectivo": [
+        "La jugada no sale; el rival recupera la iniciativa.",
+        "Se te escapa por poco. Toca defender."
+      ],
+      "frases_final_colectivo": [
+        "Final de {deporte}: {a} a {b}. {como}"
+      ],
+      "colectivas_inscripcion": 30,
+      "colectivas_premio": 300,
+      "colectivas_partidos_min": 3,
+      "colectivas_partido_mejora": 2,
+      "entreno_precio": 25,
+      "entreno_horas": 1,
+      "entreno_tecnica": 5,
+      "entreno_resistencia": 4,
+      "entreno_tactica": 3,
+      "jugadas_futbol_sala": [
+        "Recibes en una pista pequeña y un rival te encierra junto a la banda.",
+        "Un compañero se desmarca a tu espalda.",
+        "La defensa deja un hueco frente al área.",
+        "El portero sale a tapar el primer palo."
+      ],
+      "jugadas_rugby": [
+        "Tu equipo está cerca de la línea de ensayo.",
+        "Un defensor sale a por ti y el apoyo llega por la derecha.",
+        "Hay espacio para patear a palos.",
+        "El rival se ha cerrado y puedes cambiar el sentido del ataque."
+      ],
+      "jugadas_beisbol": [
+        "El lanzador se prepara y el público guarda silencio.",
+        "La bola viene rápida por el centro.",
+        "Hay un corredor en primera base.",
+        "El lanzamiento viene alto y puedes esperar o batear."
+      ],
+      "jugadas_hockey": [
+        "El disco queda junto a la banda.",
+        "Un compañero entra libre por el centro.",
+        "El portero tapa el primer palo.",
+        "El rival inicia una salida rápida."
+      ],
+      "jugadas_tenis_mesa": [
+        "La pelota bota corta cerca de la red.",
+        "El rival manda un golpe rápido hacia tu revés.",
+        "La pelota llega alta y ofrece ocasión de remate.",
+        "El intercambio va de lado a lado de la mesa."
+      ],
+      "jugadas_squash": [
+        "La pelota vuelve de la pared frontal hacia tu derecha.",
+        "Tu rival se queda cerca de la línea de saque.",
+        "La pelota rebota muy cerca del suelo.",
+        "Tienes tiempo para recuperar el centro de la pista."
+      ],
+      "jugadas_padel": [
+        "La pareja rival sube a la red.",
+        "La pelota rebota en el cristal del fondo.",
+        "Tu compañero cubre el centro y te deja la banda.",
+        "La bola queda alta junto a la red."
+      ],
+      "jugadas_esgrima": [
+        "Tu rival avanza con la punta en línea.",
+        "Hay distancia para una finta y un cambio de ritmo.",
+        "El rival amaga un ataque al pecho.",
+        "Tu parada puede abrir una respuesta inmediata."
+      ],
+      "jugadas_tiro_arco": [
+        "La diana está a diez metros y el viento llega de frente.",
+        "La diana está a dieciocho metros; la brisa empuja desde la izquierda.",
+        "La siguiente ronda es más lejana y el silencio ayuda a concentrarte.",
+        "El juez anuncia el último disparo de la tanda."
+      ]
+    }
   ]
 }
