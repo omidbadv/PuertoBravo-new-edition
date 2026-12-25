@@ -93,6 +93,12 @@ def lugar(p, l):
         f = {"exportacion": mi.exportacion, "contrabando": mi.contrabando, "taller_armas": mi.taller_armas, "escondite": mi.escondite}[l.tipo]
     if l.tipo in ("sede_banda", "base_rival"):                    # tus sedes y las bases rivales (sedes_banda.py, 1.8.5)
         f = p.sis.sedes.menu_lugar
+    if l.tipo == "pabellon_deportivo":
+        f = p.sis.deportes_clubes.menu_lugar
+    if l.tipo == "pabellon_marcial":
+        f = p.sis.deportes_marciales.menu_lugar
+    if l.tipo == "centro_nautico":
+        f = p.sis.deportes_nauticos.menu_lugar
     from . import iglesias
     if f is None and iglesias.es_suyo(p, l):                     # una iglesia o la congregación (iglesias.py, menus_iglesia.py)
         from . import menus_iglesia
