@@ -10,7 +10,7 @@
     {
       "id": "pb_arena_bahia",
       "nombre": "Arena Bahía Central",
-      "tipo": "monumento",
+      "tipo": "pabellon_deportivo",
       "mapa": "puerto_bravo",
       "bloque": [
         6,
@@ -24,7 +24,7 @@
     {
       "id": "pb_pista_voley",
       "nombre": "Pabellón de Vóley Playa Dorada",
-      "tipo": "monumento",
+      "tipo": "pabellon_deportivo",
       "mapa": "puerto_bravo",
       "bloque": [
         5,
@@ -38,7 +38,7 @@
     {
       "id": "sl_pabellon_balmano",
       "nombre": "Pabellón Universitario de San Lucero",
-      "tipo": "monumento",
+      "tipo": "pabellon_deportivo",
       "mapa": "san_lucero",
       "bloque": [
         5,
@@ -52,7 +52,7 @@
     {
       "id": "mf_pabellon_minero",
       "nombre": "Pabellón Minero de Monteferro",
-      "tipo": "monumento",
+      "tipo": "pabellon_deportivo",
       "mapa": "monteferro",
       "bloque": [
         5,
