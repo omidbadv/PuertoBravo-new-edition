@@ -201,10 +201,15 @@ def test_regata_de_tres_tramos_registra_tiempo_clasificacion_y_medalla(robot):
     from juego.menus import Menu
 
     p = robot.nueva_partida()
-    p.dia = 2
-    p.reloj = 18 * 60
-    p.j.dinero = 1000
     remo = p.sis.deportes_nauticos.remo
+    prueba = remo.de("prueba", "sprint_500")
+    assert prueba is not None, "La prueba sprint_500 debe estar configurada en los datos de remo"
+    # El calendario es dato del juego: no se debe duplicar aquí el día y la hora.
+    # Así la regata se inicia aunque el calendario se ajuste en ocio.json.
+    p.dia = max(1, int(prueba.get("dia", 2) or 2))
+    p.reloj = int(prueba.get("hora", 18 * 60) or 18 * 60)
+    p.cfg["deportes"] = True
+    p.j.dinero = 1000
     remo.competir("sprint_500", "skiff")
     for _ in range(3):
         menu = robot.app.pila[-1]
