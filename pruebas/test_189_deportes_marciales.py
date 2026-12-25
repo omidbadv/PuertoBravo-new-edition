@@ -2,6 +2,8 @@
 import copy
 import os
 
+import pytest
+
 from juego import deportes_marciales as DM
 from juego.estado_evolucion import EstadoDeportes
 
@@ -90,8 +92,6 @@ def test_progreso_y_palmares_marcial_se_guardan_por_separado():
     assert recuperado.liga == original.liga
     assert recuperado.progreso_personal == original.progreso_personal
 
-
-import pytest
 
 
 @pytest.mark.parametrize("disciplina", sorted(DM.DISCIPLINAS))
