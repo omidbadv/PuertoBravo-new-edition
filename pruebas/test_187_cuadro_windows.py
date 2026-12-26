@@ -18,11 +18,21 @@ def test_la_opcion():
 def _responder(titulo, texto, ok=True):
     """Lo que haría quien juega: encuentra el cuadro, escribe y pulsa Aceptar (o Cancelar)."""
     user32 = ctypes.WinDLL("user32")
+    HWND = ctypes.c_void_p
+    user32.FindWindowW.argtypes = [ctypes.c_wchar_p, ctypes.c_wchar_p]
+    user32.FindWindowW.restype = HWND
+    user32.GetDlgItem.argtypes = [HWND, ctypes.c_int]
+    user32.GetDlgItem.restype = HWND
+    user32.SetWindowTextW.argtypes = [HWND, ctypes.c_wchar_p]
+    user32.SetWindowTextW.restype = ctypes.c_int
+    user32.PostMessageW.argtypes = [HWND, ctypes.c_uint, ctypes.c_size_t, ctypes.c_ssize_t]
+    user32.PostMessageW.restype = ctypes.c_int
     for _ in range(100):
         h = user32.FindWindowW(None, titulo)
         if h:
             edit = user32.GetDlgItem(h, CW.ID_EDIT)
-            user32.SetWindowTextW(edit, texto)
+            if not edit or not user32.SetWindowTextW(edit, texto):
+                return
             user32.PostMessageW(h, CW.WM_COMMAND, CW.IDOK if ok else CW.IDCANCEL, 0)
             return
         time.sleep(0.05)
