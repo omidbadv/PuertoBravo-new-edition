@@ -74,25 +74,48 @@ def pedir(titulo, inicial="", maximo=120, secreto=False, ventana=None):
         return None
     try:
         user32 = ctypes.WinDLL("user32", use_last_error=True)
+
+        # HWND, WPARAM, LPARAM y LRESULT son tipos dependientes del tamaño de
+        # puntero. Sin estas firmas ctypes usa c_int por defecto y trunca los
+        # HWND en Windows de 64 bits, lo que puede acabar en un access violation.
+        HWND = ctypes.c_void_p
+        WPARAM = ctypes.c_size_t
+        LPARAM = ctypes.c_ssize_t
         LRESULT = ctypes.c_ssize_t
-        DLGPROC = ctypes.WINFUNCTYPE(LRESULT, ctypes.c_void_p, ctypes.c_uint, ctypes.c_size_t, ctypes.c_ssize_t)
+        DLGPROC = ctypes.WINFUNCTYPE(LRESULT, HWND, ctypes.c_uint, WPARAM, LPARAM)
+
+        user32.GetDlgItem.argtypes = [HWND, ctypes.c_int]
+        user32.GetDlgItem.restype = HWND
+        user32.SendMessageW.argtypes = [HWND, ctypes.c_uint, WPARAM, LPARAM]
+        user32.SendMessageW.restype = LRESULT
+        user32.SetWindowTextW.argtypes = [HWND, ctypes.c_wchar_p]
+        user32.SetWindowTextW.restype = ctypes.c_int
+        user32.GetWindowTextLengthW.argtypes = [HWND]
+        user32.GetWindowTextLengthW.restype = ctypes.c_int
+        user32.GetWindowTextW.argtypes = [HWND, ctypes.POINTER(ctypes.c_wchar), ctypes.c_int]
+        user32.GetWindowTextW.restype = ctypes.c_int
+        user32.SetFocus.argtypes = [HWND]
+        user32.SetFocus.restype = HWND
+        user32.EndDialog.argtypes = [HWND, LPARAM]
+        user32.EndDialog.restype = ctypes.c_int
+
         resultado = {"texto": None}
 
         def proc(hwnd, msg, wparam, lparam):
             if msg == WM_INITDIALOG:
                 edit = user32.GetDlgItem(ctypes.c_void_p(hwnd), ID_EDIT)
-                user32.SendMessageW(ctypes.c_void_p(edit), EM_LIMITTEXT, max(1, int(maximo)), 0)
-                user32.SetWindowTextW(ctypes.c_void_p(edit), str(inicial or ""))
-                user32.SendMessageW(ctypes.c_void_p(edit), EM_SETSEL, 0, -1)
-                user32.SetFocus(ctypes.c_void_p(edit))
+                user32.SendMessageW(edit, EM_LIMITTEXT, max(1, int(maximo)), 0)
+                user32.SetWindowTextW(edit, str(inicial or ""))
+                user32.SendMessageW(edit, EM_SETSEL, 0, -1)
+                user32.SetFocus(edit)
                 return 0
             if msg == WM_COMMAND:
                 ident = wparam & 0xFFFF
                 if ident == IDOK:
                     edit = user32.GetDlgItem(ctypes.c_void_p(hwnd), ID_EDIT)
-                    n = user32.GetWindowTextLengthW(ctypes.c_void_p(edit))
+                    n = user32.GetWindowTextLengthW(edit)
                     buf = ctypes.create_unicode_buffer(n + 1)
-                    user32.GetWindowTextW(ctypes.c_void_p(edit), buf, n + 1)
+                    user32.GetWindowTextW(edit, buf, n + 1)
                     resultado["texto"] = buf.value
                     user32.EndDialog(ctypes.c_void_p(hwnd), IDOK)
                     return 1
