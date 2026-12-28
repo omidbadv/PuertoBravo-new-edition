@@ -6,7 +6,7 @@
 
 > *This README is also available in English: [read it in English](README_en.md).*
 
-Audiojuego de mundo abierto, en español, en inglés, en portugués de Brasil, en ruso, en vietnamita, en polaco, en chino simplificado y en alemán, y totalmente accesible. Se juega solo con el oído: con teclado o con mando (de Xbox, de PlayStation, de Nintendo u otro, con los nombres de botones que elijas), y con lector de pantalla (NVDA, JAWS o la voz de Windows). No hace falta ver la pantalla para nada. La versión publicada es la 1.8.6.
+Audiojuego de mundo abierto, en español, en inglés, en portugués de Brasil, en ruso, en vietnamita, en polaco, en chino simplificado y en alemán, y totalmente accesible. Se juega solo con el oído: con teclado o con mando (de Xbox, de PlayStation, de Nintendo u otro, con los nombres de botones que elijas), y con lector de pantalla (NVDA, JAWS o la voz de Windows). No hace falta ver la pantalla para nada. La versión publicada es la 1.8.9.
 
 Es un juego original. Su ciudad, su historia, sus personajes y su música son propios.
 
