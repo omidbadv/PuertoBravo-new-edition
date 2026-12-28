@@ -6,7 +6,7 @@
 
 > *Este README también está en español: [léelo en español](README.md).*
 
-An open-world audio game, in Spanish, English, Brazilian Portuguese, Russian, Vietnamese, Polish, Simplified Chinese and German, and fully accessible. It is played by ear alone: with the keyboard or with a controller (Xbox, PlayStation, Nintendo or another, with the button names you choose), and with a screen reader (NVDA, JAWS or the Windows voice). You never need to see the screen. The current release is 1.8.6.
+An open-world audio game, in Spanish, English, Brazilian Portuguese, Russian, Vietnamese, Polish, Simplified Chinese and German, and fully accessible. It is played by ear alone: with the keyboard or with a controller (Xbox, PlayStation, Nintendo or another, with the button names you choose), and with a screen reader (NVDA, JAWS or the Windows voice). You never need to see the screen. The current release is 1.8.9.
 
 It is an original game. Its city, its story, its characters and its music are its own.
 
