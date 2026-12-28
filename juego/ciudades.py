@@ -70,7 +70,7 @@ def _nombre_via(nombre, ciudad):
     return f"{nombre} de {ciudad}"
 
 
-def _vias(mapa, ciudad, ciudad_fa, cantidad):
+def _vias(mapa, ciudad, ciudad_fa, cantidad_avenidas, cantidad_calles):
     originales = []
     for entrada in _lista(mapa.get("calles")):
         if isinstance(entrada, dict):
@@ -83,15 +83,15 @@ def _vias(mapa, ciudad, ciudad_fa, cantidad):
             originales.append((nombre, nombre_fa))
     avenidas = [x for x in originales if _normalizar(x[0]).startswith(("avenida", "bulevar"))]
     calles = [x for x in originales if x not in avenidas]
-    calles_extra = calles[cantidad:]
-    while len(avenidas) < cantidad:
+    calles_extra = calles[cantidad_calles:]
+    while len(avenidas) < cantidad_avenidas:
         n = len(avenidas) + 1
         avenidas.append((f"Avenida de {ciudad}, tramo {n}", f"بلوار {ciudad_fa}، مسیر {n}"))
-    while len(calles) < cantidad:
+    while len(calles) < cantidad_calles:
         n = len(calles) + 1
         calles.append((f"Calle de {ciudad}, tramo {n}", f"خیابان {ciudad_fa}، مسیر {n}"))
-    avenidas = avenidas[:cantidad]
-    calles = calles[:cantidad]
+    avenidas = avenidas[:cantidad_avenidas]
+    calles = calles[:cantidad_calles]
     return (
         [_nombre_via(es, ciudad) for es, _ in avenidas],
         [_nombre_via(es, ciudad) for es, _ in calles],
@@ -306,7 +306,7 @@ def adaptar_ciudad(datos):
     geografia = _perfil_geografia(ident, paso)
     nx = geografia["bloques_x"] if geografia else nx_origen
     ny = geografia["bloques_y"] if geografia else ny_origen
-    avenidas, calles, avenidas_fa, calles_fa, calles_extra, calles_extra_fa = _vias(original, nombre, nombre_fa, nx + 1)
+    avenidas, calles, avenidas_fa, calles_fa, calles_extra, calles_extra_fa = _vias(original, nombre, nombre_fa, nx + 1, ny + 1)
     barrios = _rangos_barrios(_lista(original.get("barrios")), nx, ny, nombre, nombre_fa)
     mapa_id = _nombre(original.get("id"), ident)
     if mapa_id != ident:
