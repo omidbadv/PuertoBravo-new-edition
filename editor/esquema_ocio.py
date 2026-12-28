@@ -278,6 +278,7 @@ ESQUEMAS = {
             c("recupera", tr("Fatiga que recupera la maniobra"), "entero", minimo=0, maximo=100, si=lambda d: d.get("tipo") == "maniobra"),
             c("bono_tecnica", tr("Bonificación técnica"), "entero", minimo=0, maximo=30, si=lambda d: d.get("tipo") == "maniobra"),
             c("bono_coordinacion", tr("Bonificación de coordinación de tripulación"), "entero", minimo=0, maximo=30, si=lambda d: d.get("tipo") == "maniobra"),
+            c("solo_tripulante", tr("Exclusiva de embarcaciones individuales"), "si_no", tr("Activa esta casilla solo para maniobras diseñadas para el skiff individual."), defecto=False, si=lambda d: d.get("tipo") == "maniobra"),
             c("detalle", tr("Descripción de la condición del agua"), "largo", si=lambda d: d.get("tipo") == "condicion"),
         ]},
 }
