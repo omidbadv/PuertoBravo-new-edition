@@ -489,8 +489,11 @@ class Remo:
         barco = self._embarcacion(a["embarcacion"])
         fase = "salida" if a["turno"] == 0 else "final" if a["turno"] == a["total"] - 1 else "medio"
         ops = []
+        tripulantes = int(barco.get("tripulantes", 1) or 1)
         for maniobra in self.maniobras(fase):
-            if barco["tripulantes"] == 1 and int(maniobra.get("bono_coordinacion", 0) or 0) > 0:
+            if tripulantes == 1 and int(maniobra.get("bono_coordinacion", 0) or 0) > 0:
+                continue
+            if tripulantes > 1 and maniobra.get("solo_tripulante", False):
                 continue
             ops.append(Opcion(
                 maniobra["nombre"],
