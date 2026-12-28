@@ -248,6 +248,19 @@ def test_dos_ciudades_con_el_mismo_mapa_original_generan_plantas_distintas():
         assert 0 <= mapa["tren_n"] < limite
 
 
+def test_ciudades_rectangulares_respetan_los_limites_de_su_geometria():
+    mapa = ciudades.adaptar_ciudad(_ciudad_de_paquete("ciudad_002"))["mapa"]
+    geografia = mapa["geografia_paquete"]
+
+    assert geografia["bloques_x"] != geografia["bloques_y"]
+    assert len(mapa["avenidas"]) == geografia["bloques_x"] + 1
+    assert len(mapa["calles"]) == geografia["bloques_y"] + 1
+
+    construido = mundo.Mundo(mapa)
+    assert construido.ancho == geografia["ancho"]
+    assert construido.alto == geografia["alto"]
+
+
 def test_las_ciudades_tienen_superficies_urbanas_propias():
     compacta = ciudades.adaptar_ciudad(_ciudad_de_paquete("ciudad_001"))["mapa"]
     costera = ciudades.adaptar_ciudad(_ciudad_de_paquete("ciudad_002"))["mapa"]
