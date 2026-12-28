@@ -257,8 +257,8 @@ def test_ciudades_rectangulares_respetan_los_limites_de_su_geometria():
     assert len(mapa["calles"]) == geografia["bloques_y"] + 1
 
     construido = mundo.Mundo(mapa)
-    assert construido.ancho == geografia["ancho"]
-    assert construido.alto == geografia["alto"]
+    assert construido.ancho == geografia["bloques_x"] * mundo.B
+    assert construido.alto == geografia["bloques_y"] * mundo.B
 
 
 def test_las_ciudades_tienen_superficies_urbanas_propias():
