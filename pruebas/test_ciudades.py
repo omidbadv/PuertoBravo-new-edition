@@ -261,6 +261,25 @@ def test_ciudades_rectangulares_respetan_los_limites_de_su_geometria():
     assert construido.alto == geografia["bloques_y"] * mundo.B
 
 
+def test_las_cien_ciudades_respetan_los_limites_de_su_geometria():
+    for numero in range(1, 101):
+        ident = f"ciudad_{numero:03}"
+        mapa = ciudades.adaptar_ciudad(_ciudad_de_paquete(ident))["mapa"]
+        geografia = mapa["geografia_paquete"]
+        nx = geografia["bloques_x"]
+        ny = geografia["bloques_y"]
+        ancho = nx * mundo.B
+        alto = ny * mundo.B
+
+        assert len(mapa["avenidas"]) == nx + 1, ident
+        assert len(mapa["calles"]) == ny + 1, ident
+        for lugar in mapa["lugares"]:
+            x = lugar["bloque"][0] * mundo.B + mundo.ACERA + lugar["xy"][0]
+            y = lugar["bloque"][1] * mundo.B + mundo.ACERA + lugar["xy"][1]
+            assert 0 <= x <= ancho, f"{ident}: {lugar['id']} sale del ancho"
+            assert 0 <= y <= alto, f"{ident}: {lugar['id']} sale del alto"
+
+
 def test_las_ciudades_tienen_superficies_urbanas_propias():
     compacta = ciudades.adaptar_ciudad(_ciudad_de_paquete("ciudad_001"))["mapa"]
     costera = ciudades.adaptar_ciudad(_ciudad_de_paquete("ciudad_002"))["mapa"]
