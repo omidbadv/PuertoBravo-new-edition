@@ -47,3 +47,16 @@ def test_las_maniobras_individuales_solo_aparecen_en_skiff(robot, embarcacion_id
 
     assert remo._actividad is None
     assert remo.palmares()["participaciones"] == 1
+
+
+
+def test_cada_tripulacion_tiene_tantos_remeros_como_su_embarcacion(robot):
+    remo = robot.nueva_partida().sis.deportes_nauticos.remo
+    embarcaciones = {x["id"]: x for x in remo.embarcaciones()}
+
+    for equipo in remo.equipos():
+        embarcacion = embarcaciones[equipo["embarcacion"]]
+        assert len(equipo["remadores"]) == int(embarcacion["tripulantes"]), (
+            f"{equipo['nombre']}: {len(equipo['remadores'])} nombres para "
+            f"{embarcacion['tripulantes']} plazas en {embarcacion['nombre']}"
+        )
