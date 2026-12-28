@@ -2,6 +2,8 @@
 import copy
 import os
 
+import pytest
+
 from juego import deportes_nauticos as DN
 from juego.estado_evolucion import EstadoDeportes
 
