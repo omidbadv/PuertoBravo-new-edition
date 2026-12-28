@@ -1825,6 +1825,7 @@
       "recupera": 1,
       "bono_tecnica": 2,
       "bono_coordinacion": 0,
+      "solo_tripulante": true,
       "ayuda": "Acelera de forma progresiva y mantiene estable el casco de la embarcación individual."
     },
     {
@@ -1837,6 +1838,7 @@
       "recupera": 2,
       "bono_tecnica": 3,
       "bono_coordinacion": 0,
+      "solo_tripulante": true,
       "ayuda": "Mantén una palada regular y eficiente para conservar la velocidad sin agotar la reserva."
     },
     {
@@ -1849,6 +1851,7 @@
       "recupera": 0,
       "bono_tecnica": 2,
       "bono_coordinacion": 0,
+      "solo_tripulante": true,
       "ayuda": "Aumenta la frecuencia de palada en el último tramo sin perder el control del skiff."
     },
     {
