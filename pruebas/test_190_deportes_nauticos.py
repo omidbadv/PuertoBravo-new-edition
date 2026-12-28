@@ -2,6 +2,8 @@
 import copy
 import os
 
+import pytest
+
 from juego import deportes_nauticos as DN
 from juego.estado_evolucion import EstadoDeportes
 
@@ -338,3 +340,47 @@ def test_regata_usa_la_hora_predeterminada_si_ocio_guarda_cero(robot):
             prueba["hora"] = hora_anterior
         else:
             prueba.pop("hora", None)
+
+
+
+@pytest.mark.parametrize(
+    "embarcacion_id",
+    ["skiff", "doble_scull", "dos_sin", "cuatro_scull", "cuatro_sin", "ocho_con"],
+)
+def test_todas_las_embarcaciones_pueden_completar_una_regata(robot, embarcacion_id):
+    from juego.menus import Menu
+
+    p = robot.nueva_partida()
+    remo = p.sis.deportes_nauticos.remo
+    remo.progreso()["xp"] = 7 * 180
+    assert embarcacion_id in {x["id"] for x in remo.disponibles()}
+
+    prueba = remo.de("prueba", "sprint_500")
+    assert prueba is not None
+    p.dia = remo._fecha_evento(prueba)
+    p.reloj = remo._hora_prueba(prueba)
+    p.cfg["deportes"] = True
+    p.j.dinero = 1000
+
+    remo.competir("sprint_500", embarcacion_id)
+
+    assert remo._actividad is not None
+    assert remo._actividad["embarcacion"] == embarcacion_id
+    for etapa in range(int(prueba["tramos"])):
+        menu = p.app.pila[-1]
+        assert isinstance(menu, Menu), (
+            f"{embarcacion_id}: la regata terminó antes de la etapa {etapa + 1}. "
+            f"Mensaje: {robot.dicho()}"
+        )
+        maniobras = [o for o in menu.opciones if o.texto != "Abandonar la regata"]
+        assert maniobras, (
+            f"{embarcacion_id}: no hay maniobras válidas en la etapa {etapa + 1}"
+        )
+        maniobras[0].accion()
+
+    ficha = remo.progreso()
+    record = remo.palmares()
+    assert record["participaciones"] == 1
+    assert record["victorias"] + record["derrotas"] == 1
+    assert ficha["kilometros_competicion"] == 0.5
+    assert ficha["mejores_tiempos"][f"{embarcacion_id}_500"] > 0

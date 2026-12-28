@@ -122,3 +122,62 @@ def test_el_resumen_general_reune_actividad_de_varias_familias(robot):
     assert "tenis" in texto.lower()
     assert "remo" in texto.lower()
     assert PD.rango_general(p)
+
+
+
+def test_la_carrera_deportiva_se_conserva_en_el_guardado_normal_del_jugador():
+    from juego.entidades import Jugador
+
+    jugador = Jugador()
+    jugador.deportes.carrera_deportiva = {
+        "totales": {"xp": 240, "sesiones": 3, "competiciones": 2, "victorias": 1},
+        "disciplinas": {
+            "remo": {
+                "xp": 90, "nivel": 1, "sesiones": 1, "fatiga": 18.0,
+                "habilidades": {"ritmo": 4.5},
+            }
+        },
+    }
+
+    guardado = jugador.a_dict()
+    recuperado = Jugador()
+    recuperado.de_dict(guardado)
+
+    assert recuperado.deportes.carrera_deportiva == jugador.deportes.carrera_deportiva
+
+
+@pytest.mark.parametrize(
+    ("familia", "disciplina"),
+    [
+        ("clubes", "baloncesto"),
+        ("marciales", "judo"),
+        ("nauticos", "motonautica"),
+        ("remo", "remo"),
+    ],
+)
+def test_cada_familia_deportiva_alimenta_la_carrera_compartida(robot, familia, disciplina):
+    from juego.menus import Menu
+
+    p = robot.nueva_partida()
+    totales = PD._estado(p)["totales"]
+    sesiones_antes = totales["sesiones"]
+
+    if familia == "clubes":
+        p.sis.deportes_clubes.entrenar(disciplina)
+    elif familia == "marciales":
+        p.sis.deportes_marciales.entrenar(disciplina)
+    elif familia == "nauticos":
+        p.sis.deportes_nauticos.entrenar(disciplina)
+    else:
+        p.sis.deportes_nauticos.remo.entrenar("tecnica", "skiff")
+
+    for _ in range(5):
+        menu = p.app.pila[-1]
+        assert isinstance(menu, Menu), f"{familia}/{disciplina}: falta la fase de entrenamiento"
+        menu.opciones[0].accion()
+
+    ficha = PD.ficha(p, disciplina)
+    assert ficha["sesiones"] == 1
+    assert ficha["xp"] > 0
+    assert ficha["fatiga"] > 0
+    assert PD._estado(p)["totales"]["sesiones"] == sesiones_antes + 1

@@ -97,3 +97,24 @@ def test_escape_cierra_la_partida_y_no_deja_un_juego_activo():
     assert gestor.actual is None
     assert sonidos == ["menu_atras"]
     assert len(mensajes) == 1
+
+
+
+def test_el_estado_de_minijuegos_se_conserva_en_el_guardado_normal_del_jugador():
+    from juego.entidades import Jugador
+
+    jugador = Jugador()
+    estado = jugador.minijuegos_extra
+    estado.reiniciar_dia(12)
+    estado.partidas_hoy["eco_memoria"] = 2
+    estado.records["eco_memoria"] = 950
+    estado.victorias["eco_memoria"] = 4
+
+    guardado = jugador.a_dict()
+    recuperado = Jugador()
+    recuperado.de_dict(guardado)
+
+    assert recuperado.minijuegos_extra.ultimo_dia == 12
+    assert recuperado.minijuegos_extra.partidas_hoy == {"eco_memoria": 2}
+    assert recuperado.minijuegos_extra.records == {"eco_memoria": 950}
+    assert recuperado.minijuegos_extra.victorias == {"eco_memoria": 4}
