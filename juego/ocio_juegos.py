@@ -73,9 +73,12 @@ class JuegoSonoro:
 
     def _habil(self):
         try:
-            return 1.0 + 0.03 * self.p.nivel("punteria")
+            base = 1.0 + 0.03 * self.p.nivel("punteria")
         except Exception:
-            return 1.0
+            base = 1.0
+        from . import progresion_deportiva
+        return base + progresion_deportiva.bono(
+            self.p, self.ctx.get("juego", "")) / 100.0
 
     # ------------------------------------------------------------------ puntería por tono
     def apuntar(self, objetivo, tol, al_fijar, explicar=True):
@@ -858,7 +861,8 @@ class Tenis(JuegoSonoro):
         if self.LADOS[k] != self.lado:
             self._punto(False, tr("Te pilla a contrapié: venía {l}.").format(l={-1: tr("por la izquierda"), 0: tr("por el centro"), 1: tr("por la derecha")}[self.lado]))
             return
-        ventana = AJ("tenis_ventana")
+        from . import progresion_deportiva
+        ventana = AJ("tenis_ventana") * (1.0 + progresion_deportiva.bono(self.p, "tenis", "precision") / 100.0)
         cal = max(0.0, 1.0 - abs(d - ventana * 0.35) / ventana)
         self.son("tenis_golpe", vol=0.6 + 0.4 * cal, pan=self.lado * 0.2)
         self.rally += 1
@@ -1488,7 +1492,10 @@ class Prueba(JuegoSonoro):
             self.canal = None
 
     def _vel(self):
-        v = AJ("vel_" + self._modo()) * (0.5 + 0.7 * self.efic)
+        from . import progresion_deportiva
+        modo = self._modo()
+        v = AJ("vel_" + modo) * (0.5 + 0.7 * self.efic)
+        v *= 1.0 + progresion_deportiva.bono(self.p, modo, "resistencia") / 100.0
         if self.sprint > 0:
             v *= 1.25
         if self.relax > 0:
@@ -1614,7 +1621,8 @@ class Prueba(JuegoSonoro):
         self.ctx["record_menor"] = True
         p.j.stats["pruebas"] = p.j.stats.get("pruebas", 0) + 1
         p.pasar_horas(min(4.0, self.t / 3600.0 + 0.5))
-        self.acabar("gana" if self.rivales and puesto == 1 else "solo", round(self.t, 1), txt)
+        resultado = "gana" if self.rivales and puesto == 1 else "pierde" if self.rivales else "solo"
+        self.acabar(resultado, round(self.t, 1), txt)
 
     def abandonar(self):
         self._parar_canal()
